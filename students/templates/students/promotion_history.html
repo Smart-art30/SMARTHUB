@@ -1,0 +1,200 @@
+
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Promotion History - SmartHub{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- Page Heading -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Learner Promotion History</h2>
+            <p class="text-muted mb-0">
+                Promotion records grouped by previous class and stream.
+            </p>
+        </div>
+        <a href="{% url 'dashboard:schooladmin_dashboard' %}"
+           class="btn btn-outline-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <small class="text-muted">Total Processed</small>
+                    <h2 class="fw-bold mb-0">{{ total_processed|intcomma }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <small class="text-muted">Learners Promoted</small>
+                    <h2 class="fw-bold text-success mb-0">
+                        {{ promoted_count|intcomma }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <small class="text-muted">Learners Graduated</small>
+                    <h2 class="fw-bold text-primary mb-0">
+                        {{ graduated_count|intcomma }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Academic Year Filter -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-12 col-md-4">
+                    <label for="year" class="form-label fw-semibold">
+                        Academic Year
+                    </label>
+                    <select name="year" id="year" class="form-select">
+                        <option value="">All Academic Years</option>
+                        {% for year in available_years %}
+                            <option value="{{ year }}"
+                                {% if selected_year|stringformat:"s" == year|stringformat:"s" %}selected{% endif %}>
+                                {{ year }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">
+                        Apply Filter
+                    </button>
+                    <a href="{% url 'students:promotion_history' %}"
+                       class="btn btn-outline-secondary">
+                        Clear
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Class Groups -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Classes and Streams</h5>
+        <span class="text-muted small">
+            {{ class_groups|length }} group{{ class_groups|length|pluralize }}
+        </span>
+    </div>
+
+    {% for group in class_groups %}
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+
+                <details>
+                    <summary class="d-flex flex-wrap justify-content-between align-items-center gap-3"
+                             style="cursor: pointer; list-style-position: inside;">
+
+                        <div>
+                            <h6 class="fw-bold d-inline mb-0">
+                                {{ group.class_name }}
+                            </h6>
+                            <span class="badge bg-secondary ms-2">
+                                {{ group.stream }}
+                            </span>
+                            {% if group.section != "—" %}
+                                <span class="text-muted small ms-1">
+                                    {{ group.section }}
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <span class="badge bg-success-subtle text-success border border-success-subtle p-2">
+                                {{ group.promoted_count }} promoted
+                            </span>
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle p-2">
+                                {{ group.graduated_count }} graduated
+                            </span>
+                            <span class="badge bg-light text-dark border p-2">
+                                {{ group.records|length }} learners
+                            </span>
+                        </div>
+                    </summary>
+
+                    <hr>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover table-sm align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Learner</th>
+                                    <th>Admission No.</th>
+                                    <th>Previous Class</th>
+                                    <th>New Class</th>
+                                    <th>Academic Year</th>
+                                    <th>Date Processed</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for record in group.records %}
+                                    <tr>
+                                        <td>{{ forloop.counter }}</td>
+                                        <td>
+                                            {{ record.student.user.get_full_name|default:record.student.user.username }}
+                                        </td>
+                                        <td>{{ record.student.admission_number }}</td>
+                                        <td>
+                                            {{ record.previous_class|default:"—" }}
+                                        </td>
+                                        <td>
+                                            {% if record.new_class %}
+                                                {{ record.new_class }}
+                                            {% else %}
+                                                —
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ record.academic_year }}</td>
+                                        <td>
+                                            {{ record.promoted_at|date:"d M Y, H:i" }}
+                                        </td>
+                                        <td>
+                                            {% if record.new_class %}
+                                                <span class="badge bg-success">Promoted</span>
+                                            {% else %}
+                                                <span class="badge bg-primary">Graduated</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+
+            </div>
+        </div>
+    {% empty %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <h5 class="text-muted">No promotion records found</h5>
+                <p class="text-muted mb-0">
+                    There are no promotion records for the selected academic year.
+                </p>
+            </div>
+        </div>
+    {% endfor %}
+
+</div>
+{% endblock %}

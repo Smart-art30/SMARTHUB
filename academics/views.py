@@ -1073,12 +1073,10 @@ def generate_overall_remark(avg):
         return "Fair performance. More effort needed."
     return "Needs significant improvement."
 
-
 @login_required
 @role_required("schooladmin", "teacher")
 def class_report(request, class_id=None):
     user = request.user
-
     if user.role == "teacher":
         if not hasattr(user, "teacher"):
             messages.error(request, "Teacher profile required.")
@@ -1091,144 +1089,69 @@ def class_report(request, class_id=None):
         school = user.school
     else:
         raise Http404("Unauthorized")
-
-    classes = (
-        SchoolClass.objects
-        .filter(school=school)
-        .order_by("name", "stream")
-    )
-
+    classes = SchoolClass.objects.filter(school=school).order_by("name", "stream")
     selected_class_id = class_id or request.GET.get("class")
     selected_year = request.GET.get("year")
     selected_term_id = request.GET.get("term")
-
     if not selected_class_id:
         messages.error(request, "Please select a class to view reports.")
         return redirect("academics:report_list")
-
-    school_class = get_object_or_404(
-        SchoolClass, id=selected_class_id, school=school
-    )
-
-    # Terms scoped through exams
+    school_class = get_object_or_404(SchoolClass, id=selected_class_id, school=school)
     terms = get_terms_for_school(school)
-
-    # Years actually present for this school's exams
-    years = list(get_years_for_school(school))
-
+    years = list(range(2020, 2091))
     if selected_year:
         try:
             selected_year = int(selected_year)
+            if selected_year not in years:
+                selected_year = None
         except (TypeError, ValueError):
             selected_year = None
-
-    if selected_year is not None and selected_year not in years:
-        selected_year = None
-
     selected_term = None
     if selected_term_id:
-        try:
-            selected_term = (
-                AcademicTerm.objects
-                .filter(id=selected_term_id, exam__school=school)
-                .first()
-            )
-        except (AcademicTerm.DoesNotExist, ValueError, TypeError):
-            selected_term = None
-
-    if not selected_year and years:
-        selected_year = years[0]
-
-    if selected_year and not selected_term:
-        selected_term = (
-            AcademicTerm.objects
-            .filter(exam__school=school, exam__year=selected_year)
-            .distinct()
-            .order_by("term")
-            .first()
-        )
+        selected_term = AcademicTerm.objects.filter(id=selected_term_id, exam__school=school).distinct().first()
+        if selected_term and selected_year:
+            if not Exam.objects.filter(school=school, year=selected_year, term=selected_term).exists():
+                selected_term = None
+    if selected_year is None:
+        selected_year = timezone.now().year
+        if selected_year not in years:
+            selected_year = 2090
+    if not selected_term:
+        selected_term = (AcademicTerm.objects.filter(exam__school=school, exam__year=selected_year)
+                         .distinct().order_by("term").first())
         if selected_term:
             selected_term_id = selected_term.id
-
-    if not selected_term and terms.exists():
-        selected_term = terms.first()
-        selected_term_id = selected_term.id
-
     exams = []
     if selected_year and selected_term:
-        exams_qs = (
-            Exam.objects
-            .filter(
-                school=school,
-                year=selected_year,
-                term=selected_term,
-                examsubject__school_class=school_class,
-            )
-            .distinct()
-        )
-
+        exams_qs = Exam.objects.filter(school=school, year=selected_year, term=selected_term, examsubject__school_class=school_class).distinct()
         exam_order = {"Opener": 1, "Mid-term": 2, "End-term": 3}
         exams = sorted(exams_qs, key=lambda e: exam_order.get(e.exam_type, 99))
-
-    students = (
-        Student.objects
-        .filter(student_class=school_class)
-        .select_related("user")
-        .order_by("user__first_name", "user__last_name")
-    )
-
+    students = Student.objects.filter(student_class=school_class).select_related("user").order_by("user__first_name", "user__last_name")
     subjects = Subject.objects.none()
     if selected_year and selected_term:
-        subjects = (
-            Subject.objects
-            .filter(
-                examsubject__school_class=school_class,
-                examsubject__exam__term=selected_term,
-                examsubject__exam__year=selected_year,
-                examsubject__exam__school=school,
-            )
-            .distinct()
-            .order_by("name")
-        )
-
+        subjects = (Subject.objects.filter(examsubject__school_class=school_class, examsubject__exam__term=selected_term,
+                                          examsubject__exam__year=selected_year, examsubject__exam__school=school)
+                    .distinct().order_by("name"))
     all_marks = StudentMark.objects.none()
     if exams and selected_year and selected_term:
-        all_marks = (
-            StudentMark.objects
-            .filter(
-                student__in=students,
-                subject__in=subjects,
-                exam__in=exams,
-                exam__term=selected_term,
-                exam__year=selected_year,
-                exam__school=school,
-                school_class=school_class,
-            )
-            .select_related("student", "subject", "exam", "facilitator")
-        )
-
-    marks_map = {
-        (m.student_id, m.subject_id, m.exam_id): m.marks
-        for m in all_marks
-    }
-
+        all_marks = (StudentMark.objects.filter(student__in=students, subject__in=subjects, exam__in=exams,
+                                                exam__term=selected_term, exam__year=selected_year, exam__school=school,
+                                                school_class=school_class)
+                     .select_related("student", "subject", "exam", "facilitator"))
+    marks_map = {(m.student_id, m.subject_id, m.exam_id): m.marks for m in all_marks}
     filtered_reports = []
-
     for student in students:
         report_rows = []
         exam_totals = [0] * len(exams)
         exam_counts = [0] * len(exams)
-
         for subject in subjects:
             marks_list = []
-
             for idx, exam in enumerate(exams):
                 mark = marks_map.get((student.id, subject.id, exam.id), 0)
                 marks_list.append(mark)
                 if mark > 0:
                     exam_totals[idx] += mark
                     exam_counts[idx] += 1
-
             trends = []
             for i, mark in enumerate(marks_list):
                 if i == 0:
@@ -1242,231 +1165,92 @@ def class_report(request, class_id=None):
                     else:
                         trend = "same"
                 trends.append({"mark": mark, "trend": trend})
-
             remark = generate_dynamic_remark(subject.name, marks_list, trends)
-
-            report_rows.append(
-                {"subject": subject.name, "marks": trends, "remarks": remark}
-            )
-
-        exam_averages = [
-            round(exam_totals[i] / exam_counts[i], 1) if exam_counts[i] else 0
-            for i in range(len(exams))
-        ]
-
-        overall_avg = (
-            round(sum(exam_averages) / len(exam_averages), 1)
-            if exam_averages else 0
-        )
-
+            report_rows.append({"subject": subject.name, "marks": trends, "remarks": remark})
+        exam_averages = [round(exam_totals[i] / exam_counts[i], 1) if exam_counts[i] else 0 for i in range(len(exams))]
+        overall_avg = round(sum(exam_averages) / len(exam_averages), 1) if exam_averages else 0
         overall_remark = generate_overall_remark(overall_avg)
-
         student_marks = [m for m in all_marks if m.student_id == student.id]
         facilitator = student_marks[0].facilitator if student_marks else None
-
-        filtered_reports.append(
-            {
-                "student": student,
-                "report_rows_with_trends": report_rows,
-                "exam_totals": exam_totals,
-                "exam_averages": exam_averages,
-                "overall_avg": overall_avg,
-                "overall_remark": overall_remark,
-                "exam_year": selected_year,
-                "exam_term": selected_term.term if selected_term else "",
-                "facilitator": facilitator,
-            }
-        )
-
+        filtered_reports.append({
+            "student": student, "report_rows_with_trends": report_rows, "exam_totals": exam_totals,
+            "exam_averages": exam_averages, "overall_avg": overall_avg, "overall_remark": overall_remark,
+            "exam_year": selected_year, "exam_term": selected_term.term if selected_term else "",
+            "facilitator": facilitator})
     if selected_year and selected_term and not exams:
-        messages.warning(
-            request,
-            f"No exams found for {selected_term.term} {selected_year} "
-            f"for {school_class.name} {school_class.stream}.",
-        )
-
-    return render(
-        request,
-        "academics/class_report.html",
-        {
-            "classes": classes,
-            "selected_class_id": int(selected_class_id),
-            "selected_year": selected_year,
-            "selected_term": selected_term,
-            "selected_term_id": (
-                selected_term.id if selected_term else selected_term_id
-            ),
-            "school_class": school_class,
-            "exams": exams,
-            "filtered_reports": filtered_reports,
-            "years": years,
-            "terms": terms,
-            "school": school,
-            "now": timezone.now(),
-        },
-    )
-
+        messages.warning(request, f"No exams found for {selected_term.term} {selected_year} for {school_class.name} {school_class.stream}.")
+    return render(request, "academics/class_report.html", {
+        "classes": classes, "selected_class_id": int(selected_class_id), "selected_year": selected_year,
+        "selected_term": selected_term, "selected_term_id": selected_term.id if selected_term else selected_term_id,
+        "school_class": school_class, "exams": exams, "filtered_reports": filtered_reports,
+        "years": years, "terms": terms, "school": school, "now": timezone.now()})
 
 # =============================================================================
 # MARKS OVERVIEW (admin)
 # =============================================================================
-
 @login_required
 @role_required("schooladmin")
 def admin_class_marks(request, class_id):
     school = request.user.school
     school_class = get_object_or_404(SchoolClass, id=class_id, school=school)
-
-    students = (
-        Student.objects
-        .filter(student_class=school_class)
-        .select_related("user")
-        .order_by("user__first_name", "user__last_name")
-    )
-
-    subjects = list(
-        Subject.objects
-        .filter(teachersubjectassignment__school_class=school_class)
-        .distinct()
-        .order_by("name")
-    )
+    students = Student.objects.filter(student_class=school_class).select_related("user").order_by("user__first_name", "user__last_name")
+    subjects = list(Subject.objects.filter(teachersubjectassignment__school_class=school_class).distinct().order_by("name"))
     subject_count = len(subjects)
-
-    # Years & terms scoped via exams
-    years = list(get_years_for_school(school))
+    years = list(range(2020, 2091))
     terms = get_terms_for_school(school)
-
     selected_year = request.GET.get("year")
     selected_term_id = request.GET.get("term")
-
-    # Resolve year
     if selected_year:
         try:
             selected_year = int(selected_year)
+            if selected_year not in years:
+                selected_year = None
         except (TypeError, ValueError):
             selected_year = None
-    if selected_year is None and years:
-        selected_year = years[0]
-
-    # Resolve term
+    if selected_year is None:
+        selected_year = timezone.now().year
+        if selected_year not in years:
+            selected_year = 2090
     term = None
     if selected_year and selected_term_id:
-        term = (
-            AcademicTerm.objects
-            .filter(
-                id=selected_term_id,
-                exam__school=school,
-                exam__year=selected_year,
-            )
-            .first()
-        )
-
+        term = AcademicTerm.objects.filter(id=selected_term_id, exam__school=school, exam__year=selected_year).distinct().first()
     if not term and selected_year:
-        term = (
-            AcademicTerm.objects
-            .filter(exam__school=school, exam__year=selected_year)
-            .distinct()
-            .order_by("term")
-            .first()
-        )
-
+        term = AcademicTerm.objects.filter(exam__school=school, exam__year=selected_year).distinct().order_by("term").first()
     if not term:
         term = terms.first()
-
     if not term:
         messages.error(request, "No academic term has been configured.")
-        return render(
-            request,
-            "academics/admin_class_marks.html",
-            {
-                "school_class": school_class,
-                "term": None,
-                "exam_tables": [],
-                "years": years,
-                "terms": terms,
-                "selected_year": selected_year,
-                "selected_term": selected_term_id,
-            },
-        )
-
-    # Exams for the chosen term
+        return render(request, "academics/admin_class_marks.html", {
+            "school_class": school_class, "term": None, "exam_tables": [], "years": years,
+            "terms": terms, "selected_year": selected_year, "selected_term": selected_term_id})
     exam_order = {"Opener": 1, "Mid-term": 2, "End-term": 3}
-
-    exams = list(
-        Exam.objects.filter(
-            school=school,
-            term=term,
-            **({"year": selected_year} if selected_year else {}),
-        )
-    )
+    exams = list(Exam.objects.filter(school=school, term=term, year=selected_year))
     exams.sort(key=lambda x: exam_order.get(x.exam_type, 99))
-
     if not exams:
-        messages.warning(
-            request,
-            f"No exams found for {term.term} {selected_year or ''}.",
-        )
-
-    # Marks lookup
-    marks_qs = StudentMark.objects.filter(
-        student__in=students,
-        subject__in=subjects,
-        exam__in=exams,
-    )
-    marks_map = {
-        (m.student_id, m.subject_id, m.exam_id): m.marks for m in marks_qs
-    }
-
-    # Teachers for the class
-    teacher_qs = (
-        TeacherSubjectAssignment.objects
-        .filter(school_class=school_class)
-        .select_related("teacher__user")
-    )
+        messages.warning(request, f"No exams found for {term.term} {selected_year}.")
+    marks_qs = StudentMark.objects.filter(student__in=students, subject__in=subjects, exam__in=exams)
+    marks_map = {(m.student_id, m.subject_id, m.exam_id): m.marks for m in marks_qs}
+    teacher_qs = TeacherSubjectAssignment.objects.filter(school_class=school_class).select_related("teacher__user")
     teachers = list({t.teacher.id: t.teacher for t in teacher_qs}.values())
-
     exam_tables = []
-
     for exam in exams:
         rows = []
-        subject_totals = [
-            {"subject": subject, "total": 0, "count": 0} for subject in subjects
-        ]
-
+        subject_totals = [{"subject": subject, "total": 0, "count": 0} for subject in subjects]
         for student in students:
             student_total = 0
             student_marks = []
-
             for i, subject in enumerate(subjects):
                 mark = marks_map.get((student.id, subject.id, exam.id))
-
-                student_marks.append(
-                    {
-                        "mark": mark if mark is not None else "-",
-                        "numeric_mark": mark or 0,
-                        "rubric": get_rubric(mark) if mark is not None else "",
-                    }
-                )
-
+                student_marks.append({
+                    "mark": mark if mark is not None else "-",
+                    "numeric_mark": mark or 0,
+                    "rubric": get_rubric(mark) if mark is not None else ""})
                 if mark is not None:
                     student_total += mark
                     subject_totals[i]["total"] += mark
                     subject_totals[i]["count"] += 1
-
-            average = (
-                round(student_total / subject_count, 2) if subject_count else 0
-            )
-
-            rows.append(
-                {
-                    "student": student,
-                    "marks": student_marks,
-                    "total": student_total,
-                    "average": average,
-                }
-            )
-
-        # Ranking
+            average = round(student_total / subject_count, 2) if subject_count else 0
+            rows.append({"student": student, "marks": student_marks, "total": student_total, "average": average})
         rows.sort(key=lambda x: x["total"], reverse=True)
         rank = 1
         prev = None
@@ -1475,44 +1259,16 @@ def admin_class_marks(request, class_id):
                 rank = idx + 1
             row["rank"] = rank
             prev = row["total"]
-
-        # Subject means
         for item in subject_totals:
-            item["mean"] = (
-                round(item["total"] / item["count"], 2) if item["count"] else 0
-            )
-
-        class_mean = (
-            round(sum(r["average"] for r in rows) / len(rows), 2) if rows else 0
-        )
-
-        exam_tables.append(
-            {
-                "exam": exam,
-                "subjects": subjects,
-                "rows": rows,
-                "subject_totals": subject_totals,
-                "teachers": teachers,
-                "school": school,
-                "max_total": subject_count * exam.max_mark,
-                "class_mean": class_mean,
-                "student_count": len(rows),
-            }
-        )
-
-    return render(
-        request,
-        "academics/admin_class_marks.html",
-        {
-            "school_class": school_class,
-            "term": term,
-            "exam_tables": exam_tables,
-            "years": years,
-            "terms": terms,
-            "selected_year": selected_year,
-            "selected_term": term.id if term else selected_term_id,
-        },
-    )
+            item["mean"] = round(item["total"] / item["count"], 2) if item["count"] else 0
+        class_mean = round(sum(r["average"] for r in rows) / len(rows), 2) if rows else 0
+        exam_tables.append({
+            "exam": exam, "subjects": subjects, "rows": rows, "subject_totals": subject_totals,
+            "teachers": teachers, "school": school, "max_total": subject_count * exam.max_mark,
+            "class_mean": class_mean, "student_count": len(rows)})
+    return render(request, "academics/admin_class_marks.html", {
+        "school_class": school_class, "term": term, "exam_tables": exam_tables, "years": years,
+        "terms": terms, "selected_year": selected_year, "selected_term": term.id if term else selected_term_id})
 
 
 @login_required

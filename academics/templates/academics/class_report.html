@@ -6,29 +6,119 @@
 <style>
 /* ============================================================
    MODERN REPORT DASHBOARD — 2025 REFRESH
-   PRINT MIRRORS THE SCREEN EXACTLY
+   Theme inherited from base.html: body[data-theme="dark"]
+   Report card uses a MULTI-COLOR BLEND (gradient paper)
+   Watermark is prominent, theme-aware, layered correctly,
+   and optimized: single SVG source, no-repeat, no blend mode.
+   Filter panel is constrained to the same A4 width as reports.
    ============================================================ */
 
 :root {
-    --bg-page: #f1f4f9;
+    --bg-page: #ffffff;
     --surface: #ffffff;
-    --text-primary: #0b1b33;
-    --text-secondary: #4a5b74;
-    --border-light: #e2e8f0;
-    --primary: #3867f0;
-    --primary-soft: #eef2ff;
-    --success: #10b981;
-    --warning: #f59e0b;
-    --danger: #ef4444;
-    --header-gradient: linear-gradient(145deg, #1e2b4f, #253b6e);
-    --accent-gradient: linear-gradient(135deg, #3867f0, #7c5cf0);
-    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.03);
-    --shadow-md: 0 12px 28px -8px rgba(0, 20, 50, 0.12), 0 4px 12px -4px rgba(0, 0, 0, 0.06);
-    --radius-xl: 24px;
+    --surface-secondary: #f7f9f9;
+    --surface-elevated: #ffffff;
+    --text-primary: #0f1419;
+    --text-secondary: #536471;
+    --border-light: #eff3f4;
+    --border-focus: #cfd9de;
+    --primary: #1d9bf0;
+    --primary-hover: #1a8cd8;
+    --primary-soft: #e8f5fe;
+    --success: #00ba7c;
+    --warning: #ffad1f;
+    --danger: #f4212e;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --radius-xl: 20px;
     --radius-lg: 16px;
     --radius-md: 12px;
-    --table-radius: 14px;
-    --font: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --table-radius: 12px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+
+    /* ---- REPORT CARD: MULTI-COLOR BLEND (light) ---- */
+    --report-paper: linear-gradient(135deg, #eaf3ff 0%, #f0ecff 35%, #e6f9f5 70%, #fff7e6 100%);
+    --report-paper-solid: #eef4ff;
+    --report-paper-border: #c9d9ff;
+    --report-header-bg: linear-gradient(135deg, #1d9bf0 0%, #7c5cf0 50%, #00ba7c 100%);
+    --report-header-text: #ffffff;
+    --report-accent: #1d9bf0;
+    --report-accent-2: #7c5cf0;
+    --report-accent-3: #00ba7c;
+    --report-accent-soft: #e8f5fe;
+    --report-motto-bg: linear-gradient(90deg, #eaf3ff, #f0ecff, #e6f9f5);
+
+    /* ---- WATERMARK (single source of truth) ---- */
+    --watermark-svg: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='560' height='380' viewBox='0 0 560 380'><g transform='rotate(-28 280 190)'><text x='280' y='160' text-anchor='middle' font-family='Inter,Segoe UI,sans-serif' font-size='76' font-weight='900' fill='%230b1b33' letter-spacing='14'>{{ school.name|default:"SCHOOL"|upper }}</text><text x='280' y='222' text-anchor='middle' font-family='Inter,Segoe UI,sans-serif' font-size='24' font-weight='700' fill='%230b1b33' letter-spacing='9'>{{ school.motto|default:""|upper }}</text></g></svg>");
+    --watermark-opacity: 0.14;
+    --watermark-filter: none;
+
+    --mark-up-bg: rgba(0, 186, 124, 0.08);
+    --mark-down-bg: rgba(244, 33, 46, 0.08);
+    --mark-same-bg: rgba(255, 173, 31, 0.08);
+    --total-row-bg: rgba(232, 245, 254, 0.9);
+    --avg-row-bg: rgba(214, 228, 255, 0.9);
+    --feedback-bg: rgba(255, 255, 255, 0.75);
+    --table-cell-bg: rgba(255, 255, 255, 0.75);
+
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23536471' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    --print-btn-bg: #0f1419;
+    --print-btn-hover: #1a1f26;
+    --table-header-bg: linear-gradient(90deg, #0f1419, #1d9bf0 60%, #7c5cf0);
+    --table-header-text: #ffffff;
+}
+
+/* ---------- DARK THEME ---------- */
+body[data-theme="dark"],
+[data-theme="dark"],
+html.dark,
+body.dark {
+    --bg-page: #000000;
+    --surface: #16181c;
+    --surface-secondary: #1c1f23;
+    --surface-elevated: #16181c;
+    --text-primary: #e7e9ea;
+    --text-secondary: #71767b;
+    --border-light: #2f3336;
+    --border-focus: #3e4144;
+    --primary: #1d9bf0;
+    --primary-hover: #1a8cd8;
+    --primary-soft: #1a2f3f;
+    --success: #00ba7c;
+    --warning: #ffad1f;
+    --danger: #f4212e;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.6);
+
+    /* ---- REPORT CARD: MULTI-COLOR BLEND (dark) ---- */
+    --report-paper: linear-gradient(135deg, #0b1d33 0%, #1a1140 35%, #0a2e2a 70%, #2e1f0a 100%);
+    --report-paper-solid: #101a2b;
+    --report-paper-border: #1d3a5c;
+    --report-header-bg: linear-gradient(135deg, #0b5f9e 0%, #5b3fc4 50%, #00895f 100%);
+    --report-header-text: #ffffff;
+    --report-accent: #1d9bf0;
+    --report-accent-2: #9f7aea;
+    --report-accent-3: #00ba7c;
+    --report-accent-soft: #0e2a44;
+    --report-motto-bg: linear-gradient(90deg, #0b1d33, #1a1140, #0a2e2a);
+
+    /* ---- WATERMARK (same SVG, inverted for dark paper) ---- */
+    --watermark-opacity: 0.10;
+    --watermark-filter: invert(1);
+
+    --mark-up-bg: rgba(0, 186, 124, 0.12);
+    --mark-down-bg: rgba(244, 33, 46, 0.12);
+    --mark-same-bg: rgba(255, 173, 31, 0.12);
+    --total-row-bg: rgba(14, 42, 68, 0.9);
+    --avg-row-bg: rgba(29, 58, 92, 0.6);
+    --feedback-bg: rgba(14, 42, 68, 0.7);
+    --table-cell-bg: rgba(16, 24, 35, 0.85);
+
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2371767b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    --print-btn-bg: #1c1f23;
+    --print-btn-hover: #2f3336;
+    --table-header-bg: linear-gradient(90deg, #000000, #0b5f9e 60%, #5b3fc4);
+    --table-header-text: #e7e9ea;
 }
 
 * {
@@ -40,20 +130,23 @@ body {
     background: var(--bg-page);
     color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
+    transition: background 0.25s ease, color 0.25s ease;
 }
 
 /* ============================================================
-   FILTER PANEL
+   FILTER PANEL — constrained to A4 width, balanced grid
    ============================================================ */
 
 .filter-panel {
     background: var(--surface);
     border-radius: var(--radius-xl);
     box-shadow: var(--shadow-md);
-    padding: 24px 28px;
-    margin-bottom: 32px;
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    backdrop-filter: blur(4px);
+    padding: 20px 24px;
+    margin: 0 auto 32px auto;
+    width: 100%;
+    max-width: 210mm;
+    border: 1px solid var(--border-light);
+    transition: background 0.25s ease, border-color 0.25s ease;
 }
 
 .filter-panel h4 {
@@ -72,127 +165,192 @@ body {
     color: var(--primary);
     font-size: 13px;
     padding: 4px 12px;
-    border-radius: 40px;
+    border-radius: 999px;
     font-weight: 600;
     letter-spacing: 0.2px;
 }
 
-.filter-panel .form-select {
-    background-color: #f9fbfd;
-    border: 1.5px solid var(--border-light);
-    border-radius: 14px;
-    padding: 12px 16px;
+.filter-panel form.row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+    margin: 0;
+}
+
+.filter-panel form.row > [class*="col-"] {
+    width: auto;
+    max-width: none;
+    flex: none;
+    padding: 0;
+}
+
+.filter-panel .form-select,
+.filter-panel .form-control {
+    background-color: var(--surface-secondary) !important;
+    border: 1.5px solid var(--border-light) !important;
+    border-radius: 999px;
+    padding: 12px 18px;
     font-size: 14px;
     font-weight: 500;
-    color: var(--text-primary);
+    color: var(--text-primary) !important;
     transition: all 0.15s ease;
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234a5b74' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-image: var(--select-arrow) !important;
     background-repeat: no-repeat;
-    background-position: right 14px center;
+    background-position: right 16px center;
     background-size: 16px;
     cursor: pointer;
-}
-
-.filter-panel .form-select:hover {
-    border-color: #cbd5e1;
-    background-color: #ffffff;
-}
-
-.filter-panel .form-select:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 4px rgba(56, 103, 240, 0.12);
-    outline: none;
-}
-
-.btn-filter {
-    background: var(--accent-gradient);
-    border: none;
-    border-radius: 14px;
-    padding: 12px 24px;
-    font-weight: 600;
-    font-size: 14px;
-    color: #ffffff;
-    letter-spacing: 0.3px;
-    transition: all 0.2s ease;
-    box-shadow: 0 8px 18px -6px rgba(56, 103, 240, 0.4);
     width: 100%;
 }
 
+.filter-panel .form-select option,
+.filter-panel .form-control option {
+    background-color: var(--surface) !important;
+    color: var(--text-primary) !important;
+}
+
+.filter-panel .form-select:hover,
+.filter-panel .form-control:hover {
+    border-color: var(--border-focus) !important;
+    background-color: var(--surface) !important;
+}
+
+.filter-panel .form-select:focus,
+.filter-panel .form-control:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px rgba(29, 155, 240, 0.2);
+    outline: none;
+    color: var(--text-primary) !important;
+}
+
+.btn-filter {
+    background: var(--primary);
+    border: none;
+    border-radius: 999px;
+    padding: 12px 20px;
+    font-weight: 700;
+    font-size: 14px;
+    color: #ffffff;
+    letter-spacing: 0.2px;
+    transition: all 0.15s ease;
+    width: auto;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
 .btn-filter:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 12px 24px -8px rgba(56, 103, 240, 0.5);
+    background: var(--primary-hover);
     color: #fff;
 }
 
 .btn-print {
-    background: #0f1a2e;
+    background: var(--print-btn-bg);
     border: none;
-    border-radius: 14px;
-    padding: 12px 28px;
-    font-weight: 600;
+    border-radius: 999px;
+    padding: 12px 24px;
+    font-weight: 700;
     font-size: 14px;
     color: #ffffff;
-    letter-spacing: 0.3px;
-    transition: all 0.2s ease;
-    box-shadow: 0 8px 18px -6px rgba(15, 26, 46, 0.35);
+    letter-spacing: 0.2px;
+    transition: all 0.15s ease;
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    cursor: pointer;
+    width: auto;
 }
 
 .btn-print:hover {
-    background: #1a2a44;
-    transform: translateY(-1px);
-    box-shadow: 0 12px 24px -8px rgba(15, 26, 46, 0.5);
+    background: var(--print-btn-hover);
     color: #fff;
 }
 
+.filter-panel .mt-3.text-center {
+    margin-top: 16px !important;
+}
+
+@media (max-width: 900px) {
+    .filter-panel {
+        max-width: 100%;
+        padding: 16px;
+    }
+    .filter-panel form.row {
+        grid-template-columns: 1fr 1fr;
+    }
+    .filter-panel .btn-filter {
+        width: 100%;
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 560px) {
+    .filter-panel form.row {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* ============================================================
-   REPORT CARD (A4)
+   REPORT CARD (A4) — MULTI-COLOR BLEND PAPER + WATERMARK
    ============================================================ */
 
 .a4-report {
     width: 210mm;
     min-height: 297mm;
     margin: 0 auto 40px auto;
-    padding: 7mm 7mm 7mm 7mm;
-    background: var(--surface);
+    padding: 7mm;
+    background: var(--report-paper);
+    background-color: var(--report-paper-solid);
     border-radius: var(--radius-xl);
     box-shadow: var(--shadow-md);
     position: relative;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    transition: transform 0.2s ease;
+    transition: transform 0.2s ease, border-color 0.25s ease;
     page-break-after: always;
     isolation: isolate;
+    border: 1.5px solid var(--report-paper-border);
 }
 
 .a4-report:hover {
     transform: translateY(-2px);
-    box-shadow: 0 24px 48px -12px rgba(0, 20, 50, 0.18);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
 }
 
-/* ============================================================
-   WATERMARK
-   ============================================================ */
+/* Color glows — BELOW the watermark */
+.a4-report::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 0% 0%, rgba(29, 155, 240, 0.14), transparent 42%),
+        radial-gradient(circle at 100% 0%, rgba(124, 92, 240, 0.14), transparent 42%),
+        radial-gradient(circle at 100% 100%, rgba(0, 186, 124, 0.12), transparent 42%),
+        radial-gradient(circle at 0% 100%, rgba(255, 173, 31, 0.12), transparent 42%);
+}
 
+/* Watermark — ABOVE glows, BELOW content.
+   Optimized: single SVG source, no-repeat, no blend mode, filter invert for dark. */
 .a4-report::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='360' viewBox='0 0 520 360'><g transform='rotate(-28 260 180)' opacity='0.09'><text x='260' y='150' text-anchor='middle' font-family='Inter,Segoe UI,sans-serif' font-size='72' font-weight='900' fill='%230b1b33' letter-spacing='12'>{{ school.name|default:"SCHOOL"|upper }}</text><text x='260' y='210' text-anchor='middle' font-family='Inter,Segoe UI,sans-serif' font-size='22' font-weight='700' fill='%230b1b33' letter-spacing='8'>{{ school.motto|default:""|upper }}</text></g></svg>");
-    background-repeat: repeat;
+    background-image: var(--watermark-svg);
+    background-repeat: no-repeat;
     background-position: center center;
-    background-size: 520px 360px;
-    opacity: 0.75;
+    background-size: contain;
+    opacity: var(--watermark-opacity);
+    filter: var(--watermark-filter);
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
 }
 
+/* Content sits above watermark */
 .a4-report > * {
     position: relative;
     z-index: 1;
@@ -203,14 +361,15 @@ body {
    ============================================================ */
 
 .report-header {
-    background: var(--header-gradient);
-    color: #fff;
+    background: var(--report-header-bg);
+    color: var(--report-header-text);
     text-align: center;
     padding: 16px 14px;
     border-radius: var(--radius-lg);
     margin-bottom: 10px;
     position: relative;
     overflow: hidden;
+    box-shadow: 0 4px 14px rgba(29, 155, 240, 0.28);
 }
 
 .report-header::after {
@@ -220,7 +379,7 @@ body {
     right: -10%;
     width: 180px;
     height: 180px;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.06) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, transparent 70%);
     border-radius: 50%;
     pointer-events: none;
 }
@@ -231,44 +390,45 @@ body {
     margin-bottom: 6px;
     background: #ffffff;
     padding: 4px 12px;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    border-radius: 8px;
     object-fit: contain;
 }
 
 .report-header h4 {
     font-size: 21px;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: -0.3px;
     margin: 0;
-    color: #ffffff;
+    color: var(--report-header-text);
 }
 
 .report-header p {
     margin: 2px 0;
     font-size: 10.5px;
-    opacity: 0.85;
+    opacity: 0.92;
     font-weight: 400;
     letter-spacing: 0.2px;
+    color: var(--report-header-text);
 }
 
 .report-header strong {
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.5px;
     font-size: 12.5px;
     text-transform: uppercase;
+    color: var(--report-header-text);
 }
 
 .generated-info {
     margin-top: 8px;
     font-size: 10.5px;
-    opacity: 0.9;
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 40px;
+    opacity: 0.95;
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
     padding: 5px 16px;
     display: inline-block;
-    backdrop-filter: blur(2px);
     line-height: 1.4;
+    color: var(--report-header-text);
 }
 
 /* ============================================================
@@ -280,7 +440,7 @@ body {
     align-items: center;
     gap: 16px;
     padding: 12px 0 10px 0;
-    border-bottom: 1.5px solid var(--border-light);
+    border-bottom: 1.5px solid var(--report-paper-border);
     margin-bottom: 2px;
 }
 
@@ -294,25 +454,24 @@ body {
 
 .student-avatar {
     object-fit: cover;
-    border: 2.5px solid var(--primary-soft);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    border: 2.5px solid var(--report-accent);
 }
 
 .no-avatar {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--accent-gradient);
+    background: var(--report-header-bg);
     color: #ffffff;
     font-size: 22px;
     font-weight: 700;
-    box-shadow: 0 4px 12px rgba(56, 103, 240, 0.25);
     letter-spacing: -0.5px;
+    box-shadow: 0 4px 12px rgba(29, 155, 240, 0.3);
 }
 
 .student-name {
     font-size: 19px;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: -0.3px;
     color: var(--text-primary);
     margin-bottom: 2px;
@@ -331,7 +490,7 @@ body {
 }
 
 /* ============================================================
-   STATS CARDS
+   STATS CARDS — color-blended
    ============================================================ */
 
 .stats-row {
@@ -342,31 +501,46 @@ body {
 }
 
 .stat-card {
-    background: #f9fbfd;
-    border: 1.5px solid var(--border-light);
+    background: linear-gradient(135deg, var(--report-accent-soft), rgba(124, 92, 240, 0.10));
+    border: 1px solid var(--report-paper-border);
     border-radius: var(--radius-md);
     padding: 10px 6px;
     text-align: center;
     font-size: 10.5px;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--text-secondary);
     letter-spacing: 0.2px;
     transition: all 0.15s ease;
 }
 
+.stat-card:nth-child(1) {
+    background: linear-gradient(135deg, rgba(29, 155, 240, 0.16), rgba(0, 186, 124, 0.10));
+    border-color: rgba(29, 155, 240, 0.35);
+}
+.stat-card:nth-child(2) {
+    background: linear-gradient(135deg, rgba(124, 92, 240, 0.16), rgba(29, 155, 240, 0.10));
+    border-color: rgba(124, 92, 240, 0.35);
+}
+.stat-card:nth-child(3) {
+    background: linear-gradient(135deg, rgba(0, 186, 124, 0.16), rgba(255, 173, 31, 0.10));
+    border-color: rgba(0, 186, 124, 0.35);
+}
+
 .stat-card:hover {
-    border-color: #cbd5e1;
-    background: #ffffff;
+    transform: translateY(-1px);
 }
 
 .stat-value {
     font-size: 19px;
     font-weight: 800;
-    color: var(--primary);
+    color: var(--report-accent);
     letter-spacing: -0.5px;
     line-height: 1.2;
     margin-bottom: 2px;
 }
+
+.stat-card:nth-child(2) .stat-value { color: var(--report-accent-2); }
+.stat-card:nth-child(3) .stat-value { color: var(--report-accent-3); }
 
 /* ============================================================
    MARKS TABLE
@@ -382,20 +556,19 @@ body {
     border-radius: var(--table-radius);
     overflow: hidden;
     background: transparent;
-    border: 1.5px solid var(--border-light);
+    border: 1.5px solid var(--report-paper-border);
 }
 
 .marks-table th {
-    background: #0b1b33;
-    color: #ffffff;
+    background: var(--table-header-bg);
+    color: var(--table-header-text);
     padding: 9px 4px;
-    font-weight: 600;
+    font-weight: 700;
     font-size: 10px;
     letter-spacing: 0.3px;
     text-transform: uppercase;
     text-align: center;
     border-right: 1px solid rgba(255, 255, 255, 0.18);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
     white-space: nowrap;
 }
 
@@ -407,10 +580,10 @@ body {
     padding: 8px 6px;
     text-align: center;
     vertical-align: middle;
-    border-right: 1px solid var(--border-light);
-    border-bottom: 1px solid var(--border-light);
+    border-right: 1px solid var(--report-paper-border);
+    border-bottom: 1px solid var(--report-paper-border);
     font-size: 10.5px;
-    background: rgba(255, 255, 255, 0.72);
+    background: var(--table-cell-bg);
     transition: background 0.1s ease;
     word-break: break-word;
 }
@@ -424,20 +597,7 @@ body {
 }
 
 .marks-table tbody tr:hover td {
-    background: rgba(250, 252, 255, 0.95);
-}
-
-.marks-table thead tr:first-child th:first-child {
-    border-top-left-radius: var(--table-radius);
-}
-.marks-table thead tr:first-child th:last-child {
-    border-top-right-radius: var(--table-radius);
-}
-.marks-table tbody tr:last-child td:first-child {
-    border-bottom-left-radius: var(--table-radius);
-}
-.marks-table tbody tr:last-child td:last-child {
-    border-bottom-right-radius: var(--table-radius);
+    background: rgba(29, 155, 240, 0.08);
 }
 
 .subject-col { width: 20%; }
@@ -454,7 +614,7 @@ body {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    background: rgba(255, 255, 255, 0.72);
+    background: var(--table-cell-bg);
 }
 
 .mark-display {
@@ -467,7 +627,7 @@ body {
 }
 
 .mark-score {
-    color: #000000 !important;
+    color: var(--text-primary) !important;
     font-weight: 800 !important;
     font-size: 13px;
     letter-spacing: -0.3px;
@@ -494,22 +654,22 @@ body {
     text-align: left;
 }
 
-.rb-ee { color: #0b8a5c; }
-.rb-me { color: #2563eb; }
-.rb-ae { color: #b45309; }
-.rb-be { color: #b91c1c; }
+.rb-ee { color: #00ba7c; }
+.rb-me { color: #1d9bf0; }
+.rb-ae { color: #ffad1f; }
+.rb-be { color: #f4212e; }
 
-.trend-up { color: #0b8a5c; }
-.trend-down { color: #c53030; }
-.trend-stable { color: #b45309; }
+.trend-up { color: #00ba7c; }
+.trend-down { color: #f4212e; }
+.trend-stable { color: #ffad1f; }
 
-.mark-up   { background: rgba(236, 253, 245, 0.82) !important; }
-.mark-down { background: rgba(254, 242, 242, 0.82) !important; }
-.mark-same { background: rgba(255, 251, 235, 0.82) !important; }
+.mark-up   { background: var(--mark-up-bg) !important; }
+.mark-down { background: var(--mark-down-bg) !important; }
+.mark-same { background: var(--mark-same-bg) !important; }
 
-.mark-up:hover   { background: rgba(209, 250, 229, 0.92) !important; }
-.mark-down:hover { background: rgba(254, 226, 226, 0.92) !important; }
-.mark-same:hover { background: rgba(254, 243, 199, 0.92) !important; }
+.mark-up:hover   { background: rgba(0, 186, 124, 0.15) !important; }
+.mark-down:hover { background: rgba(244, 33, 46, 0.15) !important; }
+.mark-same:hover { background: rgba(255, 173, 31, 0.15) !important; }
 
 /* ============================================================
    REMARKS CELL
@@ -521,16 +681,10 @@ body {
     padding: 8px 8px !important;
     white-space: normal;
     word-break: break-word;
-    color: #000000 !important;
+    color: var(--text-primary) !important;
     font-weight: 600 !important;
     line-height: 1.35;
-    background: rgba(255, 255, 255, 0.72);
-}
-
-.remark-cell strong,
-.remark-cell b {
-    color: #000000 !important;
-    font-weight: 800 !important;
+    background: var(--table-cell-bg);
 }
 
 /* ============================================================
@@ -539,7 +693,7 @@ body {
 
 .marks-table tbody tr.total-row td,
 .marks-table tbody tr.average-row td {
-    color: #000000 !important;
+    color: var(--text-primary) !important;
     font-weight: 800 !important;
     font-size: 12px;
     letter-spacing: -0.2px;
@@ -551,13 +705,21 @@ body {
     text-align: left;
     padding-left: 12px !important;
     font-weight: 800 !important;
-    color: #000000 !important;
+    color: var(--text-primary) !important;
 }
 
-.marks-table tbody tr.total-row td strong,
-.marks-table tbody tr.average-row td strong {
-    color: #000000 !important;
-    font-weight: 800 !important;
+.total-row   {
+    background: linear-gradient(90deg, rgba(232,245,254,0.95), rgba(0,186,124,0.10)) !important;
+}
+.average-row {
+    background: linear-gradient(90deg, rgba(214,228,255,0.95), rgba(124,92,240,0.12)) !important;
+}
+
+body[data-theme="dark"] .total-row {
+    background: linear-gradient(90deg, rgba(14,42,68,0.95), rgba(0,137,95,0.25)) !important;
+}
+body[data-theme="dark"] .average-row {
+    background: linear-gradient(90deg, rgba(29,58,92,0.95), rgba(91,63,196,0.30)) !important;
 }
 
 /* ============================================================
@@ -582,22 +744,16 @@ body {
 }
 
 .feedback-box {
-    border: 1.5px dashed #cbd5e1;
-    background: rgba(250, 252, 255, 0.72);
+    border: 1.5px solid var(--report-paper-border);
+    background: var(--feedback-bg);
     min-height: 56px;
     border-radius: var(--radius-md);
     padding: 9px 11px;
     font-size: 11.5px;
-    color: #000000;
+    color: var(--text-primary);
     font-weight: 500;
     line-height: 1.45;
-    transition: border-color 0.2s ease;
     overflow: visible;
-}
-
-.feedback-box:hover {
-    border-color: #94a3b8;
-    background: rgba(255, 255, 255, 0.9);
 }
 
 /* ============================================================
@@ -630,13 +786,13 @@ body {
 
 .signature-line {
     width: 100%;
-    border-bottom: 2px solid #0b1b33;
+    border-bottom: 2px solid var(--text-primary);
     height: 18px;
     opacity: 0.3;
 }
 
 /* ============================================================
-   BOTTOM BLOCK — motto + footer stacked, no overlap
+   BOTTOM BLOCK
    ============================================================ */
 
 .bottom-block {
@@ -645,32 +801,31 @@ body {
     width: 100%;
 }
 
-/* Motto strip — own row, above footer */
 .motto-strip {
     display: block;
     width: 100%;
     text-align: center;
     margin: 4px 0 0 0;
-    padding: 4px 0 4px 0;
-    border-top: 1px solid var(--border-light);
+    padding: 6px 8px;
+    border-top: 1.5px solid var(--report-paper-border);
     font-size: 9.5px;
     font-weight: 700;
     letter-spacing: 1px;
     text-transform: uppercase;
-    color: var(--text-primary);
+    color: var(--report-accent);
     font-style: italic;
     line-height: 1.3;
-    background: transparent;
+    background: var(--report-motto-bg);
+    border-radius: 8px;
 }
 
-/* Footer — own rows, below motto strip */
 .footer {
     display: block;
     width: 100%;
     text-align: center;
-    border-top: 1.5px solid var(--border-light);
+    border-top: 1.5px solid var(--report-paper-border);
     padding: 5px 0 2px 0;
-    margin: 0;
+    margin: 4px 0 0 0;
     font-size: 8px;
     line-height: 1.4;
     color: var(--text-secondary);
@@ -692,7 +847,7 @@ body {
     margin: 4px 0 0 0 !important;
     padding: 3px 0 2px 0 !important;
     font-size: 8px;
-    color: #374151;
+    color: var(--text-secondary);
     font-style: italic;
     line-height: 1.4;
     clear: both;
@@ -707,7 +862,7 @@ body {
     padding: 80px 20px;
     background: var(--surface);
     border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-light);
 }
 
 .empty-state h5 {
@@ -717,13 +872,7 @@ body {
 }
 
 /* ============================================================
-   PRINT STYLES
-   ------------------------------------------------------------
-   - bottom-block contains motto strip + footer, pinned to
-     bottom of the flex column via margin-top: auto.
-   - Every line inside .bottom-block has its own reserved row.
-   - Property notice has reduced margins on print so it moves
-     up slightly and doesn't sit too close to the paper edge.
+   PRINT STYLES — watermark preserved in print
    ============================================================ */
 
 @media print {
@@ -744,7 +893,6 @@ body {
         overflow: visible !important;
     }
 
-    /* Hide dashboard chrome */
     .filter-panel,
     .no-print,
     .empty-state,
@@ -753,16 +901,13 @@ body {
         display: none !important;
     }
 
-    /* Each report occupies exactly one A4 page.
-       Bottom padding reduced (4mm) so the property notice sits
-       higher on the sheet. */
     .a4-report {
         width: 210mm !important;
         height: 297mm !important;
         min-height: 297mm !important;
         max-height: 297mm !important;
         margin: 0 !important;
-        padding: 6mm 7mm 4mm 7mm !important;   /* reduced bottom: 4mm */
+        padding: 6mm 7mm 4mm 7mm !important;
         border-radius: 0 !important;
         box-shadow: none !important;
         border: none !important;
@@ -772,37 +917,48 @@ body {
         overflow: hidden !important;
         display: flex !important;
         flex-direction: column !important;
-        background: #fff !important;
+        background: linear-gradient(135deg, #eaf3ff 0%, #f0ecff 35%, #e6f9f5 70%, #fff7e6 100%) !important;
+        background-color: #eef4ff !important;
         position: relative;
         isolation: isolate;
         box-sizing: border-box !important;
     }
 
-    /* Watermark on print */
-    .a4-report::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        z-index: 0;
-        pointer-events: none;
-        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='360' viewBox='0 0 520 360'><g transform='rotate(-28 260 180)' opacity='0.09'><text x='260' y='150' text-anchor='middle' font-family='Inter,Segoe UI,sans-serif' font-size='72' font-weight='900' fill='%230b1b33' letter-spacing='12'>{{ school.name|default:"SCHOOL"|upper }}</text><text x='260' y='210' text-anchor='middle' font-family='Inter,Segoe UI,sans-serif' font-size='22' font-weight='700' fill='%230b1b33' letter-spacing='8'>{{ school.motto|default:""|upper }}</text></g></svg>");
-        background-repeat: repeat;
-        background-position: center center;
-        background-size: 520px 360px;
-        opacity: 0.85 !important;
+    /* glows below watermark */
+    .a4-report::after {
+        content: "" !important;
+        position: absolute !important;
+        inset: 0 !important;
+        z-index: -1 !important;
+        background:
+            radial-gradient(circle at 0% 0%, rgba(29, 155, 240, 0.14), transparent 42%),
+            radial-gradient(circle at 100% 0%, rgba(124, 92, 240, 0.14), transparent 42%),
+            radial-gradient(circle at 100% 100%, rgba(0, 186, 124, 0.12), transparent 42%),
+            radial-gradient(circle at 0% 100%, rgba(255, 173, 31, 0.12), transparent 42%) !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
     }
 
-    /* ---- HEADER ---- */
+    /* watermark in print — reuse the single SVG, force light ink */
+    .a4-report::before {
+        content: "" !important;
+        position: absolute !important;
+        inset: 0 !important;
+        z-index: 0 !important;
+        background-image: var(--watermark-svg) !important;
+        background-repeat: no-repeat !important;
+        background-position: center center !important;
+        background-size: contain !important;
+        opacity: 0.14 !important;
+        filter: none !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
     .report-header {
         padding: 14px 14px 16px 14px !important;
         margin-bottom: 8px !important;
-        overflow: visible !important;
-    }
-
-    .report-header::after {
-        display: none !important;
+        background: linear-gradient(135deg, #1d9bf0 0%, #7c5cf0 50%, #00ba7c 100%) !important;
     }
 
     .school-logo {
@@ -831,26 +987,18 @@ body {
         padding: 4px 14px !important;
         line-height: 1.45 !important;
         display: inline-block !important;
-        overflow: visible !important;
         white-space: normal !important;
         max-width: 100% !important;
     }
 
-    .generated-info strong {
-        font-size: 9.5px !important;
-    }
-
-    /* ---- STUDENT ---- */
     .student-header {
         padding: 10px 0 8px 0 !important;
     }
 
-    /* ---- STATS ---- */
     .stats-row {
         margin: 12px 0 6px 0 !important;
     }
 
-    /* ---- FEEDBACK ---- */
     .feedback-section {
         margin-top: 12px !important;
     }
@@ -863,7 +1011,6 @@ body {
         min-height: 42px !important;
     }
 
-    /* ---- SIGNATURES: compressed ---- */
     .signature-row {
         margin-top: 6px !important;
         margin-bottom: 4px !important;
@@ -882,82 +1029,101 @@ body {
         border-bottom-width: 1.5px !important;
     }
 
-    /* ---- BOTTOM BLOCK: motto + footer stacked ---- */
     .bottom-block {
         display: block !important;
         width: 100% !important;
         margin-top: auto !important;
-        margin-bottom: 0 !important;      /* no extra bottom margin */
+        margin-bottom: 0 !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
     }
 
-    /* Motto strip */
     .motto-strip {
         display: block !important;
         width: 100% !important;
-        margin: 2px 0 0 0 !important;     /* tighter top margin */
-        padding: 2px 0 2px 0 !important;  /* tighter padding */
+        margin: 2px 0 0 0 !important;
+        padding: 4px 8px !important;
         font-size: 8px !important;
         letter-spacing: 0.8px !important;
         line-height: 1.2 !important;
-        border-top: 1px solid var(--border-light) !important;
+        border-top: 1.5px solid #c9d9ff !important;
+        background: linear-gradient(90deg, #eaf3ff, #f0ecff, #e6f9f5) !important;
+        color: #1d9bf0 !important;
         text-align: center !important;
         clear: both !important;
+        border-radius: 6px !important;
     }
 
-    /* Footer */
     .footer {
         display: block !important;
         width: 100% !important;
-        margin: 0 !important;
-        padding: 3px 0 0 0 !important;    /* reduced bottom padding */
+        margin: 4px 0 0 0 !important;
+        padding: 3px 0 0 0 !important;
         text-align: center !important;
-        border-top: 1.5px solid var(--border-light) !important;
+        border-top: 1.5px solid #c9d9ff !important;
         background: transparent !important;
         font-size: 7.5px !important;
         line-height: 1.35 !important;
-        position: static !important;
-        clear: both !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
+        color: #536471 !important;
     }
 
-    /* Every footer line on its own row */
     .footer > div {
         display: block !important;
         width: 100% !important;
-        margin: 0 0 1px 0 !important;     /* tighter line spacing */
+        margin: 0 0 1px 0 !important;
         padding: 0 !important;
         line-height: 1.35 !important;
         font-size: 7.5px !important;
     }
 
-    /* Property notice — moves up slightly */
     .footer .property-notice {
         display: block !important;
         width: 100% !important;
-        visibility: visible !important;
-        margin: 2px 0 0 0 !important;     /* reduced top margin (was 3px) */
-        padding: 1px 0 0 0 !important;    /* reduced padding (was 2px 0 1px) */
+        margin: 2px 0 0 0 !important;
+        padding: 1px 0 0 0 !important;
         font-size: 7.5px !important;
         line-height: 1.35 !important;
-        color: #374151 !important;
+        color: #536471 !important;
         font-style: italic !important;
-        overflow: visible !important;
-        position: static !important;
-        float: none !important;
-        clear: both !important;
     }
 
-    /* Preserve all screen colors */
+    /* Force colored light palette in print regardless of theme */
+    body, body[data-theme="dark"], [data-theme="dark"] {
+        --bg-page: #ffffff !important;
+        --surface: #ffffff !important;
+        --surface-secondary: #f7f9f9 !important;
+        --text-primary: #0f1419 !important;
+        --text-secondary: #536471 !important;
+        --border-light: #eff3f4 !important;
+        --report-paper: linear-gradient(135deg, #eaf3ff 0%, #f0ecff 35%, #e6f9f5 70%, #fff7e6 100%) !important;
+        --report-paper-solid: #eef4ff !important;
+        --report-paper-border: #c9d9ff !important;
+        --report-header-bg: linear-gradient(135deg, #1d9bf0 0%, #7c5cf0 50%, #00ba7c 100%) !important;
+        --report-header-text: #ffffff !important;
+        --report-accent: #1d9bf0 !important;
+        --report-accent-2: #7c5cf0 !important;
+        --report-accent-3: #00ba7c !important;
+        --report-accent-soft: #e8f5fe !important;
+        --report-motto-bg: linear-gradient(90deg, #eaf3ff, #f0ecff, #e6f9f5) !important;
+        --table-cell-bg: rgba(255, 255, 255, 0.75) !important;
+        --table-header-bg: linear-gradient(90deg, #0f1419, #1d9bf0 60%, #7c5cf0) !important;
+        --table-header-text: #ffffff !important;
+        --total-row-bg: rgba(232, 245, 254, 0.9) !important;
+        --avg-row-bg: rgba(214, 228, 255, 0.9) !important;
+        --mark-up-bg: rgba(0, 186, 124, 0.08) !important;
+        --mark-down-bg: rgba(244, 33, 46, 0.08) !important;
+        --mark-same-bg: rgba(255, 173, 31, 0.08) !important;
+        --feedback-bg: rgba(255, 255, 255, 0.75) !important;
+    }
+
     .report-header,
     .marks-table th,
     .stat-card,
     .mark-up,
     .mark-down,
     .mark-same,
-    .feedback-box {
+    .feedback-box,
+    .motto-strip {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
     }
@@ -966,49 +1132,22 @@ body {
     .subject-cell,
     .remark-cell,
     .feedback-box {
-        background: rgba(255, 255, 255, 0.72) !important;
+        background: rgba(255, 255, 255, 0.75) !important;
     }
 
-    .total-row   { background: rgba(243, 244, 246, 0.85) !important; }
-    .average-row { background: rgba(229, 231, 235, 0.85) !important; }
-
-    .mark-up   { background: rgba(236, 253, 245, 0.82) !important; }
-    .mark-down { background: rgba(254, 242, 242, 0.82) !important; }
-    .mark-same { background: rgba(255, 251, 235, 0.82) !important; }
-
-    /* Keep marks and remarks bold & black */
     .mark-score,
     .remark-cell,
     .total-row td,
     .average-row td,
     .total-row td strong,
     .average-row td strong {
-        color: #000000 !important;
+        color: #0f1419 !important;
         font-weight: 800 !important;
     }
 
-    /* Preserve table borders & rounded corners */
     .marks-table th,
     .marks-table td {
-        border-color: var(--border-light) !important;
-    }
-
-    .marks-table th {
-        border-right-color: rgba(255, 255, 255, 0.18) !important;
-        border-bottom-color: rgba(255, 255, 255, 0.18) !important;
-    }
-
-    .marks-table thead tr:first-child th:first-child {
-        border-top-left-radius: var(--table-radius) !important;
-    }
-    .marks-table thead tr:first-child th:last-child {
-        border-top-right-radius: var(--table-radius) !important;
-    }
-    .marks-table tbody tr:last-child td:first-child {
-        border-bottom-left-radius: var(--table-radius) !important;
-    }
-    .marks-table tbody tr:last-child td:last-child {
-        border-bottom-right-radius: var(--table-radius) !important;
+        border-color: #c9d9ff !important;
     }
 }
 
@@ -1199,7 +1338,7 @@ body {
             {% endfor %}
 
             <!-- ================= TOTALS ================= -->
-            <tr class="total-row" style="background:rgba(243,244,246,0.85);">
+            <tr class="total-row" style="background:rgba(232,245,254,0.9);">
                 <td>Totals</td>
                 {% for total in report.exam_totals %}
                     <td><strong>{{ total }}</strong></td>
@@ -1209,7 +1348,7 @@ body {
             </tr>
 
             <!-- ================= AVERAGES ================= -->
-            <tr class="average-row" style="background:rgba(229,231,235,0.85);">
+            <tr class="average-row" style="background:rgba(214,228,255,0.9);">
                 <td>Averages</td>
                 {% for avg in report.exam_averages %}
                     <td><strong>{{ avg|floatformat:1 }}</strong></td>

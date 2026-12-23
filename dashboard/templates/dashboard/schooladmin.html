@@ -1,3 +1,4 @@
+
 {% extends 'base.html' %}
 {% load static %}
 {% load address_filters %}
@@ -6,708 +7,2704 @@
 {% block title %}School Admin Dashboard - SmartHub{% endblock %}
 
 {% block content %}
+
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
 <style>
+/* =====================================================
+   SMARTHUB THEME VARIABLES
+===================================================== */
+
 :root {
-    --sh-surface: #ffffff;
-    --sh-surface-subtle: #f8fafc;
-    --sh-border: #e2e8f0;
-    --sh-text-main: #0f172a;
-    --sh-text-muted: #64748b;
-    --sh-sidebar-bg: #ffffff;
-    --sh-sidebar-border: #e2e8f0;
-    --sh-card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
-    --sh-hover-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+    color-scheme: light;
+
+    --sh-bg: #f3f6fb;
+    --sh-card: #ffffff;
+    --sh-sidebar: #14213d;
+    --sh-sidebar-hover: #1e3155;
+    --sh-border: #e7ecf4;
+    --sh-text: #17243b;
+    --sh-muted: #77849a;
+    --sh-primary: #3568d4;
+    --sh-primary-dark: #244fae;
+    --sh-primary-light: #edf3ff;
+    --sh-shadow: 0 5px 20px rgba(25, 45, 85, .08);
+    --sh-shadow-hover: 0 12px 28px rgba(25, 45, 85, .15);
+
+    --sh-campus-overlay:
+        linear-gradient(
+            120deg,
+            rgba(10, 31, 64, .72),
+            rgba(24, 58, 103, .48),
+            rgba(10, 31, 64, .68)
+        );
 }
 
-[data-theme="dark"], [data-bs-theme="dark"] {
-    --sh-surface: #0f172a;
-    --sh-surface-subtle: #1e293b;
-    --sh-border: #334155;
-    --sh-text-main: #f8fafc;
-    --sh-text-muted: #94a3b8;
-    --sh-sidebar-bg: #0b1120;
-    --sh-sidebar-border: #1e293b;
-    --sh-card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.3);
-    --sh-hover-shadow: 0 10px 20px -3px rgba(0, 0, 0, 0.5);
+/* Dark theme */
+
+[data-theme="dark"],
+[data-bs-theme="dark"] {
+    color-scheme: dark;
+
+    --sh-bg: #101827;
+    --sh-card: #1b2637;
+    --sh-sidebar: #101a2b;
+    --sh-sidebar-hover: #24344f;
+    --sh-border: #303d50;
+    --sh-text: #e7edf5;
+    --sh-muted: #aab8ca;
+    --sh-primary: #75a5ff;
+    --sh-primary-dark: #5c8fe8;
+    --sh-primary-light: #263b5d;
+    --sh-shadow: 0 5px 20px rgba(0,0,0,.22);
+    --sh-shadow-hover: 0 12px 28px rgba(0,0,0,.32);
+
+    --sh-campus-overlay:
+        linear-gradient(
+            120deg,
+            rgba(5, 12, 25, .77),
+            rgba(9, 20, 38, .67),
+            rgba(5, 12, 25, .79)
+        );
 }
 
-.bg-surface { background-color: var(--sh-surface) !important; }
-.bg-surface-subtle { background-color: var(--sh-surface-subtle) !important; }
-.border-subtle { border-color: var(--sh-border) !important; }
-.text-main { color: var(--sh-text-main) !important; }
-.text-muted-custom { color: var(--sh-text-muted) !important; }
+/* =====================================================
+   MAIN DASHBOARD BACKGROUND
+===================================================== */
 
-/* Sidebar */
+.dashboard-wrapper {
+    min-height: 100vh;
+    width: 100%;
+    position: relative;
+    isolation: isolate;
+
+    background-color: var(--sh-bg);
+
+    background-image:
+        var(--sh-campus-overlay),
+        url("https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=2000&q=85");
+
+    background-position: center center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+    color: var(--sh-text);
+}
+
+.dashboard-wrapper,
+.dashboard-wrapper * {
+    box-sizing: border-box;
+}
+
+.dashboard-wrapper .container-fluid {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.dashboard-wrapper > .container-fluid > .row {
+    margin: 0;
+    padding: 0;
+}
+
+.bg-surface {
+    background: var(--sh-card) !important;
+}
+
+.bg-surface-subtle {
+    background: var(--sh-bg) !important;
+}
+
+.text-main {
+    color: var(--sh-text) !important;
+}
+
+.text-muted-custom {
+    color: var(--sh-muted) !important;
+}
+
+.border-subtle {
+    border-color: var(--sh-border) !important;
+}
+
+/* =====================================================
+   SIDEBAR
+===================================================== */
+
 .app-sidebar {
+    width: 260px;
+    min-width: 260px;
+    max-width: 260px;
     height: 100vh;
+
     position: sticky;
     top: 0;
-    background-color: var(--sh-sidebar-bg);
-    border-right: 1px solid var(--sh-sidebar-border);
+
+    background: var(--sh-sidebar);
+    border-right: 1px solid rgba(255,255,255,.06);
+
     display: flex;
     flex-direction: column;
+
+    padding: 25px 17px 18px;
+
+    color: #fff;
+    z-index: 10;
+}
+
+.sidebar-brand {
+    padding: 5px 13px 25px;
+    border-bottom: 1px solid rgba(255,255,255,.11);
+    margin-bottom: 13px;
+}
+
+.sidebar-brand h4 {
+    font-size: 1.65rem;
+    font-weight: 850;
+    letter-spacing: -1px;
+    color: #fff;
+}
+
+.sidebar-brand h4::first-letter {
+    color: #75a5ff;
+}
+
+.sidebar-brand small {
+    color: #9cabc3;
+    font-size: .76rem;
+    letter-spacing: .3px;
+}
+
+.sidebar-section-title {
+    padding: 19px 12px 9px;
+    color: #8393ad;
+    font-size: .66rem;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
 }
 
 .sidebar-nav .nav-link {
     display: flex;
     align-items: center;
-    padding: 0.6rem 0.85rem;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--sh-text-muted);
+    gap: 12px;
+
+    padding: 11px 13px;
+    margin-bottom: 4px;
+
     border-radius: 8px;
-    margin-bottom: 2px;
-    transition: all 0.15s ease-in-out;
+
+    color: #b7c4d8;
+    font-size: .86rem;
+    font-weight: 550;
+
+    transition: all .2s ease;
 }
 
 .sidebar-nav .nav-link i {
-    font-size: 1.1rem;
-    line-height: 1;
+    font-size: 1.08rem;
+    width: 21px;
+    text-align: center;
+    flex-shrink: 0;
 }
 
 .sidebar-nav .nav-link:hover {
-    background-color: var(--sh-surface-subtle);
-    color: var(--sh-text-main);
+    background: var(--sh-sidebar-hover);
+    color: #fff;
+    transform: translateX(2px);
 }
 
 .sidebar-nav .nav-link.active {
-    background-color: #2563eb;
-    color: #ffffff !important;
-}
-
-.sidebar-section-title {
-    font-size: 0.7rem;
-    text-transform: uppercase;
+    background: linear-gradient(110deg, #3568d4, #477fe9);
+    color: #fff !important;
     font-weight: 700;
-    letter-spacing: 0.05em;
-    color: var(--sh-text-muted);
-    padding: 0.75rem 0.875rem 0.25rem;
+    box-shadow: 0 5px 14px rgba(35, 88, 190, .28);
 }
 
-/* Mobile Nav Submenu */
+.sidebar-nav .dropdown-menu {
+    background: var(--sh-card);
+    border-color: var(--sh-border);
+    min-width: 200px;
+    border-radius: 9px;
+}
+
+.sidebar-nav .dropdown-item {
+    color: var(--sh-text);
+    padding: 9px 13px;
+    font-size: .83rem;
+}
+
+.sidebar-nav .dropdown-item:hover {
+    background: var(--sh-primary-light);
+    color: var(--sh-text);
+}
+
 .mobile-submenu {
-    padding-left: 2rem;
     list-style: none;
-    border-left: 2px solid var(--sh-border);
-    margin-left: 1.25rem;
-    margin-top: 0.25rem;
-    margin-bottom: 0.5rem;
+    padding-left: 15px;
+    margin: 5px 0 10px 20px;
+    border-left: 1px solid var(--sh-border);
 }
 
 .mobile-submenu .nav-link {
-    padding: 0.4rem 0.6rem;
-    font-size: 0.825rem;
+    font-size: .82rem;
+    padding: 8px 10px;
 }
 
-/* Cards & Badges */
+/* =====================================================
+   MOBILE TOP NAVIGATION
+===================================================== */
+
+.mobile-topbar {
+    background: var(--sh-sidebar);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+
+    padding: 10px 17px;
+    margin: 0;
+    width: 100%;
+
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
+.mobile-topbar .brand {
+    font-size: 1.35rem;
+    font-weight: 850;
+    color: #fff;
+    letter-spacing: -.6px;
+}
+
+.mobile-topbar .brand small {
+    color: #aab8ce !important;
+}
+
+.mobile-topbar .btn {
+    border-color: rgba(255,255,255,.25);
+    color: #fff;
+}
+
+.mobile-topbar .btn:hover {
+    background: rgba(255,255,255,.1);
+    color: #fff;
+}
+
+/* =====================================================
+   MAIN WORKSPACE
+===================================================== */
+
+.dashboard-main {
+    min-width: 0;
+    flex: 1 1 auto;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+}
+
+.dashboard-content {
+    width: 100%;
+    max-width: 1750px;
+    margin: 0 auto;
+    padding: 0 35px 30px;
+    background: transparent;
+}
+
+/* =====================================================
+   PAGE HEADING
+===================================================== */
+
+.page-heading {
+    margin: 0 0 18px;
+    padding: 12px 0 0;
+}
+
+.page-heading h1 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -.8px;
+    color: #fff;
+    margin: 0 0 4px;
+    text-shadow: 0 2px 8px rgba(0,0,0,.3);
+}
+
+.page-heading p {
+    color: rgba(255,255,255,.94);
+    font-size: .88rem;
+    margin: 0;
+}
+
+.page-heading .text-muted-custom {
+    color: #fff !important;
+}
+
+/* =====================================================
+   GENERAL CARDS
+===================================================== */
+
 .dash-card {
-    background-color: var(--sh-surface);
+    background: var(--sh-card);
     border: 1px solid var(--sh-border);
-    border-radius: 14px;
-    box-shadow: var(--sh-card-shadow);
-    transition: box-shadow 0.2s ease, transform 0.2s ease;
+    border-radius: 13px;
+    box-shadow: var(--sh-shadow);
+
+    transition:
+        background .2s ease,
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+.dash-card-interactive {
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
 }
 
 .dash-card-interactive:hover {
-    box-shadow: var(--sh-hover-shadow);
-    transform: translateY(-2px);
+    transform: translateY(-4px);
+    box-shadow: var(--sh-shadow-hover);
+    border-color: var(--sh-primary);
 }
 
-.stat-icon-wrapper {
-    width: 46px;
-    height: 46px;
-    border-radius: 12px;
+.section-heading {
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: var(--sh-text);
+    letter-spacing: -.3px;
+}
+
+.section-description {
+    font-size: .79rem;
+    color: var(--sh-muted);
+}
+
+/* =====================================================
+   SCHOOL INFORMATION
+===================================================== */
+
+.school-information-heading {
+    font-size: 1.42rem;
+    font-weight: 850;
+    letter-spacing: -.55px;
+    line-height: 1.4;
+    color: var(--sh-text);
+}
+
+.school-information-heading i {
+    font-size: 1.35rem;
+    vertical-align: middle;
+}
+
+.school-profile {
+    padding: 25px 27px;
+}
+
+.school-logo {
+    width: 112px;
+    height: 112px;
+    object-fit: contain;
+    padding: 8px;
+    border: 1px solid var(--sh-border);
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(20,40,80,.07);
+}
+
+.school-logo-placeholder {
+    width: 112px;
+    height: 112px;
+    border: 1px solid var(--sh-border);
+    border-radius: 13px;
+    background: var(--sh-bg);
+
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.35rem;
+
+    color: var(--sh-muted);
 }
 
-.chart-wrapper {
+.school-name {
+    font-size: 1.42rem;
+    font-weight: 850;
+    letter-spacing: -.6px;
+    margin-bottom: 9px;
+    color: var(--sh-text);
+    overflow-wrap: anywhere;
+}
+
+.school-detail {
+    font-size: .85rem;
+    color: var(--sh-muted);
+    margin-bottom: 9px;
+    overflow-wrap: anywhere;
+}
+
+.school-detail i {
+    width: 21px;
+    display: inline-block;
+}
+
+.school-motto {
+    font-size: .87rem;
+    color: var(--sh-primary);
+    font-style: italic;
+    margin-bottom: 12px;
+    font-weight: 550;
+}
+
+.plan-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border-radius: 7px;
+    padding: 8px 13px;
+    font-size: .77rem;
+    font-weight: 750;
+}
+
+/* =====================================================
+   STATISTICS
+===================================================== */
+
+.stat-card {
+    padding: 20px;
+    height: 100%;
     position: relative;
-    height: 280px;
-    width: 100%;
+    overflow: hidden;
+}
+
+.stat-card::after {
+    content: "";
+    position: absolute;
+    right: -22px;
+    bottom: -30px;
+
+    width: 95px;
+    height: 95px;
+
+    border-radius: 50%;
+    background: var(--sh-primary-light);
+    opacity: .55;
+    pointer-events: none;
+}
+
+.stat-label {
+    color: var(--sh-muted);
+    font-size: .8rem;
+    font-weight: 650;
+    margin-bottom: 12px;
+}
+
+.stat-value {
+    font-size: 1.85rem;
+    font-weight: 850;
+    letter-spacing: -.9px;
+    line-height: 1.2;
+    color: var(--sh-text);
+    overflow-wrap: anywhere;
+}
+
+.stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 1.25rem;
+    position: relative;
+    z-index: 1;
+}
+
+.stat-primary {
+    background: #edf3ff;
+    color: #315fba;
+}
+
+.stat-green {
+    background: #eaf6ef;
+    color: #27804c;
+}
+
+.stat-orange {
+    background: #fff4e7;
+    color: #b97923;
+}
+
+.stat-red {
+    background: #fff0ef;
+    color: #c4514a;
+}
+
+.stat-info {
+    background: #eaf5fa;
+    color: #287c9c;
+}
+
+[data-theme="dark"] .stat-primary,
+[data-bs-theme="dark"] .stat-primary,
+[data-theme="dark"] .stat-green,
+[data-bs-theme="dark"] .stat-green,
+[data-theme="dark"] .stat-orange,
+[data-bs-theme="dark"] .stat-orange,
+[data-theme="dark"] .stat-red,
+[data-bs-theme="dark"] .stat-red,
+[data-theme="dark"] .stat-info,
+[data-bs-theme="dark"] .stat-info {
+    background: var(--sh-primary-light);
+    color: var(--sh-primary);
+}
+
+/* =====================================================
+   QUICK ACTIONS
+===================================================== */
+
+.action-card {
+    padding: 22px;
+    height: 100%;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.action-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--sh-shadow-hover);
+}
+
+.action-icon {
+    width: 49px;
+    height: 49px;
+    border-radius: 12px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 1.4rem;
+    flex-shrink: 0;
+}
+
+.action-title {
+    font-size: .98rem;
+    font-weight: 800;
+    color: var(--sh-text);
+}
+
+.action-count {
+    font-size: 1.85rem;
+    font-weight: 850;
+    color: var(--sh-text);
+}
+
+/* =====================================================
+   BUTTONS
+===================================================== */
+
+.dashboard-wrapper .btn {
+    font-size: .82rem;
+    font-weight: 650;
+    border-radius: 7px;
+    transition: all .18s ease;
+}
+
+.dashboard-wrapper .btn-primary {
+    background: #3568d4;
+    border-color: #3568d4;
+    color: #fff;
+}
+
+.dashboard-wrapper .btn-primary:hover {
+    background: #244fae;
+    border-color: #244fae;
+    transform: translateY(-1px);
+}
+
+.dashboard-wrapper .btn-outline-primary {
+    color: var(--sh-primary);
+    border-color: var(--sh-primary);
+}
+
+.dashboard-wrapper .btn-outline-primary:hover {
+    background: var(--sh-primary);
+    border-color: var(--sh-primary);
+    color: #fff;
+}
+
+.dashboard-wrapper .btn-outline-secondary {
+    color: var(--sh-text);
+    border-color: var(--sh-border);
+}
+
+.dashboard-wrapper .btn-outline-secondary:hover {
+    background: var(--sh-primary-light);
+    border-color: var(--sh-primary);
+    color: var(--sh-text);
+}
+
+.dashboard-wrapper .btn-outline-danger {
+    color: #d45c55;
+    border-color: #d45c55;
+}
+
+.dashboard-wrapper .btn-outline-danger:hover {
+    background: #d45c55;
+    color: #fff;
+}
+
+/* =====================================================
+   CLOCK AND CALENDAR
+===================================================== */
+
+.time-calendar-section {
+    display: grid;
+    grid-template-columns: minmax(245px, .8fr) minmax(0, 1.8fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.clock-panel,
+.calendar-panel {
+    background: var(--sh-card);
+    border: 1px solid var(--sh-border);
+    border-radius: 13px;
+    padding: 22px;
+    min-width: 0;
+    box-shadow: var(--sh-shadow);
+
+    transition: background .2s ease, border-color .2s ease;
+}
+
+.panel-title {
+    font-size: .98rem;
+    font-weight: 800;
+    color: var(--sh-text);
+}
+
+.panel-subtitle {
+    font-size: .77rem;
+    color: var(--sh-muted);
+}
+
+.clock-face {
+    width: 165px;
+    height: 165px;
+    border-radius: 50%;
+    border: 5px solid var(--sh-border);
+    background: var(--sh-bg);
+
+    position: relative;
+    margin: 20px auto;
+
+    box-shadow: inset 0 2px 8px rgba(0,0,0,.035);
+}
+
+.clock-face::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid var(--sh-border);
+    border-radius: 50%;
+}
+
+.clock-number {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: .78rem;
+    font-weight: 800;
+    color: var(--sh-text);
+    z-index: 1;
+}
+
+.clock-hand {
+    position: absolute;
+    left: 50%;
+    bottom: 50%;
+    transform-origin: 50% 100%;
+    border-radius: 10px;
+    z-index: 3;
+}
+
+.clock-hour {
+    width: 5px;
+    height: 39px;
+    background: var(--sh-text);
+}
+
+.clock-minute {
+    width: 3px;
+    height: 55px;
+    background: #3568d4;
+}
+
+.clock-second {
+    width: 2px;
+    height: 62px;
+    background: #d45c55;
+}
+
+.clock-center {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #3568d4;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+}
+
+.digital-time {
+    text-align: center;
+    font-size: 1.55rem;
+    font-weight: 850;
+    letter-spacing: .5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--sh-text);
+}
+
+.digital-date {
+    text-align: center;
+    font-size: .79rem;
+    color: var(--sh-muted);
+}
+
+.live-indicator {
+    font-size: .7rem;
+    color: #28834c;
+    background: #eaf6ef;
+    border-radius: 5px;
+    padding: 6px 9px;
+    font-weight: 750;
+}
+
+.calendar-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.calendar-heading button {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--sh-border);
+    background: var(--sh-card);
+    color: var(--sh-text);
+    border-radius: 7px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    transition: all .2s ease;
+}
+
+.calendar-heading button:hover {
+    background: var(--sh-primary);
+    color: #fff;
+    border-color: var(--sh-primary);
+}
+
+.calendar-month {
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--sh-text);
+    text-align: center;
+    margin-bottom: 13px;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.calendar-day-name {
+    text-align: center;
+    color: var(--sh-muted);
+    font-size: .72rem;
+    font-weight: 800;
+    padding: 9px 0;
+}
+
+.calendar-date {
+    min-height: 39px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--sh-text);
+    font-size: .83rem;
+    border-radius: 7px;
+    background: var(--sh-bg);
+}
+
+.calendar-date.today {
+    background: #3568d4;
+    color: white;
+    font-weight: 850;
+    box-shadow: 0 3px 9px rgba(53,104,212,.25);
+}
+
+.calendar-date.other-month {
+    opacity: .3;
+}
+
+.calendar-date.weekend:not(.today) {
+    color: #c4514a;
+}
+
+.calendar-footer {
+    border-top: 1px solid var(--sh-border);
+    margin-top: 15px;
+    padding-top: 12px;
+    color: var(--sh-muted);
+    font-size: .76rem;
+}
+
+/* =====================================================
+   CLASS MANAGEMENT
+===================================================== */
+
+.classes-panel {
+    padding: 23px;
+    margin-bottom: 22px;
+}
+
+.class-card {
+    background: var(--sh-card);
+    border: 1px solid var(--sh-border);
+    border-radius: 11px;
+    padding: 17px;
+    height: 100%;
+
+    transition:
+        transform .2s ease,
+        box-shadow .2s ease,
+        border-color .2s ease,
+        background .2s ease;
+}
+
+.class-card:hover {
+    border-color: var(--sh-primary);
+    transform: translateY(-3px);
+    box-shadow: var(--sh-shadow-hover);
+}
+
+.class-name {
+    font-size: .96rem;
+    font-weight: 800;
+    color: var(--sh-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 68%;
+}
+
+.class-stream {
+    font-size: .7rem;
+    font-weight: 750;
+    padding: 6px 9px;
+    border-radius: 6px;
+    color: var(--sh-primary);
+    background: var(--sh-primary-light);
+    max-width: 45%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.class-section-label {
+    color: var(--sh-muted);
+    font-size: .74rem;
+    margin-bottom: 5px;
+}
+
+.class-section-value {
+    font-size: .86rem;
+    font-weight: 700;
+    color: var(--sh-text);
+}
+
+.class-actions {
+    border-top: 1px solid var(--sh-border);
+    padding-top: 13px;
+    margin-top: 15px;
+}
+
+.class-actions .btn {
+    flex: 1;
+}
+
+.empty-state {
+    padding: 48px 15px;
+    text-align: center;
+}
+
+.empty-state-icon {
+    width: 68px;
+    height: 68px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 16px;
+    border-radius: 17px;
+
+    background: var(--sh-primary-light);
+    color: var(--sh-primary);
+    font-size: 1.9rem;
+}
+
+/* =====================================================
+   FOOTER
+===================================================== */
+
+.dashboard-content > .d-flex:last-child {
+    border-top: 1px solid rgba(255,255,255,.35);
+    margin-top: 8px;
+}
+
+.dashboard-content > .d-flex:last-child small {
+    color: #fff !important;
+}
+
+/* =====================================================
+   MOBILE OFFCANVAS
+===================================================== */
+
+#mobileSidebar {
+    background: var(--sh-card) !important;
+    color: var(--sh-text) !important;
+}
+
+#mobileSidebar .offcanvas-header {
+    border-color: var(--sh-border) !important;
+}
+
+#mobileSidebar .sidebar-section-title {
+    color: var(--sh-muted);
+}
+
+#mobileSidebar .sidebar-nav .nav-link {
+    color: var(--sh-text);
+}
+
+#mobileSidebar .sidebar-nav .nav-link:hover {
+    background: var(--sh-primary-light);
+    color: var(--sh-text);
+}
+
+#mobileSidebar .sidebar-nav .nav-link.active {
+    background: linear-gradient(110deg, #3568d4, #477fe9);
+    color: #fff !important;
+}
+
+#mobileSidebar .btn-close {
+    filter: none;
+}
+
+[data-theme="dark"] #mobileSidebar .btn-close,
+[data-bs-theme="dark"] #mobileSidebar .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* =====================================================
+   DARK MODE COMPONENT OVERRIDES
+===================================================== */
+
+[data-theme="dark"] .dash-card,
+[data-bs-theme="dark"] .dash-card {
+    background: var(--sh-card);
+    border-color: var(--sh-border);
+}
+
+[data-theme="dark"] .clock-panel,
+[data-bs-theme="dark"] .clock-panel,
+[data-theme="dark"] .calendar-panel,
+[data-bs-theme="dark"] .calendar-panel,
+[data-theme="dark"] .class-card,
+[data-bs-theme="dark"] .class-card {
+    background: var(--sh-card);
+    border-color: var(--sh-border);
+}
+
+[data-theme="dark"] .school-logo,
+[data-bs-theme="dark"] .school-logo {
+    background: #fff;
+}
+
+[data-theme="dark"] .calendar-date,
+[data-bs-theme="dark"] .calendar-date {
+    background: #263449;
+    color: var(--sh-text);
+}
+
+[data-theme="dark"] .calendar-date.today,
+[data-bs-theme="dark"] .calendar-date.today {
+    background: #3568d4;
+    color: #fff;
+}
+
+[data-theme="dark"] .calendar-date.weekend:not(.today),
+[data-bs-theme="dark"] .calendar-date.weekend:not(.today) {
+    color: #ff9992;
+}
+
+[data-theme="dark"] .live-indicator,
+[data-bs-theme="dark"] .live-indicator {
+    background: #183d30;
+    color: #78d6a0;
+}
+
+/* =====================================================
+   RESPONSIVE DESIGN - LARGE SCREENS
+===================================================== */
+
+@media (min-width: 992px) {
+    .dashboard-wrapper > .container-fluid > .row {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: flex-start;
+    }
+
+    .app-sidebar {
+        flex: 0 0 260px;
+    }
+
+    .dashboard-main {
+        flex: 1 1 auto;
+        width: calc(100% - 260px);
+    }
+
+    .dashboard-content {
+        padding-top: 12px;
+    }
+}
+
+/* =====================================================
+   TABLETS
+===================================================== */
+
+@media (max-width: 1199.98px) {
+    .dashboard-content {
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+
+    .app-sidebar {
+        width: 245px;
+        min-width: 245px;
+        max-width: 245px;
+    }
+
+    .dashboard-main {
+        width: calc(100% - 245px);
+    }
+}
+
+@media (max-width: 991.98px) {
+    .app-sidebar {
+        display: none !important;
+    }
+
+    .dashboard-main {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .dashboard-content {
+        padding: 0 18px 23px;
+    }
+
+    .time-calendar-section {
+        grid-template-columns: 1fr 1.5fr;
+    }
+
+    .page-heading {
+        padding-top: 0;
+    }
+}
+
+/* =====================================================
+   MOBILE PHONES
+===================================================== */
+
+@media (max-width: 767.98px) {
+    .dashboard-wrapper {
+        background-attachment: scroll;
+        background-position: center;
+    }
+
+    .mobile-topbar {
+        padding: 10px 14px;
+    }
+
+    .dashboard-content {
+        padding: 0 13px 19px;
+    }
+
+    .page-heading {
+        margin: 0 0 15px;
+        padding: 10px 0 0;
+    }
+
+    .page-heading h1 {
+        font-size: 1.3rem;
+    }
+
+    .page-heading p {
+        font-size: .8rem;
+        line-height: 1.45;
+    }
+
+    .page-heading .d-flex {
+        align-items: flex-start !important;
+    }
+
+    .school-information-heading {
+        font-size: 1.2rem;
+    }
+
+    .school-profile {
+        padding: 18px;
+    }
+
+    .school-logo,
+    .school-logo-placeholder {
+        width: 88px;
+        height: 88px;
+    }
+
+    .school-name {
+        font-size: 1.14rem;
+    }
+
+    .stat-card {
+        padding: 15px;
+    }
+
+    .stat-value {
+        font-size: 1.4rem;
+    }
+
+    .stat-label {
+        font-size: .73rem;
+    }
+
+    .stat-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 1rem;
+    }
+
+    .action-card {
+        padding: 17px;
+    }
+
+    .time-calendar-section {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .clock-panel,
+    .calendar-panel {
+        padding: 18px;
+    }
+
+    .clock-face {
+        width: 155px;
+        height: 155px;
+    }
+
+    .calendar-date {
+        min-height: 36px;
+    }
+
+    .classes-panel {
+        padding: 16px;
+    }
+
+    .class-card {
+        padding: 15px;
+    }
+}
+
+/* =====================================================
+   SMALL MOBILE PHONES
+===================================================== */
+
+@media (max-width: 480px) {
+    .dashboard-content {
+        padding-left: 11px;
+        padding-right: 11px;
+    }
+
+    .school-profile {
+        padding: 15px;
+    }
+
+    .school-information-heading {
+        font-size: 1.08rem;
+    }
+
+    .stat-card {
+        padding: 12px;
+    }
+
+    .stat-value {
+        font-size: 1.25rem;
+    }
+
+    .action-card {
+        padding: 15px;
+    }
+
+    .action-title {
+        font-size: .9rem;
+    }
+
+    .action-count {
+        font-size: 1.55rem;
+    }
+
+    .calendar-grid {
+        gap: 4px;
+    }
+
+    .calendar-date {
+        min-height: 34px;
+        font-size: .78rem;
+    }
+
+    .calendar-day-name {
+        font-size: .67rem;
+    }
+
+    .calendar-footer {
+        font-size: .7rem;
+    }
+
+    .class-actions {
+        gap: 7px !important;
+    }
+
+    .class-actions .btn {
+        padding-left: 7px;
+        padding-right: 7px;
+        font-size: .75rem;
+    }
+}
+
+/* =====================================================
+   VERY SMALL PHONES
+===================================================== */
+
+@media (max-width: 380px) {
+    .dashboard-content {
+        padding-left: 9px;
+        padding-right: 9px;
+    }
+
+    .mobile-topbar {
+        padding: 9px 11px;
+    }
+
+    .page-heading h1 {
+        font-size: 1.18rem;
+    }
+
+    .page-heading p {
+        font-size: .76rem;
+    }
+
+    .stat-card {
+        padding: 10px;
+    }
+
+    .stat-value {
+        font-size: 1.12rem;
+    }
+
+    .calendar-grid {
+        gap: 3px;
+    }
+
+    .calendar-date {
+        min-height: 32px;
+        font-size: .74rem;
+    }
+
+    .calendar-day-name {
+        font-size: .63rem;
+    }
+}
+
+/* =====================================================
+   ACCESSIBILITY AND MOTION
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-wrapper *,
+    .dashboard-wrapper *::before,
+    .dashboard-wrapper *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
 }
 </style>
 
+<div class="dashboard-wrapper">
 <div class="container-fluid p-0">
-    <div class="row g-0">
+<div class="row g-0 m-0">
 
-        <!-- Mobile Topbar -->
-        <div class="col-12 d-lg-none bg-surface border-bottom border-subtle p-3 sticky-top z-3">
-            <div class="d-flex align-items-center justify-content-between">
-                <div class="d-flex align-items-center gap-2">
-                    <i class="bi bi-building-school text-primary fs-4"></i>
-                    <span class="fw-bold text-main">SmartHub</span>
-                </div>
-                <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
-                    <i class="bi bi-list fs-5"></i>
-                </button>
-            </div>
+<!-- =====================================================
+     MOBILE TOPBAR
+===================================================== -->
+
+<div class="col-12 d-lg-none mobile-topbar">
+
+    <div class="d-flex align-items-center justify-content-between">
+
+        <div class="brand">
+            SmartHub
+            <small class="d-block fw-normal" style="font-size:.68rem; letter-spacing:0;">
+                School Administration
+            </small>
         </div>
 
-        <!-- Desktop Sidebar -->
-        <aside class="col-lg-2 d-none d-lg-flex app-sidebar p-3">
-            <div class="text-center mb-3 pb-3 border-bottom border-subtle">
-                <h4 class="mb-1 fw-bold" style="background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">SmartHub</h4>
-                <small class="text-muted-custom">Admin Panel</small>
-            </div>
+        <button class="btn btn-outline-secondary"
+                type="button"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#mobileSidebar"
+                aria-label="Open navigation">
 
-            <div class="overflow-y-auto flex-grow-1 pe-1">
-                <div class="sidebar-section-title">Core Management</div>
-                <ul class="nav flex-column sidebar-nav">
-                    <li class="nav-item">
-                        <a class="nav-link active" href="{% url 'dashboard:schooladmin_dashboard' %}">
-                            <i class="bi bi-house-door-fill me-2"></i><span>Dashboard</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'students:student_list' %}">
-                            <i class="bi bi-people-fill me-2"></i><span>Students</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'students:class_list' %}">
-                            <i class="bi bi-mortarboard-fill me-2"></i><span>Classes</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'teachers:teacher_list' %}">
-                            <i class="bi bi-person-badge-fill me-2"></i><span>Teachers</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'teachers:assign_teacher_subjects' %}">
-                            <i class="bi bi-arrow-right-circle-fill me-2"></i><span>Assign Teacher</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'students:parent_list' %}">
-                            <i class="bi bi-people-fill me-2"></i><span>Parents</span>
-                        </a>
-                    </li>
-                </ul>
+            <i class="bi bi-list fs-4"></i>
 
-                <div class="sidebar-section-title">Academics & Reports</div>
-                <ul class="nav flex-column sidebar-nav">
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'attendance:attendance_dashboard' %}">
-                            <i class="bi bi-check-circle-fill me-2"></i><span>Attendance</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'academics:subject_list' %}">
-                            <i class="bi bi-book-fill me-2"></i><span>Subjects</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'academics:exam_list' %}">
-                            <i class="bi bi-clipboard-check-fill me-2"></i><span>Exams</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'academics:admin_class_list' %}">
-                            <i class="bi bi-clipboard-data-fill me-2"></i><span>Class Mark Lists</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'academics:report_list' %}">
-                            <i class="bi bi-file-earmark-text-fill me-2"></i><span>Report List</span>
-                        </a>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" role="button">
-                            <i class="bi bi-file-earmark-bar-graph-fill me-2"></i><span>Class Reports</span>
-                        </a>
-                        <ul class="dropdown-menu border-subtle shadow-sm">
-                            {% for class in classes %}
-                                <li><a class="dropdown-item small" href="{% url 'academics:class_report' class.id %}">{{ class.name }}</a></li>
-                            {% empty %}
-                                <li class="dropdown-item text-muted small">No classes found</li>
-                            {% endfor %}
-                        </ul>
-                    </li>
-                </ul>
-            </div>
-        </aside>
+        </button>
 
-        <!-- Offcanvas Mobile Sidebar (Full Navigation Restored) -->
-        <div class="offcanvas offcanvas-start bg-surface text-main" tabindex="-1" id="mobileSidebar">
-            <div class="offcanvas-header border-bottom border-subtle">
-                <div class="d-flex align-items-center gap-2">
-                    <i class="bi bi-building-school text-primary fs-5"></i>
-                    <h5 class="offcanvas-title fw-bold">SmartHub Menu</h5>
-                </div>
-                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-            </div>
-            
-            <div class="offcanvas-body p-3 overflow-y-auto">
-                <div class="sidebar-section-title pt-0">Core Management</div>
-                <ul class="nav flex-column sidebar-nav mb-3">
-                    <li class="nav-item"><a class="nav-link active" href="{% url 'dashboard:schooladmin_dashboard' %}"><i class="bi bi-house-door-fill me-2"></i>Dashboard</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'students:student_list' %}"><i class="bi bi-people-fill me-2"></i>Students</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'students:class_list' %}"><i class="bi bi-mortarboard-fill me-2"></i>Classes</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'teachers:teacher_list' %}"><i class="bi bi-person-badge-fill me-2"></i>Teachers</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'teachers:assign_teacher_subjects' %}"><i class="bi bi-arrow-right-circle-fill me-2"></i>Assign Teacher</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'students:parent_list' %}"><i class="bi bi-people-fill me-2"></i>Parents</a></li>
-                </ul>
-
-                <div class="sidebar-section-title">Academics & Reports</div>
-                <ul class="nav flex-column sidebar-nav">
-                    <li class="nav-item"><a class="nav-link" href="{% url 'attendance:attendance_dashboard' %}"><i class="bi bi-check-circle-fill me-2"></i>Attendance</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'academics:subject_list' %}"><i class="bi bi-book-fill me-2"></i>Subjects</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'academics:exam_list' %}"><i class="bi bi-clipboard-check-fill me-2"></i>Exams</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'academics:admin_class_list' %}"><i class="bi bi-clipboard-data-fill me-2"></i>Class Mark Lists</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'academics:report_list' %}"><i class="bi bi-file-earmark-text-fill me-2"></i>Report List</a></li>
-                    
-                    <!-- Mobile Class Reports Accordion Collapse -->
-                    <li class="nav-item">
-                        <a class="nav-link d-flex justify-content-between align-items-center" data-bs-toggle="collapse" href="#mobileClassReports" role="button" aria-expanded="false">
-                            <span><i class="bi bi-file-earmark-bar-graph-fill me-2"></i>Class Reports</span>
-                            <i class="bi bi-chevron-down small opacity-75"></i>
-                        </a>
-                        <div class="collapse" id="mobileClassReports">
-                            <ul class="mobile-submenu">
-                                {% for class in classes %}
-                                    <li>
-                                        <a class="nav-link text-muted-custom" href="{% url 'academics:class_report' class.id %}">
-                                            {{ class.name }}
-                                        </a>
-                                    </li>
-                                {% empty %}
-                                    <li class="nav-link text-muted small">No classes found</li>
-                                {% endfor %}
-                            </ul>
-                        </div>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- Main Workspace -->
-        <main class="col-12 col-lg-10 bg-surface-subtle">
-            <div class="p-3 p-md-4 p-xl-5">
-
-                <!-- Header -->
-                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
-                    <div>
-                        <h1 class="h3 fw-bold text-main mb-1">School Admin Dashboard</h1>
-                        <p class="text-muted-custom small mb-0">Welcome back! Here's what's happening today.</p>
-                    </div>
-                    <div class="d-flex gap-2">
-                        <a href="{% url 'schools:add_class' %}" class="btn btn-primary btn-sm px-3 shadow-sm">
-                            <i class="bi bi-plus-lg me-1"></i>New Class
-                        </a>
-                    </div>
-                </div>
-
-                <!-- School Information Card -->
-                <div class="dash-card mb-4 overflow-hidden">
-                    <div class="card-header bg-surface border-bottom border-subtle py-3 px-4">
-                        <h5 class="mb-0 fw-semibold text-main">
-                            <i class="bi bi-building-school me-2 text-primary"></i>School Information
-                        </h5>
-                    </div>
-                    <div class="p-4">
-                        <div class="row align-items-center g-4">
-                            <!-- Logo -->
-                            <div class="col-12 col-lg-auto text-center">
-                                {% if school.logo %}
-                                    <img src="{{ school.logo.url }}" class="img-fluid rounded-3 border border-subtle object-fit-cover" style="max-height: 120px; max-width: 120px;" alt="School Logo">
-                                {% else %}
-                                    <div class="bg-surface-subtle rounded-3 border border-subtle d-flex align-items-center justify-content-center mx-auto text-muted-custom" style="width: 110px; height: 110px;">
-                                        <i class="bi bi-building" style="font-size: 2.5rem;"></i>
-                                    </div>
-                                {% endif %}
-                            </div>
-
-                            <!-- School Details -->
-                            <div class="col-12 col-lg">
-                                <div class="row g-3">
-                                    <div class="col-12 col-md-6">
-                                        <h3 class="fw-bold text-main mb-1">{{ school.name }}</h3>
-                                        <p class="text-muted-custom small mb-2">
-                                            <i class="bi bi-hash me-1"></i>{{ school.code }}
-                                        </p>
-
-                                        {% if school.motto %}
-                                        <p class="fst-italic text-primary small mb-2">
-                                            <i class="bi bi-chat-quote me-1"></i>“{{ school.motto }}”
-                                        </p>
-                                        {% endif %}
-
-                                        {% if school.address %}
-                                        <div class="small">
-                                            {% for line in school.address|split_lines %}
-                                                {% if "P.O" in line or "BOX" in line %}
-                                                    <p class="mb-1 text-muted-custom">
-                                                        <i class="bi bi-mailbox text-success me-2"></i>{{ line }}
-                                                    </p>
-                                                {% elif "RUIRU" in line or "JUJA" in line or "NAIROBI" in line or "KIAMBU" in line %}
-                                                    <p class="mb-1 text-muted-custom">
-                                                        <i class="bi bi-geo-alt-fill text-danger me-2"></i>{{ line }}
-                                                    </p>
-                                                {% else %}
-                                                    <p class="mb-1 text-muted-custom">
-                                                        <i class="bi bi-building text-primary me-2"></i>{{ line }}
-                                                    </p>
-                                                {% endif %}
-                                            {% endfor %}
-                                        </div>
-                                        {% endif %}
-                                    </div>
-
-                                    <div class="col-12 col-md-6">
-                                        {% if school.phone %}
-                                        <div class="d-flex align-items-center mb-2 small text-main">
-                                            <i class="bi bi-telephone-fill text-success me-2"></i>
-                                            <span class="fw-medium">{{ school.phone }}</span>
-                                        </div>
-                                        {% endif %}
-
-                                        {% if school.email %}
-                                        <div class="d-flex align-items-center mb-3 small text-main">
-                                            <i class="bi bi-envelope-fill text-info me-2"></i>
-                                            <span class="fw-medium">{{ school.email }}</span>
-                                        </div>
-                                        {% endif %}
-
-                                        <div>
-                                            <span class="badge px-3 py-2 fw-semibold
-                                            {% if school.subscription %}
-                                                {% if school.subscription.name == 'Basic' %}
-                                                    bg-secondary-subtle text-secondary border border-secondary-subtle
-                                                {% elif school.subscription.name == 'Classic' %}
-                                                    bg-primary-subtle text-primary border border-primary-subtle
-                                                {% elif school.subscription.name == 'Premium' %}
-                                                    bg-warning-subtle text-warning border border-warning-subtle
-                                                {% else %}
-                                                    bg-success-subtle text-success border border-success-subtle
-                                                {% endif %}
-                                            {% else %}
-                                                bg-danger-subtle text-danger border border-danger-subtle
-                                            {% endif %}">
-                                                <i class="bi bi-stars me-1"></i>
-                                                {% if school.subscription %}
-                                                    {{ school.subscription.name }} Plan
-                                                {% else %}
-                                                    No Plan Assigned
-                                                {% endif %}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Primary Metric Stats -->
-                <div class="row g-3 mb-4">
-                    <div class="col-6 col-xl-3">
-                        <div class="dash-card dash-card-interactive p-3">
-                            <div class="d-flex align-items-center justify-content-between mb-2">
-                                <span class="text-muted-custom small fw-medium">Total Students</span>
-                                <div class="stat-icon-wrapper bg-primary-subtle text-primary">
-                                    <i class="bi bi-people-fill"></i>
-                                </div>
-                            </div>
-                            <h3 class="h4 fw-bold text-main mb-0">{{ total_students|default:0|intcomma }}</h3>
-                        </div>
-                    </div>
-
-                    <div class="col-6 col-xl-3">
-                        <div class="dash-card dash-card-interactive p-3">
-                            <div class="d-flex align-items-center justify-content-between mb-2">
-                                <span class="text-muted-custom small fw-medium">Total Teachers</span>
-                                <div class="stat-icon-wrapper bg-success-subtle text-success">
-                                    <i class="bi bi-person-badge-fill"></i>
-                                </div>
-                            </div>
-                            <h3 class="h4 fw-bold text-main mb-0">{{ total_teachers|default:0|intcomma }}</h3>
-                        </div>
-                    </div>
-
-                    <div class="col-6 col-xl-3">
-                        <div class="dash-card dash-card-interactive p-3">
-                            <div class="d-flex align-items-center justify-content-between mb-2">
-                                <span class="text-muted-custom small fw-medium">Total Invoices</span>
-                                <div class="stat-icon-wrapper bg-warning-subtle text-warning">
-                                    <i class="bi bi-receipt-cutoff"></i>
-                                </div>
-                            </div>
-                            <h3 class="h4 fw-bold text-main mb-0">{{ total_invoices|default:0|intcomma }}</h3>
-                        </div>
-                    </div>
-
-                    <div class="col-6 col-xl-3">
-                        <div class="dash-card dash-card-interactive p-3">
-                            <div class="d-flex align-items-center justify-content-between mb-2">
-                                <span class="text-muted-custom small fw-medium">Total Payments</span>
-                                <div class="stat-icon-wrapper bg-danger-subtle text-danger">
-                                    <i class="bi bi-credit-card-fill"></i>
-                                </div>
-                            </div>
-                            <h3 class="h4 fw-bold text-main mb-0">Ksh {{ total_payments|default:0|intcomma }}</h3>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Subjects & Quick Actions -->
-                <div class="row g-3 mb-4">
-                    <div class="col-12 col-md-6 col-xl-6">
-                        <div class="dash-card p-3 d-flex align-items-center justify-content-between">
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="stat-icon-wrapper bg-info-subtle text-info">
-                                    <i class="bi bi-book-fill"></i>
-                                </div>
-                                <div>
-                                    <h4 class="h5 fw-bold text-main mb-0">{{ subject_count|default:0 }}</h4>
-                                    <small class="text-muted-custom">Total Subjects Registered</small>
-                                </div>
-                            </div>
-                            <div class="d-flex gap-2">
-                                <a href="{% url 'academics:subject_list' %}" class="btn btn-outline-secondary btn-sm px-3">Manage</a>
-                                <a href="{% url 'academics:subject_add' %}" class="btn btn-primary btn-sm px-2" title="Add Subject">
-                                    <i class="bi bi-plus"></i>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-12 col-md-6 col-xl-6">
-                        <div class="dash-card p-3 d-flex align-items-center justify-content-between">
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="stat-icon-wrapper bg-secondary-subtle text-secondary">
-                                    <i class="bi bi-arrow-right-circle-fill"></i>
-                                </div>
-                                <div>
-                                    <h6 class="fw-bold text-main mb-0">Assign Subjects to Exams</h6>
-                                    <small class="text-muted-custom">Link subjects to exams and classes</small>
-                                </div>
-                            </div>
-                            <a href="{% url 'academics:assign_subjects_to_exam' %}" class="btn btn-outline-primary btn-sm px-3">
-                                Assign Now
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Charts -->
-                <div class="row g-3 mb-4">
-                    <div class="col-12 col-lg-6">
-                        <div class="dash-card p-4">
-                            <h6 class="fw-bold text-main mb-3">Student Enrollment Trend</h6>
-                            <div class="chart-wrapper">
-                                <canvas id="studentsChart"></canvas>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-12 col-lg-6">
-                        <div class="dash-card p-4">
-                            <h6 class="fw-bold text-main mb-3">Payments Overview</h6>
-                            <div class="chart-wrapper">
-                                <canvas id="paymentsChart"></canvas>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Classes Section -->
-                <div class="dash-card p-4 mb-4">
-                    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-                        <div>
-                            <h5 class="fw-bold text-main mb-0">
-                                <i class="bi bi-mortarboard-fill text-primary me-2"></i>Your Classes
-                            </h5>
-                            <small class="text-muted-custom">Manage class streams and sections</small>
-                        </div>
-                        <a href="{% url 'schools:add_class' %}" class="btn btn-primary btn-sm shadow-sm px-3">
-                            <i class="bi bi-plus-lg me-1"></i>New Class
-                        </a>
-                    </div>
-
-                    {% if classes %}
-                    <div class="row g-3">
-                        {% for cls in classes %}
-                        <div class="col-12 col-md-6 col-xl-3">
-                            <div class="border border-subtle rounded-3 p-3 bg-surface h-100 d-flex flex-column justify-content-between">
-                                <div class="d-flex justify-content-between align-items-start mb-3">
-                                    <h6 class="fw-bold text-main mb-0 text-truncate" style="max-width: 65%;" title="{{ cls.name }}">
-                                        {{ cls.name }}
-                                    </h6>
-                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle small rounded-pill">
-                                        {{ cls.stream }}
-                                    </span>
-                                </div>
-
-                                <div class="mb-3">
-                                    <small class="text-muted-custom d-block">
-                                        <i class="bi bi-hash me-1"></i>Section
-                                    </small>
-                                    <span class="fw-semibold text-main">{{ cls.section|default:"—" }}</span>
-                                </div>
-
-                                <div class="d-flex gap-2 pt-2 border-top border-subtle">
-                                    <a href="{% url 'schools:edit_class' cls.id %}" class="btn btn-sm btn-outline-primary w-50">
-                                        <i class="bi bi-pencil me-1"></i>Edit
-                                    </a>
-                                    <a href="{% url 'schools:delete_class' cls.id %}" class="btn btn-sm btn-outline-danger w-50">
-                                        <i class="bi bi-trash me-1"></i>Delete
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                    {% else %}
-                    <div class="text-center py-5">
-                        <div class="bg-surface-subtle border border-subtle rounded-circle p-4 mx-auto mb-3 d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
-                            <i class="bi bi-journal-text fs-2 text-muted-custom"></i>
-                        </div>
-                        <h6 class="fw-bold text-main mb-1">No classes yet</h6>
-                        <p class="text-muted-custom small mb-3">Get started by creating your first class to organize students and teachers.</p>
-                        <a href="{% url 'schools:add_class' %}" class="btn btn-outline-primary btn-sm px-4">
-                            <i class="bi bi-plus-circle me-1"></i>Create First Class
-                        </a>
-                    </div>
-                    {% endif %}
-                </div>
-
-                <!-- Recent Payments Table -->
-                <div class="dash-card p-4">
-                    <h5 class="fw-bold text-main mb-4">
-                        <i class="bi bi-clock-history me-2 text-primary"></i>Recent Payments
-                    </h5>
-                    <div class="table-responsive">
-                        <table class="table align-middle table-borderless text-main mb-0">
-                            <thead class="border-bottom border-subtle small text-muted-custom">
-                                <tr>
-                                    <th scope="col" class="pb-3">#</th>
-                                    <th scope="col" class="pb-3">Student</th>
-                                    <th scope="col" class="pb-3">Invoice</th>
-                                    <th scope="col" class="pb-3">Amount</th>
-                                    <th scope="col" class="pb-3 text-end">Date</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for payment in recent_payments %}
-                                <tr class="border-bottom border-subtle">
-                                    <td class="py-3 text-muted-custom small">{{ forloop.counter }}</td>
-                                    <td class="py-3">
-                                        <div class="d-flex align-items-center">
-                                            <div class="bg-primary-subtle text-primary rounded-circle me-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
-                                                <i class="bi bi-person small"></i>
-                                            </div>
-                                            <span class="d-none d-md-inline fw-medium">{{ payment.invoice.student.full_name }}</span>
-                                            <span class="d-md-none fw-medium">{{ payment.invoice.student.full_name|truncatechars:15 }}</span>
-                                        </div>
-                                    </td>
-                                    <td class="py-3">
-                                        <span class="badge bg-surface-subtle text-main border border-subtle px-2 py-1">#{{ payment.invoice.id }}</span>
-                                    </td>
-                                    <td class="py-3 font-monospace text-success fw-bold">
-                                        Ksh {{ payment.amount|intcomma }}
-                                    </td>
-                                    <td class="py-3 text-muted-custom small text-end">
-                                        {{ payment.created_at|date:"M d, Y" }}
-                                    </td>
-                                </tr>
-                                {% empty %}
-                                <tr>
-                                    <td colspan="5" class="text-center py-5">
-                                        <i class="bi bi-credit-card fs-1 text-muted-custom opacity-50 mb-2 d-block"></i>
-                                        <p class="text-muted-custom small mb-0">No recent payments</p>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-            </div>
-        </main>
     </div>
+
 </div>
 
-<!-- Chart.js -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<!-- =====================================================
+     DESKTOP SIDEBAR
+===================================================== -->
+
+<aside class="col-lg-auto d-none d-lg-flex app-sidebar">
+
+    <div class="sidebar-brand">
+        <h4 class="mb-1">SmartHub</h4>
+        <small>School Administration</small>
+    </div>
+
+    <div class="overflow-y-auto flex-grow-1">
+
+        <div class="sidebar-section-title">Core Management</div>
+
+        <ul class="nav flex-column sidebar-nav">
+
+            <li class="nav-item">
+                <a class="nav-link active" href="{% url 'dashboard:schooladmin_dashboard' %}">
+                    <i class="bi bi-grid-1x2"></i> Dashboard
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'students:student_list' %}">
+                    <i class="bi bi-people"></i> Students
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'students:class_list' %}">
+                    <i class="bi bi-mortarboard"></i> Classes
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'students:promotion_history' %}">
+                    <i class="bi bi-arrow-up-circle"></i> Promotion History
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'teachers:teacher_list' %}">
+                    <i class="bi bi-person-badge"></i> Teachers
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'teachers:assign_teacher_subjects' %}">
+                    <i class="bi bi-person-check"></i> Assign Teacher
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'students:parent_list' %}">
+                    <i class="bi bi-people"></i> Parents
+                </a>
+            </li>
+
+        </ul>
+
+        <div class="sidebar-section-title">Academics & Reports</div>
+
+        <ul class="nav flex-column sidebar-nav">
+
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'attendance:attendance_dashboard' %}">
+                    <i class="bi bi-calendar-check"></i> Attendance
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'academics:subject_list' %}">
+                    <i class="bi bi-book"></i> Subjects
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'academics:exam_list' %}">
+                    <i class="bi bi-clipboard-check"></i> Exams
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'academics:admin_class_list' %}">
+                    <i class="bi bi-card-list"></i> Class Mark Lists
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'academics:report_list' %}">
+                    <i class="bi bi-file-earmark-text"></i> Report List
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link dropdown-toggle"
+                   href="#"
+                   data-bs-toggle="dropdown"
+                   role="button">
+
+                    <i class="bi bi-file-earmark-bar-graph"></i>
+                    Class Reports
+
+                </a>
+
+                <ul class="dropdown-menu shadow-sm">
+
+                    {% for class in classes %}
+
+                        <li>
+                            <a class="dropdown-item"
+                               href="{% url 'academics:class_report' class.id %}">
+                                {{ class.name }}
+                            </a>
+                        </li>
+
+                    {% empty %}
+
+                        <li>
+                            <span class="dropdown-item text-muted">
+                                No classes found
+                            </span>
+                        </li>
+
+                    {% endfor %}
+
+                </ul>
+            </li>
+
+        </ul>
+
+    </div>
+
+    <div class="pt-3 mt-3 border-top"
+         style="border-color:rgba(255,255,255,.12)!important;">
+
+        <small class="px-2" style="color:#8393ad;">
+            SmartHub Administration
+        </small>
+
+    </div>
+
+</aside>
+
+<!-- =====================================================
+     MOBILE SIDEBAR
+===================================================== -->
+
+<div class="offcanvas offcanvas-start"
+     tabindex="-1"
+     id="mobileSidebar"
+     aria-labelledby="mobileSidebarLabel">
+
+    <div class="offcanvas-header border-bottom border-subtle">
+
+        <div>
+            <h5 class="offcanvas-title fw-bold text-primary mb-0"
+                id="mobileSidebarLabel">
+                SmartHub
+            </h5>
+
+            <small class="text-muted-custom">
+                Administration Menu
+            </small>
+        </div>
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="offcanvas"
+                aria-label="Close">
+        </button>
+
+    </div>
+
+    <div class="offcanvas-body p-3 overflow-y-auto">
+
+        <div class="sidebar-section-title pt-0">
+            Core Management
+        </div>
+
+        <ul class="nav flex-column sidebar-nav mb-3">
+
+            <li>
+                <a class="nav-link active"
+                   href="{% url 'dashboard:schooladmin_dashboard' %}">
+                    <i class="bi bi-grid-1x2"></i> Dashboard
+                </a>
+            </li>
+
+            <li>
+                <a class="nav-link"
+                   href="{% url 'students:student_list' %}">
+                    <i class="bi bi-people"></i> Students
+                </a>
+            </li>
+
+            <li>
+                <a class="nav-link"
+                   href="{% url 'students:class_list' %}">
+                    <i class="bi bi-mortarboard"></i> Classes
+                </a>
+            </li>
+
+            <li>
+                <a class="nav-link"
+                   href="{% url 'students:promotion_history' %}">
+                    <i class="bi bi-arrow-up-circle"></i> Promotion History
+                </a>
+            </li>
+
+            <li>
+                <a class="nav-link"
+                   href="{% url 'teachers:teacher_list' %}">
+                    <i class="bi bi-person-badge"></i> Teachers
+                </a>
+            </li>
+
+            <li>
+                <a class="nav-link"
+                   href="{% url 'teachers:assign_teacher_subjects' %}">
+                    <i class="bi bi-person-check"></i> Assign Teacher
+                </a>
+            </li>
+
+            <li>
+                <a class="nav-link"
+                   href="{% url 'students:parent_list' %}">
+                    <i class="bi bi-people"></i> Parents
+                </a>
+            </li>
+
+        </ul>
+
+        <div class="sidebar-section-title">
+            Academics & Reports
+        </div>
+
+        <ul class="nav flex-column sidebar-nav">
+
+            <li>
+                <a class="nav-link"
+                   href="{% url 'attendance:attendance_dashboard' %}">
+                    <i class="bi bi-calendar-check"></i> Attendance
+                </a>
+            </li>
+
+            <li>
+                <a class="nav-link"
+                   href="{% url 'academics:subject_list' %}">
+                    <i class="bi bi-book"></i> Subjects
+                </a>
+            </li>
+
+            <li>
+                <a class="nav-link"
+                   href="{% url 'academics:exam_list' %}">
+                    <i class="bi bi-clipboard-check"></i> Exams
+                </a>
+            </li>
+
+            <li>
+                <a class="nav-link"
+                   href="{% url 'academics:admin_class_list' %}">
+                    <i class="bi bi-card-list"></i> Class Mark Lists
+                </a>
+            </li>
+
+            <li>
+                <a class="nav-link"
+                   href="{% url 'academics:report_list' %}">
+                    <i class="bi bi-file-earmark-text"></i> Report List
+                </a>
+            </li>
+
+            <li>
+
+                <a class="nav-link d-flex justify-content-between align-items-center"
+                   data-bs-toggle="collapse"
+                   href="#mobileClassReports"
+                   role="button"
+                   aria-expanded="false"
+                   aria-controls="mobileClassReports">
+
+                    <span>
+                        <i class="bi bi-file-earmark-bar-graph"></i>
+                        Class Reports
+                    </span>
+
+                    <i class="bi bi-chevron-down small"></i>
+
+                </a>
+
+                <div class="collapse" id="mobileClassReports">
+
+                    <ul class="mobile-submenu">
+
+                        {% for class in classes %}
+
+                            <li>
+                                <a class="nav-link text-muted-custom"
+                                   href="{% url 'academics:class_report' class.id %}">
+                                    {{ class.name }}
+                                </a>
+                            </li>
+
+                        {% empty %}
+
+                            <li>
+                                <span class="nav-link text-muted-custom">
+                                    No classes found
+                                </span>
+                            </li>
+
+                        {% endfor %}
+
+                    </ul>
+
+                </div>
+
+            </li>
+
+        </ul>
+
+    </div>
+
+</div>
+
+<!-- =====================================================
+     MAIN DASHBOARD
+===================================================== -->
+
+<main class="dashboard-main">
+
+<div class="dashboard-content">
+
+    <!-- PAGE HEADING -->
+
+    <div class="page-heading">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <div>
+
+                <h1>School Admin Dashboard</h1>
+
+                <p>
+                    Overview of your school's administration and academic activities.
+                </p>
+
+            </div>
+
+            <div class="small text-muted-custom">
+                <i class="bi bi-calendar3 me-1"></i>
+                School Management
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- =================================================
+         SCHOOL INFORMATION
+    ================================================== -->
+
+    <div class="dash-card mb-4">
+
+        <div class="px-4 py-3 border-bottom border-subtle">
+
+            <h5 class="school-information-heading mb-0">
+                <i class="bi bi-building me-2 text-primary"></i>
+                School Information
+            </h5>
+
+        </div>
+
+        <div class="school-profile">
+
+            <div class="row align-items-center g-4">
+
+                <div class="col-12 col-md-auto text-center">
+
+                    {% if school.logo %}
+
+                        <img src="{{ school.logo.url }}"
+                             class="school-logo"
+                             alt="School Logo">
+
+                    {% else %}
+
+                        <div class="school-logo-placeholder mx-auto">
+                            <i class="bi bi-building fs-1"></i>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="col-12 col-md">
+
+                    <div class="row g-3">
+
+                        <div class="col-12 col-lg-7">
+
+                            <h3 class="school-name">
+                                {{ school.name }}
+                            </h3>
+
+                            <p class="school-detail">
+                                <i class="bi bi-hash"></i>
+                                {{ school.code }}
+                            </p>
+
+                            {% if school.motto %}
+
+                                <p class="school-motto">
+                                    "{{ school.motto }}"
+                                </p>
+
+                            {% endif %}
+
+                            {% if school.address %}
+
+                                <div>
+
+                                    {% for line in school.address|split_lines %}
+
+                                        {% if "P.O" in line or "BOX" in line %}
+
+                                            <p class="school-detail">
+                                                <i class="bi bi-mailbox text-success"></i>
+                                                {{ line }}
+                                            </p>
+
+                                        {% elif "RUIRU" in line or "JUJA" in line or "NAIROBI" in line or "KIAMBU" in line %}
+
+                                            <p class="school-detail">
+                                                <i class="bi bi-geo-alt text-danger"></i>
+                                                {{ line }}
+                                            </p>
+
+                                        {% else %}
+
+                                            <p class="school-detail">
+                                                <i class="bi bi-building"></i>
+                                                {{ line }}
+                                            </p>
+
+                                        {% endif %}
+
+                                    {% endfor %}
+
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                        <div class="col-12 col-lg-5">
+
+                            {% if school.phone %}
+
+                                <p class="school-detail">
+                                    <i class="bi bi-telephone text-success"></i>
+                                    {{ school.phone }}
+                                </p>
+
+                            {% endif %}
+
+                            {% if school.email %}
+
+                                <p class="school-detail">
+                                    <i class="bi bi-envelope text-primary"></i>
+                                    {{ school.email }}
+                                </p>
+
+                            {% endif %}
+
+                            <div class="mt-3">
+
+                                <span class="plan-badge
+                                    {% if school.subscription %}
+                                        {% if school.subscription.name == 'Basic' %}
+                                            bg-secondary-subtle text-secondary
+                                        {% elif school.subscription.name == 'Classic' %}
+                                            bg-primary-subtle text-primary
+                                        {% elif school.subscription.name == 'Premium' %}
+                                            bg-warning-subtle text-warning
+                                        {% else %}
+                                            bg-success-subtle text-success
+                                        {% endif %}
+                                    {% else %}
+                                        bg-danger-subtle text-danger
+                                    {% endif %}">
+
+                                    <i class="bi bi-patch-check"></i>
+
+                                    {% if school.subscription %}
+
+                                        {{ school.subscription.name }} Plan
+
+                                    {% else %}
+
+                                        No Plan Assigned
+
+                                    {% endif %}
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- =================================================
+         KEY STATISTICS
+    ================================================== -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-xl-3">
+
+            <div class="dash-card stat-card dash-card-interactive">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                    <div class="stat-label mb-0">
+                        Total Students
+                    </div>
+
+                    <div class="stat-icon stat-primary">
+                        <i class="bi bi-people"></i>
+                    </div>
+
+                </div>
+
+                <div class="stat-value">
+                    {{ total_students|default:0|intcomma }}
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            <div class="dash-card stat-card dash-card-interactive">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                    <div class="stat-label mb-0">
+                        Total Teachers
+                    </div>
+
+                    <div class="stat-icon stat-green">
+                        <i class="bi bi-person-badge"></i>
+                    </div>
+
+                </div>
+
+                <div class="stat-value">
+                    {{ total_teachers|default:0|intcomma }}
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            <div class="dash-card stat-card dash-card-interactive">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                    <div class="stat-label mb-0">
+                        Total Invoices
+                    </div>
+
+                    <div class="stat-icon stat-orange">
+                        <i class="bi bi-receipt"></i>
+                    </div>
+
+                </div>
+
+                <div class="stat-value">
+                    {{ total_invoices|default:0|intcomma }}
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-xl-3">
+
+            <div class="dash-card stat-card dash-card-interactive">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                    <div class="stat-label mb-0">
+                        Total Payments
+                    </div>
+
+                    <div class="stat-icon stat-red">
+                        <i class="bi bi-credit-card"></i>
+                    </div>
+
+                </div>
+
+                <div class="stat-value" style="font-size:1.4rem;">
+                    Ksh {{ total_payments|default:0|intcomma }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- =================================================
+         CLOCK AND CALENDAR
+    ================================================== -->
+
+    <div class="time-calendar-section">
+
+        <!-- SCHOOL CLOCK -->
+
+        <div class="clock-panel">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <div>
+
+                    <h6 class="panel-title mb-1">
+                        <i class="bi bi-clock me-2 text-primary"></i>
+                        School Clock
+                    </h6>
+
+                    <div class="panel-subtitle">
+                        East Africa Time
+                    </div>
+
+                </div>
+
+                <span class="live-indicator">
+                    <i class="bi bi-circle-fill me-1" style="font-size:6px;"></i>
+                    Live
+                </span>
+
+            </div>
+
+            <div class="clock-face" id="schoolClock">
+
+                <span class="clock-number" style="left:50%;top:12%;">12</span>
+                <span class="clock-number" style="left:88%;top:50%;">3</span>
+                <span class="clock-number" style="left:50%;top:88%;">6</span>
+                <span class="clock-number" style="left:12%;top:50%;">9</span>
+
+                <div class="clock-hand clock-hour" id="clockHour"></div>
+                <div class="clock-hand clock-minute" id="clockMinute"></div>
+                <div class="clock-hand clock-second" id="clockSecond"></div>
+
+                <div class="clock-center"></div>
+
+            </div>
+
+            <div class="digital-time" id="digitalTime">
+                --:--:--
+            </div>
+
+            <div class="digital-date mt-1" id="digitalDate">
+                Loading date...
+            </div>
+
+        </div>
+
+        <!-- SCHOOL CALENDAR -->
+
+        <div class="calendar-panel">
+
+            <div class="calendar-heading">
+
+                <div>
+
+                    <h6 class="panel-title mb-1">
+                        <i class="bi bi-calendar3 me-2 text-primary"></i>
+                        School Calendar
+                    </h6>
+
+                    <div class="panel-subtitle">
+                        Monthly overview
+                    </div>
+
+                </div>
+
+                <div class="d-flex gap-2">
+
+                    <button type="button"
+                            id="previousMonth"
+                            aria-label="Previous month">
+
+                        <i class="bi bi-chevron-left"></i>
+
+                    </button>
+
+                    <button type="button"
+                            id="nextMonth"
+                            aria-label="Next month">
+
+                        <i class="bi bi-chevron-right"></i>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="calendar-month" id="calendarMonth">
+                Loading...
+            </div>
+
+            <div class="calendar-grid" id="calendarGrid">
+
+                <div class="calendar-day-name">Sun</div>
+                <div class="calendar-day-name">Mon</div>
+                <div class="calendar-day-name">Tue</div>
+                <div class="calendar-day-name">Wed</div>
+                <div class="calendar-day-name">Thu</div>
+                <div class="calendar-day-name">Fri</div>
+                <div class="calendar-day-name">Sat</div>
+
+            </div>
+
+            <div class="calendar-footer d-flex justify-content-between flex-wrap gap-2">
+
+                <span>
+                    <i class="bi bi-circle-fill text-primary me-1"
+                       style="font-size:7px;"></i>
+                    Today
+                </span>
+
+                <span id="calendarToday"></span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- =================================================
+         ACADEMIC MANAGEMENT AND EXAM MANAGEMENT
+    ================================================== -->
+
+    <div class="row g-3 mb-4">
+
+        <!-- ACADEMIC MANAGEMENT -->
+
+        <div class="col-12 col-lg-6">
+
+            <div class="dash-card action-card">
+
+                <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
+
+                    <div class="d-flex align-items-center gap-3">
+
+                        <div class="action-icon stat-info">
+                            <i class="bi bi-book"></i>
+                        </div>
+
+                        <div>
+
+                            <div class="text-muted-custom small mb-1">
+                                ACADEMIC MANAGEMENT
+                            </div>
+
+                            <div class="action-title">
+                                Total Subjects
+                            </div>
+
+                            <div class="action-count">
+                                {{ subject_count|default:0 }}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <a href="{% url 'academics:subject_add' %}"
+                       class="btn btn-primary btn-sm">
+
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Add Subject
+
+                    </a>
+
+                </div>
+
+                <div class="mt-3 pt-3 border-top border-subtle">
+
+                    <a href="{% url 'academics:subject_list' %}"
+                       class="btn btn-outline-secondary btn-sm w-100">
+
+                        <i class="bi bi-list-ul me-1"></i>
+                        Manage Subjects
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- EXAM MANAGEMENT -->
+
+        <div class="col-12 col-lg-6">
+
+            <div class="dash-card action-card">
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <div class="action-icon stat-primary">
+                        <i class="bi bi-diagram-3"></i>
+                    </div>
+
+                    <div>
+
+                        <div class="text-muted-custom small mb-1">
+                            EXAM MANAGEMENT
+                        </div>
+
+                        <div class="action-title">
+                            Assign Subjects to Exams
+                        </div>
+
+                        <div class="section-description mt-1">
+                            Organise the subjects included in each examination.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="mt-3 pt-3 border-top border-subtle">
+
+                    <a href="{% url 'academics:assign_subjects_to_exam' %}"
+                       class="btn btn-outline-primary btn-sm w-100">
+
+                        <i class="bi bi-link-45deg me-1"></i>
+                        Manage Exam Mapping
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- =================================================
+         YOUR CLASSES
+    ================================================== -->
+
+    <div class="dash-card classes-panel">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+            <div>
+
+                <h5 class="section-heading mb-1">
+                    <i class="bi bi-mortarboard me-2 text-primary"></i>
+                    Your Classes
+                </h5>
+
+                <div class="section-description">
+                    Manage class streams and sections.
+                </div>
+
+            </div>
+
+            <a href="{% url 'schools:add_class' %}"
+               class="btn btn-primary btn-sm px-3">
+
+                <i class="bi bi-plus-lg me-1"></i>
+                New Class
+
+            </a>
+
+        </div>
+
+        {% if classes %}
+
+            <div class="row g-3">
+
+                {% for cls in classes %}
+
+                    <div class="col-12 col-md-6 col-xl-3">
+
+                        <div class="class-card">
+
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+
+                                <h6 class="class-name mb-0"
+                                    title="{{ cls.name }}">
+
+                                    {{ cls.name }}
+
+                                </h6>
+
+                                <span class="class-stream"
+                                      title="{{ cls.stream }}">
+
+                                    {{ cls.stream }}
+
+                                </span>
+
+                            </div>
+
+                            <div>
+
+                                <div class="class-section-label">
+                                    <i class="bi bi-collection me-1"></i>
+                                    Section
+                                </div>
+
+                                <div class="class-section-value">
+                                    {{ cls.section|default:"—" }}
+                                </div>
+
+                            </div>
+
+                            <div class="class-actions d-flex gap-2">
+
+                                <a href="{% url 'schools:edit_class' cls.id %}"
+                                   class="btn btn-outline-primary btn-sm">
+
+                                    <i class="bi bi-pencil me-1"></i>
+                                    Edit
+
+                                </a>
+
+                                <a href="{% url 'schools:delete_class' cls.id %}"
+                                   class="btn btn-outline-danger btn-sm">
+
+                                    <i class="bi bi-trash me-1"></i>
+                                    Delete
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <div class="empty-state-icon">
+                    <i class="bi bi-journal-plus"></i>
+                </div>
+
+                <h6 class="fw-bold text-main mb-2">
+                    No classes available
+                </h6>
+
+                <p class="text-muted-custom small mb-3">
+                    Create your first class to organise learners and teachers.
+                </p>
+
+                <a href="{% url 'schools:add_class' %}"
+                   class="btn btn-outline-primary btn-sm px-4">
+
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Create First Class
+
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- =================================================
+         DASHBOARD FOOTER
+    ================================================== -->
+
+    <div class="d-flex justify-content-between flex-wrap gap-2 py-3">
+
+        <small class="text-muted-custom">
+            SmartHub School Management System
+        </small>
+
+        <small class="text-muted-custom">
+            School Administration
+        </small>
+
+    </div>
+
+</div>
+</main>
+
+</div>
+</div>
+</div>
+
+<!-- =====================================================
+     LIVE CLOCK AND CALENDAR JAVASCRIPT
+===================================================== -->
+
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark' || 
-                   document.body.getAttribute('data-theme') === 'dark';
-    const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.05)';
-    const textColor = isDark ? '#94a3b8' : '#64748b';
+document.addEventListener('DOMContentLoaded', function () {
 
-    Chart.defaults.color = textColor;
-    Chart.defaults.font.family = "system-ui, -apple-system, sans-serif";
+    const timeZone = 'Africa/Nairobi';
 
-    // Students Chart
-    const studentsCtx = document.getElementById('studentsChart')?.getContext('2d');
-    if (studentsCtx) {
-        new Chart(studentsCtx, {
-            type: 'line',
-            data: {
-                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
-                datasets: [{
-                    label: 'Students',
-                    data: [10, 20, 15, 25, 30],
-                    borderColor: isDark ? '#60a5fa' : '#3b82f6',
-                    backgroundColor: isDark ? 'rgba(96, 165, 250, 0.1)' : 'rgba(59, 130, 246, 0.1)',
-                    tension: 0.35,
-                    fill: true,
-                    borderWidth: 2.5,
-                    pointBackgroundColor: isDark ? '#60a5fa' : '#3b82f6',
-                    pointBorderColor: isDark ? '#0f172a' : '#ffffff',
-                    pointBorderWidth: 2,
-                    pointRadius: 5
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
-                scales: {
-                    y: { beginAtZero: true, grid: { color: gridColor } },
-                    x: { grid: { display: false } }
-                }
-            }
-        });
+    const hourHand = document.getElementById('clockHour');
+    const minuteHand = document.getElementById('clockMinute');
+    const secondHand = document.getElementById('clockSecond');
+
+    const digitalTime = document.getElementById('digitalTime');
+    const digitalDate = document.getElementById('digitalDate');
+
+    /* =================================================
+       LIVE CLOCK
+    ================================================== */
+
+    function updateClock() {
+
+        const now = new Date();
+
+        const parts = new Intl.DateTimeFormat('en-GB', {
+            timeZone: timeZone,
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hourCycle: 'h23'
+        }).formatToParts(now);
+
+        const getPart = name =>
+            Number(parts.find(part => part.type === name)?.value || 0);
+
+        const hours = getPart('hour');
+        const minutes = getPart('minute');
+        const seconds = getPart('second');
+
+        const hourAngle = ((hours % 12) + minutes / 60) * 30;
+        const minuteAngle = (minutes + seconds / 60) * 6;
+        const secondAngle = seconds * 6;
+
+        if (hourHand) {
+            hourHand.style.transform =
+                `translateX(-50%) rotate(${hourAngle}deg)`;
+        }
+
+        if (minuteHand) {
+            minuteHand.style.transform =
+                `translateX(-50%) rotate(${minuteAngle}deg)`;
+        }
+
+        if (secondHand) {
+            secondHand.style.transform =
+                `translateX(-50%) rotate(${secondAngle}deg)`;
+        }
+
+        if (digitalTime) {
+
+            digitalTime.textContent =
+                new Intl.DateTimeFormat('en-GB', {
+                    timeZone: timeZone,
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: true
+                }).format(now);
+
+        }
+
+        if (digitalDate) {
+
+            digitalDate.textContent =
+                new Intl.DateTimeFormat('en-GB', {
+                    timeZone: timeZone,
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                }).format(now);
+
+        }
+
     }
 
-    // Payments Chart
-    const paymentsCtx = document.getElementById('paymentsChart')?.getContext('2d');
-    if (paymentsCtx) {
-        new Chart(paymentsCtx, {
-            type: 'bar',
-            data: {
-                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
-                datasets: [{
-                    label: 'Payments (Ksh)',
-                    data: [500, 700, 400, 900, 600],
-                    backgroundColor: ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6'],
-                    borderRadius: 6
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
-                scales: {
-                    y: { 
-                        beginAtZero: true,
-                        grid: { color: gridColor },
-                        ticks: { callback: value => 'Ksh ' + value }
-                    },
-                    x: { grid: { display: false } }
-                }
-            }
-        });
+    updateClock();
+
+    setInterval(updateClock, 1000);
+
+    /* =================================================
+       MONTHLY CALENDAR
+    ================================================== */
+
+    const calendarGrid = document.getElementById('calendarGrid');
+    const calendarMonth = document.getElementById('calendarMonth');
+    const calendarToday = document.getElementById('calendarToday');
+
+    const previousButton = document.getElementById('previousMonth');
+    const nextButton = document.getElementById('nextMonth');
+
+    if (!calendarGrid || !calendarMonth) {
+        return;
     }
+
+    /* TODAY'S DATE IN NAIROBI TIMEZONE */
+
+    const todayParts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: timeZone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    }).formatToParts(new Date());
+
+    const todayValues = {};
+
+    todayParts.forEach(part => {
+
+        if (part.type !== 'literal') {
+            todayValues[part.type] = Number(part.value);
+        }
+
+    });
+
+    const today = new Date(
+        todayValues.year,
+        todayValues.month - 1,
+        todayValues.day
+    );
+
+    let displayedMonth = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        1
+    );
+
+    /* =================================================
+       RENDER CALENDAR
+    ================================================== */
+
+    function renderCalendar() {
+
+        const year = displayedMonth.getFullYear();
+        const month = displayedMonth.getMonth();
+
+        calendarMonth.textContent =
+            displayedMonth.toLocaleDateString('en-GB', {
+                month: 'long',
+                year: 'numeric'
+            });
+
+        if (calendarToday) {
+
+            calendarToday.textContent =
+                today.toLocaleDateString('en-GB', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                });
+
+        }
+
+        calendarGrid.querySelectorAll('.calendar-date').forEach(day => {
+            day.remove();
+        });
+
+        const firstDay = new Date(year, month, 1).getDay();
+
+        const daysInMonth = new Date(
+            year,
+            month + 1,
+            0
+        ).getDate();
+
+        const previousMonthDays = new Date(
+            year,
+            month,
+            0
+        ).getDate();
+
+        /* PREVIOUS MONTH */
+
+        for (let i = 0; i < firstDay; i++) {
+
+            const date = previousMonthDays - firstDay + i + 1;
+
+            addDate(date, true, false, i);
+
+        }
+
+        /* CURRENT MONTH */
+
+        for (let day = 1; day <= daysInMonth; day++) {
+
+            const date = new Date(year, month, day);
+
+            const isToday =
+                day === today.getDate() &&
+                month === today.getMonth() &&
+                year === today.getFullYear();
+
+            addDate(day, false, isToday, date.getDay());
+
+        }
+
+        /* NEXT MONTH */
+
+        const totalCells = firstDay + daysInMonth;
+
+        const remaining = (7 - (totalCells % 7)) % 7;
+
+        for (let i = 1; i <= remaining; i++) {
+
+            addDate(
+                i,
+                true,
+                false,
+                (totalCells + i - 1) % 7
+            );
+
+        }
+
+    }
+
+    /* =================================================
+       ADD CALENDAR DATE
+    ================================================== */
+
+    function addDate(day, isOtherMonth, isToday, weekday) {
+
+        const cell = document.createElement('div');
+
+        cell.className = 'calendar-date';
+
+        if (isOtherMonth) {
+            cell.classList.add('other-month');
+        }
+
+        if (isToday) {
+            cell.classList.add('today');
+        }
+
+        if (weekday === 0 || weekday === 6) {
+            cell.classList.add('weekend');
+        }
+
+        cell.textContent = day;
+
+        calendarGrid.appendChild(cell);
+
+    }
+
+    /* =================================================
+       CALENDAR NAVIGATION
+    ================================================== */
+
+    if (previousButton) {
+
+        previousButton.addEventListener('click', function () {
+
+            displayedMonth = new Date(
+                displayedMonth.getFullYear(),
+                displayedMonth.getMonth() - 1,
+                1
+            );
+
+            renderCalendar();
+
+        });
+
+    }
+
+    if (nextButton) {
+
+        nextButton.addEventListener('click', function () {
+
+            displayedMonth = new Date(
+                displayedMonth.getFullYear(),
+                displayedMonth.getMonth() + 1,
+                1
+            );
+
+            renderCalendar();
+
+        });
+
+    }
+
+    renderCalendar();
+
 });
 </script>
+
 {% endblock %}

@@ -60,3 +60,6 @@ local_settings.py
 Thumbs.db
 ehthumbs.db
 Desktop.ini
+# SmartMind backups and logs
+backups/
+logs/

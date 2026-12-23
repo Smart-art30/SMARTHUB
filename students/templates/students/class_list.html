@@ -131,6 +131,14 @@
 .btn-back-cls i {
     font-size: 0.9rem;
 }
+
+/* Compact icon-only action buttons on the card */
+.card-icon-btn {
+    padding: 0.15rem 0.4rem;
+    font-size: 0.7rem;
+    line-height: 1.2;
+    border-radius: 6px;
+}
 </style>
 
 <div class="container-fluid py-4">
@@ -139,7 +147,7 @@
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 mb-3">
         <div>
             <div class="d-flex align-items-center gap-2 mb-1">
-                <h1 class="h4 fw-bold text-main mb-0">Classes & Streams</h1>
+                <h1 class="h4 fw-bold text-main mb-0">Classes &amp; Streams</h1>
                 <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 small">
                     {{ request.user.school.name|default:"School Portal" }}
                 </span>
@@ -161,7 +169,13 @@
                 {{ classes|length }} Class{{ classes|length|pluralize:"es" }}
             </span>
 
-            <a href="{% url 'students:student_add' %}" class="btn btn-primary btn-sm px-3 shadow-sm">
+            <!-- NEW CLASS (always visible) -->
+            <a href="{% url 'schools:add_class' %}" class="btn btn-primary btn-sm px-3 shadow-sm">
+                <i class="bi bi-plus-lg me-1"></i>New Class
+            </a>
+
+            <!-- ADD LEARNER -->
+            <a href="{% url 'students:student_add' %}" class="btn btn-outline-primary btn-sm px-3">
                 <i class="bi bi-person-plus-fill me-1"></i>Add Learner
             </a>
         </div>
@@ -212,19 +226,40 @@
                        title="Download CSV">
                         <i class="bi bi-file-earmark-arrow-down me-1"></i>CSV
                     </a>
+
+                    {% if request.user.is_superuser or request.user.role == 'schooladmin' %}
+                    <div class="d-flex gap-1 justify-content-center">
+                        <a href="{% url 'schools:edit_class' class.id %}"
+                           class="btn btn-outline-secondary btn-sm card-icon-btn"
+                           title="Edit class">
+                            <i class="bi bi-pencil-square"></i>
+                        </a>
+                        <a href="{% url 'schools:delete_class' class.id %}"
+                           class="btn btn-outline-danger btn-sm card-icon-btn"
+                           title="Delete class">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </div>
+                    {% endif %}
                 </div>
 
             </div>
         </div>
         {% empty %}
-        <div class="col-12 w-100">
+        <!-- Empty State — renders only when classes is empty -->
+        <div class="col-12">
             <div class="bg-surface border border-subtle rounded-3 text-center py-5">
                 <i class="bi bi-mortarboard display-4 text-muted-custom opacity-50 mb-2 d-block"></i>
                 <h6 class="fw-bold text-main mb-1">No classes found</h6>
                 <p class="text-muted-custom small mb-3">Get started by creating your first class stream.</p>
-                <a href="{% url 'students:student_add' %}" class="btn btn-primary btn-sm px-4">
-                    <i class="bi bi-person-plus-fill me-1"></i>Add Learner
-                </a>
+                <div class="d-flex justify-content-center gap-2 flex-wrap">
+                    <a href="{% url 'schools:add_class' %}" class="btn btn-primary btn-sm shadow-sm px-3">
+                        <i class="bi bi-plus-lg me-1"></i>New Class
+                    </a>
+                    <a href="{% url 'students:student_add' %}" class="btn btn-outline-primary btn-sm px-3">
+                        <i class="bi bi-person-plus-fill me-1"></i>Add Learner
+                    </a>
+                </div>
             </div>
         </div>
         {% endfor %}
