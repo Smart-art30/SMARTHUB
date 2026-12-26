@@ -1,9 +1,9 @@
 from django.db import models
-from schools.models import School, SchoolClass
-from students.models import Student
+from django.db.models import Q
 from django.conf import settings
 from django.core.validators import MinValueValidator, MaxValueValidator
-
+from schools.models import School, SchoolClass
+from students.models import Student
 
 
 class AcademicTerm(models.Model):
@@ -117,14 +117,8 @@ class StudentMark(models.Model):
         unique_together = ('student', 'subject', 'exam')
 
     def grade(self):
-        if self.marks >= 80:
-            return 'Exeeding Expectation'
-        elif self.marks >= 60:
-            return 'Meeting Expectation'
-        elif self.marks >= 40:
-            return 'Approaching Expectation'
-        else:
-            return 'Below Expectation'
+        from .grading import get_grade_description
+        return get_grade_description(self)
 
 
 class ExamSubject(models.Model):
@@ -138,3 +132,88 @@ class ExamSubject(models.Model):
     def __str__(self):
         return f'{self.exam} - {self.school_class} - {self.subject}'
 
+class SchoolGradingScale(models.Model):
+    school = models.ForeignKey('schools.School', on_delete=models.CASCADE, related_name='grading_scales')
+    year = models.PositiveIntegerField(help_text="Academic year this grading scale applies to.")
+    name = models.CharField(max_length=100, default="School Grading Scale")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-year']
+        constraints = [models.UniqueConstraint(fields=['school', 'year'], name='unique_school_grading_scale_per_year')]
+
+    def __str__(self):
+        return f"{self.school.name} - {self.year} Grading Scale"
+
+class GradeBand(models.Model):
+    grading_scale = models.ForeignKey(
+        SchoolGradingScale,
+        on_delete=models.CASCADE,
+        related_name='grade_bands',
+    )
+    grade = models.CharField(
+        max_length=10,
+        help_text="Example: EE1, EE2, ME1, ME2.",
+    )
+    minimum_score = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+    )
+    maximum_score = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+    )
+    description = models.CharField(max_length=150, blank=True)
+    points = models.PositiveSmallIntegerField(
+        default=0,
+        editable=False,
+        help_text="Auto-computed from the grade label (EE1=8 … BE2=1).",
+    )
+
+    class Meta:
+        ordering = ['-minimum_score']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['grading_scale', 'grade'],
+                name='unique_grade_per_school_scale',
+            ),
+            models.CheckConstraint(
+                condition=Q(minimum_score__lte=models.F('maximum_score')),
+                name='grade_minimum_not_above_maximum',
+            ),
+        ]
+
+    def save(self, *args, **kwargs):
+        # Auto-derive points from the grade label on every save
+        from .grading import get_points_for_grade
+        self.grade = (self.grade or "").strip().upper()
+        self.points = get_points_for_grade(self.grade)
+        super().save(*args, **kwargs)
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        from .grading import GRADE_POINTS
+
+        super().clean()
+
+        self.grade = (self.grade or "").strip().upper()
+
+        if self.minimum_score is not None and self.maximum_score is not None:
+            if self.minimum_score > self.maximum_score:
+                raise ValidationError(
+                    "Minimum score cannot be greater than maximum score."
+                )
+
+        if self.grade and self.grade not in GRADE_POINTS:
+            raise ValidationError({
+                "grade": (
+                    f"Unknown grade '{self.grade}'. "
+                    f"Valid grades: {', '.join(GRADE_POINTS)}."
+                )
+            })
+
+    def __str__(self):
+        return f"{self.grade}: {self.minimum_score}% - {self.maximum_score}%"

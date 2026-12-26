@@ -1,0 +1,1714 @@
+{% extends 'base.html' %}
+
+{% block title %}School Grading Scale | SmartHub{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid px-3 px-md-4 px-xl-5 grading-page">
+
+    <!-- =====================================================
+         PAGE HEADER
+         ===================================================== -->
+
+    <div class="grading-header mb-4">
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+
+            <div>
+
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <div class="header-icon">
+                        <i class="bi bi-bar-chart-steps"></i>
+                    </div>
+
+                    <span class="header-eyebrow">
+                        ACADEMIC MANAGEMENT
+                    </span>
+                </div>
+
+                <h2>School Grading Scale</h2>
+
+                <p class="header-description mb-2">
+                    Configure and manage your school's academic grading system.
+                </p>
+
+                <div class="school-indicator">
+                    <i class="bi bi-building"></i>
+                    {{ school.name }}
+                </div>
+
+            </div>
+
+            <div class="header-year-card">
+
+                <div class="header-year-icon">
+                    <i class="bi bi-calendar3"></i>
+                </div>
+
+                <div>
+                    <div class="header-year-label">ACADEMIC YEAR</div>
+                    <div class="header-year-value">{{ selected_year }}</div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         DJANGO MESSAGES
+         ===================================================== -->
+
+    {% if messages %}
+        <div class="messages-container mb-4">
+
+            {% for message in messages %}
+
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show modern-alert"
+                     role="alert">
+
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-info-circle-fill"></i>
+                        <span>{{ message }}</span>
+                    </div>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+    {% endif %}
+
+
+    <!-- =====================================================
+         ACADEMIC YEAR SELECTION
+         ===================================================== -->
+
+    <div class="grading-panel mb-4">
+
+        <div class="panel-heading">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="panel-icon blue-icon">
+                    <i class="bi bi-calendar-range"></i>
+                </div>
+
+                <div>
+                    <h5 class="panel-title">Academic Year</h5>
+                    <p class="panel-subtitle mb-0">
+                        Select the year whose grading scale you want to manage.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="panel-body">
+
+            <form method="get" class="row align-items-end g-3">
+
+                <div class="col-12 col-md-5 col-lg-4">
+
+                    <label class="grading-label">
+                        Select Academic Year
+                    </label>
+
+                    <input
+                        type="number"
+                        name="year"
+                        class="form-control modern-input"
+                        min="2000"
+                        max="2099"
+                        value="{{ selected_year }}"
+                        required
+                    >
+
+                </div>
+
+                <div class="col-12 col-md-auto">
+
+                    <button type="submit" class="btn primary-action-btn">
+                        <i class="bi bi-arrow-repeat"></i>
+                        Load Grading Scale
+                    </button>
+
+                </div>
+
+            </form>
+
+            <div class="configuration-info mt-4">
+
+                <i class="bi bi-info-circle-fill"></i>
+
+                <span>
+                    Current configuration:
+                    <strong>{{ grading_scale.name }}</strong>
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         COVERAGE STATUS
+         ===================================================== -->
+
+    <div class="coverage-card {% if coverage_complete %}coverage-good{% else %}coverage-warning{% endif %} mb-4">
+
+        <div class="coverage-icon">
+
+            {% if coverage_complete %}
+                <i class="bi bi-check-circle-fill"></i>
+            {% else %}
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            {% endif %}
+
+        </div>
+
+        <div class="coverage-content">
+
+            <div class="coverage-heading">
+                {% if coverage_complete %}
+                    Grading Coverage Complete
+                {% else %}
+                    Grading Coverage Needs Attention
+                {% endif %}
+            </div>
+
+            <div class="coverage-message">
+                {{ coverage_message }}
+            </div>
+
+        </div>
+
+        <div class="coverage-indicator">
+
+            {% if coverage_complete %}
+                <span class="status-pill status-complete">
+                    <i class="bi bi-check-lg"></i>
+                    Complete
+                </span>
+            {% else %}
+                <span class="status-pill status-incomplete">
+                    <i class="bi bi-exclamation-circle"></i>
+                    Incomplete
+                </span>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         ADD / EDIT GRADE RANGE
+         ===================================================== -->
+
+    <div class="grading-panel mb-4">
+
+        <div class="panel-heading">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="panel-icon purple-icon">
+                    {% if request.GET.edit %}
+                        <i class="bi bi-pencil-square"></i>
+                    {% else %}
+                        <i class="bi bi-plus-circle"></i>
+                    {% endif %}
+                </div>
+
+                <div>
+
+                    <h5 class="panel-title">
+                        {% if request.GET.edit %}
+                            Edit Grade Range
+                        {% else %}
+                            Add a Grade Range
+                        {% endif %}
+                    </h5>
+
+                    <p class="panel-subtitle mb-0">
+                        Define the percentage boundaries and description for each grade.
+                    </p>
+
+                </div>
+
+            </div>
+
+            {% if request.GET.edit %}
+                <span class="editing-indicator">
+                    <i class="bi bi-pencil-fill"></i>
+                    Editing
+                </span>
+            {% endif %}
+
+        </div>
+
+
+        <div class="panel-body">
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                <input type="hidden" name="year" value="{{ selected_year }}">
+
+                {% if request.GET.edit %}
+                    <input type="hidden" name="grade_id" value="{{ request.GET.edit }}">
+                {% endif %}
+
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger modern-alert">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+
+                <div class="row g-3">
+
+                    <!-- GRADE CODE -->
+                    <div class="col-12 col-sm-6 col-lg-3">
+
+                        <label class="grading-label">
+                            Grade Code
+                        </label>
+
+                        {{ form.grade }}
+
+                        {% for error in form.grade.errors %}
+                            <small class="field-error">{{ error }}</small>
+                        {% endfor %}
+
+                    </div>
+
+
+                    <!-- MINIMUM SCORE -->
+                    <div class="col-12 col-sm-6 col-lg-3">
+
+                        <label class="grading-label">
+                            Minimum Percentage
+                        </label>
+
+                        {{ form.minimum_score }}
+
+                        {% for error in form.minimum_score.errors %}
+                            <small class="field-error">{{ error }}</small>
+                        {% endfor %}
+
+                    </div>
+
+
+                    <!-- MAXIMUM SCORE -->
+                    <div class="col-12 col-sm-6 col-lg-3">
+
+                        <label class="grading-label">
+                            Maximum Percentage
+                        </label>
+
+                        {{ form.maximum_score }}
+
+                        {% for error in form.maximum_score.errors %}
+                            <small class="field-error">{{ error }}</small>
+                        {% endfor %}
+
+                    </div>
+
+
+                    <!-- DESCRIPTION -->
+                    <div class="col-12 col-sm-6 col-lg-3">
+
+                        <label class="grading-label">
+                            Description
+                        </label>
+
+                        {{ form.description }}
+
+                        {% for error in form.description.errors %}
+                            <small class="field-error">{{ error }}</small>
+                        {% endfor %}
+
+                    </div>
+
+
+                    <!-- FORM ACTIONS -->
+                    <div class="col-12">
+
+                        <div class="form-actions mt-3">
+
+                            <button type="submit" class="btn primary-action-btn">
+
+                                {% if request.GET.edit %}
+                                    <i class="bi bi-check2-circle"></i>
+                                    Update Grade
+                                {% else %}
+                                    <i class="bi bi-save"></i>
+                                    Save Grade
+                                {% endif %}
+
+                            </button>
+
+                            {% if request.GET.edit %}
+
+                                <a href="{% url 'academics:manage_grading_scale' %}?year={{ selected_year }}"
+                                   class="btn secondary-action-btn">
+                                    <i class="bi bi-x-circle"></i>
+                                    Cancel
+                                </a>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         CONFIGURED GRADE RANGES
+         ===================================================== -->
+
+    <div class="grading-panel grades-panel">
+
+        <div class="panel-heading">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="panel-icon green-icon">
+                    <i class="bi bi-list-check"></i>
+                </div>
+
+                <div>
+                    <h5 class="panel-title">Configured Grade Ranges</h5>
+                    <p class="panel-subtitle mb-0">
+                        Review and manage the grading boundaries for {{ selected_year }}.
+                    </p>
+                </div>
+
+            </div>
+
+            {% if grade_bands %}
+                <span class="grade-count">
+                    {{ grade_bands|length }} Grades
+                </span>
+            {% endif %}
+
+        </div>
+
+
+        {% if grade_bands %}
+
+            <!-- DESKTOP TABLE -->
+            <div class="table-responsive desktop-grades-table">
+
+                <table class="table grading-table align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th class="ps-4">GRADE</th>
+                            <th>MINIMUM</th>
+                            <th>MAXIMUM</th>
+                            <th>DESCRIPTION</th>
+                            <th class="text-end pe-4">ACTIONS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for band in grade_bands %}
+
+                            <tr>
+
+                                <td class="ps-4">
+
+                                    <span class="grade-code">
+                                        {{ band.grade }}
+                                    </span>
+
+                                </td>
+
+                                <td>
+                                    <span class="percentage-value">
+                                        {{ band.minimum_score }}%
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="percentage-value">
+                                        {{ band.maximum_score }}%
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="grade-description">
+                                        {{ band.description|default:"—" }}
+                                    </span>
+                                </td>
+
+                                <td class="text-end pe-4">
+
+                                    <div class="d-inline-flex gap-2">
+
+                                        <a href="{% url 'academics:manage_grading_scale' %}?year={{ selected_year }}&edit={{ band.id }}"
+                                           class="table-action edit-grade"
+                                           title="Edit grade">
+
+                                            <i class="bi bi-pencil-square"></i>
+                                            <span>Edit</span>
+
+                                        </a>
+
+
+                                        <form method="post"
+                                              class="delete-grade-form"
+                                              onsubmit="return confirm('Are you sure you want to delete this grade?');">
+
+                                            {% csrf_token %}
+
+                                            <input type="hidden" name="year" value="{{ selected_year }}">
+                                            <input type="hidden" name="action" value="delete">
+                                            <input type="hidden" name="grade_id" value="{{ band.id }}">
+
+                                            <button type="submit"
+                                                    class="table-action delete-grade">
+
+                                                <i class="bi bi-trash3"></i>
+                                                <span>Delete</span>
+
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- MOBILE GRADE CARDS -->
+            <div class="mobile-grades-list">
+
+                {% for band in grade_bands %}
+
+                    <div class="mobile-grade-card">
+
+                        <div class="mobile-grade-header">
+
+                            <div class="d-flex align-items-center gap-3">
+
+                                <span class="grade-code">
+                                    {{ band.grade }}
+                                </span>
+
+                                <div>
+                                    <div class="mobile-grade-title">
+                                        Grade {{ band.grade }}
+                                    </div>
+
+                                    <div class="mobile-grade-description">
+                                        {{ band.description|default:"No description" }}
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="mobile-grade-range">
+
+                            <div class="range-item">
+                                <span class="range-label">MINIMUM</span>
+                                <strong>{{ band.minimum_score }}%</strong>
+                            </div>
+
+                            <div class="range-divider"></div>
+
+                            <div class="range-item">
+                                <span class="range-label">MAXIMUM</span>
+                                <strong>{{ band.maximum_score }}%</strong>
+                            </div>
+
+                        </div>
+
+
+                        <div class="mobile-grade-actions">
+
+                            <a href="{% url 'academics:manage_grading_scale' %}?year={{ selected_year }}&edit={{ band.id }}"
+                               class="mobile-edit-btn">
+                                <i class="bi bi-pencil-square"></i>
+                                Edit
+                            </a>
+
+
+                            <form method="post"
+                                  class="flex-grow-1"
+                                  onsubmit="return confirm('Are you sure you want to delete this grade?');">
+
+                                {% csrf_token %}
+
+                                <input type="hidden" name="year" value="{{ selected_year }}">
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="grade_id" value="{{ band.id }}">
+
+                                <button type="submit" class="mobile-delete-btn w-100">
+                                    <i class="bi bi-trash3"></i>
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <div class="grades-footer">
+                <i class="bi bi-info-circle me-1"></i>
+                These grade ranges belong to the selected academic year.
+            </div>
+
+
+        {% else %}
+
+            <!-- EMPTY STATE -->
+            <div class="empty-grades">
+
+                <div class="empty-grade-icon">
+                    <i class="bi bi-bar-chart-line"></i>
+                </div>
+
+                <h5>No Grading Ranges Configured</h5>
+
+                <p>
+                    There are currently no grade ranges for {{ selected_year }}.
+                    Start by adding your first grade range above.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<style>
+
+/* =========================================================
+   1. THEME VARIABLES
+   ========================================================= */
+
+.grading-page {
+
+    --gp-card: #ffffff;
+    --gp-card-alt: #f8fafc;
+
+    --gp-border: #e7edf5;
+
+    --gp-text: #243047;
+    --gp-heading: #14213a;
+    --gp-muted: #718096;
+
+    --gp-hover: #f5f8ff;
+
+    --gp-primary: #4f46e5;
+    --gp-primary-soft: #eef2ff;
+
+    --gp-chip-bg: #eef2ff;
+    --gp-chip-text: #4338ca;
+
+    --gp-shadow: 0 4px 18px rgba(15, 23, 42, .045);
+    --gp-shadow-hover: 0 10px 28px rgba(15, 23, 42, .09);
+
+    --gp-input: #ffffff;
+    --gp-input-text: #243047;
+
+    color: var(--gp-text);
+    color-scheme: light;
+}
+
+
+/* DARK MODE */
+
+[data-bs-theme="dark"] .grading-page,
+[data-theme="dark"] .grading-page,
+.dark-mode .grading-page,
+.dark-theme .grading-page,
+body.dark .grading-page {
+
+    --gp-card: #151e30;
+    --gp-card-alt: #1c2940;
+
+    --gp-border: #304057;
+
+    --gp-text: #e7edf7;
+    --gp-heading: #ffffff;
+    --gp-muted: #a9b7ca;
+
+    --gp-hover: #202e46;
+
+    --gp-primary: #818cf8;
+    --gp-primary-soft: rgba(99, 102, 241, .18);
+
+    --gp-chip-bg: #293750;
+    --gp-chip-text: #c7d2fe;
+
+    --gp-shadow: 0 5px 18px rgba(0, 0, 0, .18);
+    --gp-shadow-hover: 0 10px 28px rgba(0, 0, 0, .28);
+
+    --gp-input: #1c2940;
+    --gp-input-text: #f1f5f9;
+
+    color-scheme: dark;
+}
+
+
+/* =========================================================
+   2. HEADER
+   ========================================================= */
+
+.grading-page .grading-header {
+
+    position: relative;
+    overflow: hidden;
+
+    padding: 30px;
+
+    border-radius: 18px;
+
+    color: #ffffff;
+
+    background: linear-gradient(120deg, #172554 0%, #1d4ed8 55%, #6366f1 100%);
+
+    box-shadow: 0 10px 28px rgba(37, 99, 235, .16);
+}
+
+.grading-page .grading-header::after {
+    content: "";
+
+    position: absolute;
+
+    width: 230px;
+    height: 230px;
+
+    right: -65px;
+    top: -100px;
+
+    border-radius: 50%;
+
+    background: rgba(255, 255, 255, .08);
+
+    pointer-events: none;
+}
+
+.grading-page .header-icon {
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 11px;
+
+    background: rgba(255, 255, 255, .16);
+
+    color: #ffffff;
+
+    font-size: 1.15rem;
+}
+
+.grading-page .header-eyebrow {
+    font-size: .7rem;
+    font-weight: 800;
+    letter-spacing: .14em;
+    color: rgba(255, 255, 255, .8);
+}
+
+.grading-page .grading-header h2 {
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    font-weight: 850;
+    letter-spacing: -.04em;
+    color: #ffffff;
+}
+
+.grading-page .header-description {
+    color: rgba(255, 255, 255, .86);
+    font-size: .9rem;
+}
+
+.grading-page .school-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 6px 11px;
+
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 8px;
+
+    background: rgba(255, 255, 255, .1);
+
+    color: #ffffff;
+
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+.grading-page .header-year-card {
+    position: relative;
+    z-index: 1;
+
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    padding: 15px 19px;
+
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 13px;
+
+    background: rgba(255, 255, 255, .13);
+
+    backdrop-filter: blur(8px);
+
+    min-width: 170px;
+}
+
+.grading-page .header-year-icon {
+    width: 39px;
+    height: 39px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 10px;
+
+    background: rgba(255, 255, 255, .18);
+
+    font-size: 1.1rem;
+}
+
+.grading-page .header-year-label {
+    font-size: .65rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    color: rgba(255, 255, 255, .75);
+}
+
+.grading-page .header-year-value {
+    font-size: 1.35rem;
+    font-weight: 850;
+    color: #ffffff;
+}
+
+
+/* =========================================================
+   3. MESSAGES
+   ========================================================= */
+
+.grading-page .modern-alert {
+    border-radius: 11px;
+    padding: 14px 17px;
+    font-size: .88rem;
+}
+
+
+/* =========================================================
+   4. PANELS
+   ========================================================= */
+
+.grading-page .grading-panel {
+    overflow: hidden;
+
+    background: var(--gp-card);
+
+    border: 1px solid var(--gp-border);
+    border-radius: 15px;
+
+    box-shadow: var(--gp-shadow);
+
+    transition: box-shadow .2s ease;
+}
+
+.grading-page .grading-panel:hover {
+    box-shadow: var(--gp-shadow-hover);
+}
+
+.grading-page .panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 19px 23px;
+
+    border-bottom: 1px solid var(--gp-border);
+}
+
+.grading-page .panel-icon {
+    width: 43px;
+    height: 43px;
+    min-width: 43px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 12px;
+
+    font-size: 1.1rem;
+}
+
+.grading-page .blue-icon {
+    background: #eaf2ff;
+    color: #2563eb;
+}
+
+.grading-page .purple-icon {
+    background: #f0ebff;
+    color: #7c3aed;
+}
+
+.grading-page .green-icon {
+    background: #e8f8ef;
+    color: #15945a;
+}
+
+[data-bs-theme="dark"] .grading-page .blue-icon,
+[data-theme="dark"] .grading-page .blue-icon,
+.dark-mode .grading-page .blue-icon {
+    background: rgba(59, 130, 246, .17);
+    color: #93c5fd;
+}
+
+[data-bs-theme="dark"] .grading-page .purple-icon,
+[data-theme="dark"] .grading-page .purple-icon,
+.dark-mode .grading-page .purple-icon {
+    background: rgba(139, 92, 246, .18);
+    color: #c4b5fd;
+}
+
+[data-bs-theme="dark"] .grading-page .green-icon,
+[data-theme="dark"] .grading-page .green-icon,
+.dark-mode .grading-page .green-icon {
+    background: rgba(34, 197, 94, .15);
+    color: #86efac;
+}
+
+.grading-page .panel-title {
+    margin-bottom: 4px;
+
+    color: var(--gp-heading);
+
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+}
+
+.grading-page .panel-subtitle {
+    color: var(--gp-muted);
+    font-size: .77rem;
+    line-height: 1.5;
+}
+
+.grading-page .panel-body {
+    padding: 23px;
+}
+
+
+/* =========================================================
+   5. YEAR CONFIGURATION
+   ========================================================= */
+
+.grading-page .grading-label {
+    display: block;
+
+    margin-bottom: 8px;
+
+    color: var(--gp-text);
+
+    font-size: .8rem;
+    font-weight: 750;
+}
+
+.grading-page .modern-input,
+.grading-page .panel-body .form-control,
+.grading-page .panel-body .form-select {
+
+    min-height: 45px;
+
+    padding: 10px 13px;
+
+    border: 1px solid var(--gp-border);
+    border-radius: 9px;
+
+    background-color: var(--gp-input) !important;
+    color: var(--gp-input-text) !important;
+
+    font-size: .88rem;
+
+    box-shadow: none;
+
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.grading-page .modern-input:focus,
+.grading-page .panel-body .form-control:focus,
+.grading-page .panel-body .form-select:focus {
+
+    border-color: #6366f1 !important;
+
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, .13) !important;
+
+    outline: none;
+}
+
+.grading-page .configuration-info {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 12px 14px;
+
+    background: var(--gp-card-alt);
+
+    border: 1px solid var(--gp-border);
+    border-radius: 9px;
+
+    color: var(--gp-muted);
+
+    font-size: .82rem;
+}
+
+.grading-page .configuration-info i {
+    color: var(--gp-primary);
+}
+
+.grading-page .configuration-info strong {
+    color: var(--gp-heading);
+}
+
+
+/* =========================================================
+   6. ACTION BUTTONS
+   ========================================================= */
+
+.grading-page .primary-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 43px;
+
+    padding: 10px 19px;
+
+    border: none;
+    border-radius: 9px;
+
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+
+    color: #ffffff !important;
+
+    font-size: .84rem;
+    font-weight: 750;
+
+    box-shadow: 0 4px 11px rgba(79, 70, 229, .2);
+
+    transition: all .2s ease;
+}
+
+.grading-page .primary-action-btn:hover {
+    color: #ffffff !important;
+
+    background: linear-gradient(135deg, #4338ca, #4f46e5);
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 7px 15px rgba(79, 70, 229, .28);
+}
+
+.grading-page .secondary-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    min-height: 43px;
+
+    padding: 10px 17px;
+
+    border: 1px solid var(--gp-border);
+    border-radius: 9px;
+
+    background: var(--gp-card-alt);
+
+    color: var(--gp-text);
+
+    font-size: .84rem;
+    font-weight: 700;
+}
+
+.grading-page .secondary-action-btn:hover {
+    background: var(--gp-hover);
+    color: var(--gp-heading);
+}
+
+.grading-page .form-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.grading-page .field-error {
+    display: block;
+    margin-top: 5px;
+    color: #ef4444;
+    font-size: .76rem;
+}
+
+.grading-page .editing-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 6px 10px;
+
+    border-radius: 7px;
+
+    background: var(--gp-primary-soft);
+    color: var(--gp-primary);
+
+    font-size: .72rem;
+    font-weight: 800;
+}
+
+
+/* =========================================================
+   7. COVERAGE STATUS
+   ========================================================= */
+
+.grading-page .coverage-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    padding: 17px 20px;
+
+    border-radius: 12px;
+    border: 1px solid transparent;
+}
+
+.grading-page .coverage-good {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #047857;
+}
+
+.grading-page .coverage-warning {
+    background: #fff7ed;
+    border-color: #fed7aa;
+    color: #c2410c;
+}
+
+.grading-page .coverage-icon {
+    width: 43px;
+    height: 43px;
+    min-width: 43px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 12px;
+
+    background: rgba(255, 255, 255, .55);
+
+    font-size: 1.25rem;
+}
+
+.grading-page .coverage-heading {
+    font-size: .9rem;
+    font-weight: 850;
+}
+
+.grading-page .coverage-message {
+    margin-top: 3px;
+    font-size: .8rem;
+    line-height: 1.5;
+}
+
+.grading-page .coverage-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.grading-page .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    padding: 6px 10px;
+
+    border-radius: 30px;
+
+    font-size: .7rem;
+    font-weight: 800;
+
+    white-space: nowrap;
+}
+
+.grading-page .status-complete {
+    background: #d1fae5;
+    color: #047857;
+}
+
+.grading-page .status-incomplete {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+
+/* DARK MODE COVERAGE */
+
+[data-bs-theme="dark"] .grading-page .coverage-good,
+[data-theme="dark"] .grading-page .coverage-good,
+.dark-mode .grading-page .coverage-good {
+    background: rgba(16, 185, 129, .12);
+    border-color: rgba(52, 211, 153, .25);
+    color: #86efac;
+}
+
+[data-bs-theme="dark"] .grading-page .coverage-warning,
+[data-theme="dark"] .grading-page .coverage-warning,
+.dark-mode .grading-page .coverage-warning {
+    background: rgba(249, 115, 22, .12);
+    border-color: rgba(251, 146, 60, .25);
+    color: #fdba74;
+}
+
+[data-bs-theme="dark"] .grading-page .status-complete,
+[data-theme="dark"] .grading-page .status-complete,
+.dark-mode .grading-page .status-complete {
+    background: rgba(16, 185, 129, .2);
+    color: #86efac;
+}
+
+[data-bs-theme="dark"] .grading-page .status-incomplete,
+[data-theme="dark"] .grading-page .status-incomplete,
+.dark-mode .grading-page .status-incomplete {
+    background: rgba(249, 115, 22, .2);
+    color: #fdba74;
+}
+
+
+/* =========================================================
+   8. GRADE TABLE
+   ========================================================= */
+
+.grading-page .grading-table {
+
+    width: 100%;
+
+    --bs-table-bg: var(--gp-card);
+    --bs-table-color: var(--gp-text);
+    --bs-table-hover-bg: var(--gp-hover);
+    --bs-table-hover-color: var(--gp-text);
+    --bs-table-border-color: var(--gp-border);
+
+    color: var(--gp-text) !important;
+
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.grading-page .grading-table thead th {
+    padding: 15px 13px;
+
+    background: var(--gp-card-alt) !important;
+
+    color: var(--gp-muted) !important;
+
+    border-bottom: 1px solid var(--gp-border) !important;
+
+    font-size: .68rem;
+    font-weight: 850;
+    letter-spacing: .08em;
+
+    white-space: nowrap;
+}
+
+.grading-page .grading-table tbody tr {
+    background: var(--gp-card) !important;
+    transition: background .2s ease;
+}
+
+.grading-page .grading-table tbody tr:hover {
+    background: var(--gp-hover) !important;
+}
+
+.grading-page .grading-table tbody td {
+    padding: 14px 13px;
+
+    background: transparent !important;
+
+    color: var(--gp-text) !important;
+
+    border-bottom: 1px solid var(--gp-border) !important;
+
+    font-size: .84rem;
+    vertical-align: middle;
+}
+
+.grading-page .grading-table tbody tr:last-child td {
+    border-bottom: none !important;
+}
+
+
+/* =========================================================
+   9. GRADE CODE
+   ========================================================= */
+
+.grading-page .grade-code {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 43px;
+
+    padding: 7px 12px;
+
+    border-radius: 8px;
+
+    background: var(--gp-chip-bg);
+    color: var(--gp-chip-text) !important;
+
+    font-size: .85rem;
+    font-weight: 850;
+
+    letter-spacing: .02em;
+}
+
+.grading-page .percentage-value {
+    color: var(--gp-heading);
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+
+.grading-page .grade-description {
+    color: var(--gp-text);
+    font-size: .82rem;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   10. TABLE ACTIONS
+   ========================================================= */
+
+.grading-page .table-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    padding: 7px 10px;
+
+    border-radius: 8px;
+
+    font-size: .73rem;
+    font-weight: 750;
+
+    text-decoration: none;
+
+    transition: all .2s ease;
+}
+
+.grading-page .edit-grade {
+    background: var(--gp-primary-soft);
+    color: var(--gp-primary);
+
+    border: 1px solid transparent;
+}
+
+.grading-page .edit-grade:hover {
+    background: #4f46e5;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.grading-page .delete-grade {
+    background: rgba(239, 68, 68, .08);
+    color: #ef4444;
+
+    border: 1px solid transparent;
+}
+
+.grading-page .delete-grade:hover {
+    background: #dc2626;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.grading-page .delete-grade-form {
+    margin: 0;
+}
+
+.grading-page .grade-count {
+    padding: 7px 11px;
+
+    border-radius: 8px;
+
+    background: var(--gp-primary-soft);
+    color: var(--gp-primary);
+
+    font-size: .72rem;
+    font-weight: 800;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   11. PANEL FOOTER
+   ========================================================= */
+
+.grading-page .grades-footer {
+    padding: 12px 21px;
+
+    border-top: 1px solid var(--gp-border);
+
+    background: var(--gp-card-alt);
+
+    color: var(--gp-muted);
+
+    font-size: .75rem;
+}
+
+
+/* =========================================================
+   12. MOBILE GRADE CARDS
+   ========================================================= */
+
+.grading-page .mobile-grades-list {
+    display: none;
+}
+
+.grading-page .mobile-grade-card {
+    padding: 17px;
+
+    margin: 15px;
+
+    background: var(--gp-card);
+
+    border: 1px solid var(--gp-border);
+    border-radius: 13px;
+
+    box-shadow: var(--gp-shadow);
+}
+
+.grading-page .mobile-grade-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.grading-page .mobile-grade-title {
+    color: var(--gp-heading);
+    font-size: .88rem;
+    font-weight: 800;
+}
+
+.grading-page .mobile-grade-description {
+    margin-top: 3px;
+
+    color: var(--gp-muted);
+
+    font-size: .76rem;
+}
+
+.grading-page .mobile-grade-range {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+
+    gap: 12px;
+
+    margin-top: 17px;
+    padding: 15px 10px;
+
+    background: var(--gp-card-alt);
+
+    border: 1px solid var(--gp-border);
+    border-radius: 10px;
+}
+
+.grading-page .range-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.grading-page .range-label {
+    color: var(--gp-muted);
+
+    font-size: .65rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+}
+
+.grading-page .range-item strong {
+    color: var(--gp-heading);
+
+    font-size: 1.05rem;
+    font-weight: 850;
+}
+
+.grading-page .range-divider {
+    width: 1px;
+    height: 35px;
+
+    background: var(--gp-border);
+}
+
+.grading-page .mobile-grade-actions {
+    display: flex;
+    gap: 10px;
+
+    margin-top: 14px;
+}
+
+.grading-page .mobile-edit-btn,
+.grading-page .mobile-delete-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    padding: 10px;
+
+    border: none;
+    border-radius: 8px;
+
+    font-size: .78rem;
+    font-weight: 750;
+
+    text-decoration: none;
+
+    transition: all .2s ease;
+}
+
+.grading-page .mobile-edit-btn {
+    flex: 1;
+
+    background: var(--gp-primary-soft);
+    color: var(--gp-primary);
+}
+
+.grading-page .mobile-edit-btn:hover {
+    background: #4f46e5;
+    color: #ffffff;
+}
+
+.grading-page .mobile-delete-btn {
+    background: rgba(239, 68, 68, .09);
+    color: #ef4444;
+}
+
+.grading-page .mobile-delete-btn:hover {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+
+/* =========================================================
+   13. EMPTY STATE
+   ========================================================= */
+
+.grading-page .empty-grades {
+    padding: 55px 20px;
+
+    text-align: center;
+}
+
+.grading-page .empty-grade-icon {
+    width: 76px;
+    height: 76px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 19px;
+
+    border-radius: 22px;
+
+    background: var(--gp-primary-soft);
+    color: var(--gp-primary);
+
+    font-size: 2rem;
+}
+
+.grading-page .empty-grades h5 {
+    color: var(--gp-heading);
+    font-weight: 850;
+}
+
+.grading-page .empty-grades p {
+    max-width: 390px;
+
+    margin: 8px auto 0;
+
+    color: var(--gp-muted);
+
+    font-size: .84rem;
+    line-height: 1.7;
+}
+
+
+/* =========================================================
+   14. RESPONSIVE DESIGN
+   ========================================================= */
+
+@media (max-width: 767.98px) {
+
+    .grading-page {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .grading-page .grading-header {
+        padding: 23px 19px;
+        border-radius: 14px;
+    }
+
+    .grading-page .header-year-card {
+        align-self: flex-start;
+    }
+
+    .grading-page .panel-heading {
+        padding: 16px;
+    }
+
+    .grading-page .panel-body {
+        padding: 17px;
+    }
+
+    .grading-page .coverage-card {
+        align-items: flex-start;
+        padding: 15px;
+    }
+
+    .grading-page .coverage-indicator {
+        display: none;
+    }
+
+    .grading-page .desktop-grades-table {
+        display: none;
+    }
+
+    .grading-page .mobile-grades-list {
+        display: block;
+    }
+
+    .grading-page .mobile-grade-card {
+        margin: 12px;
+    }
+
+    .grading-page .grades-footer {
+        padding: 12px 15px;
+    }
+
+}
+
+@media (max-width: 420px) {
+
+    .grading-page .panel-heading {
+        gap: 9px;
+    }
+
+    .grading-page .panel-icon {
+        width: 37px;
+        height: 37px;
+        min-width: 37px;
+    }
+
+    .grading-page .panel-title {
+        font-size: .91rem;
+    }
+
+    .grading-page .panel-subtitle {
+        font-size: .72rem;
+    }
+
+    .grading-page .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .grading-page .form-actions .btn {
+        width: 100%;
+    }
+
+}
+
+
+/* =========================================================
+   15. ACCESSIBILITY
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .grading-page *,
+    .grading-page *::before,
+    .grading-page *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+    }
+
+}
+
+</style>
+
+{% endblock %}

@@ -1,128 +1,1016 @@
 {% extends "base.html" %}
 
-{% block content %}
-<div class="container mt-4 mt-md-5">
+{% block title %}Subjects | SmartHub{% endblock %}
 
-    <!-- Header -->
-    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 mb-4">
-        <div>
-            <h2 class="fw-bold mb-1">Subjects</h2>
-            <p class="text-muted mb-0 small">
-                <i class="bi bi-building"></i> {{ request.user.school.name }}
-            </p>
+{% block content %}
+
+<div class="container-fluid px-3 px-md-4 px-xl-5 mt-4 mt-md-5 subjects-page">
+
+    <!-- PAGE HEADER -->
+    <div class="subjects-header mb-4">
+
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3">
+
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <div class="header-icon">
+                        <i class="bi bi-journal-bookmark-fill"></i>
+                    </div>
+                    <span class="header-eyebrow">ACADEMIC MANAGEMENT</span>
+                </div>
+
+                <h2 class="page-title mb-1">Subjects</h2>
+
+                <p class="school-label mb-0">
+                    <i class="bi bi-building me-1"></i>
+                    {{ request.user.school.name }}
+                </p>
+            </div>
+
+            <a href="{% url 'academics:subject_add' %}"
+               class="btn add-subject-btn">
+                <i class="bi bi-plus-lg"></i>
+                <span>Add Subject</span>
+            </a>
+
         </div>
-        <a href="{% url 'academics:subject_add' %}"
-           class="btn btn-primary d-flex align-items-center gap-2 shadow-sm w-100 w-sm-auto justify-content-center">
-            <i class="bi bi-plus-lg"></i> <span>Add Subject</span>
-        </a>
+
     </div>
+
 
     {% if subjects %}
-    <!-- ===== Desktop / tablet: table (hidden on small) ===== -->
-    <div class="card border-0 shadow-sm rounded-3 d-none d-md-block">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th class="ps-4 py-3 text-uppercase text-muted small fw-semibold">Full Name</th>
-                        <th class="py-3 text-uppercase text-muted small fw-semibold">Short Name</th>
-                        <th class="py-3 text-uppercase text-muted small fw-semibold">Code</th>
-                        <th class="pe-4 py-3 text-uppercase text-muted small fw-semibold text-end">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for subject in subjects %}
-                    <tr>
-                        <td class="ps-4">
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="avatar-circle">{{ subject.name|slice:":1"|upper }}</div>
-                                <span class="fw-medium">{{ subject.name }}</span>
-                            </div>
-                        </td>
-                        <td><span class="badge bg-light text-dark border">{{ subject.short_name|default:subject.name }}</span></td>
-                        <td>
-                            {% if subject.code %}<code class="text-primary">{{ subject.code }}</code>
-                            {% else %}<span class="text-muted">—</span>{% endif %}
-                        </td>
-                        <td class="pe-4 text-end">
-                            <div class="btn-group btn-group-sm">
-                                <a href="{% url 'academics:subject_edit' subject.id %}" class="btn btn-outline-secondary" title="Edit">
-                                    <i class="bi bi-pencil"></i>
-                                </a>
-                                <a href="{% url 'academics:subject_delete' subject.id %}" class="btn btn-outline-danger" title="Delete"
-                                   onclick="return confirm('Delete this subject?');">
-                                    <i class="bi bi-trash"></i>
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+
+    <!-- SUBJECT SUMMARY -->
+    <div class="subject-summary mb-4">
+
+        <div class="summary-icon">
+            <i class="bi bi-collection-fill"></i>
         </div>
+
+        <div>
+            <div class="summary-number">{{ subjects|length }}</div>
+            <div class="summary-label">Registered Subjects</div>
+        </div>
+
     </div>
 
-    <!-- ===== Mobile: stacked cards (hidden on md+) ===== -->
-    <div class="d-md-none">
-        {% for subject in subjects %}
-        <div class="card border-0 shadow-sm rounded-3 mb-3">
-            <div class="card-body">
-                <div class="d-flex align-items-center gap-3 mb-3">
-                    <div class="avatar-circle">{{ subject.name|slice:":1"|upper }}</div>
-                    <div class="flex-grow-1 min-w-0">
-                        <div class="fw-semibold text-truncate">{{ subject.name }}</div>
-                        <div class="small text-muted text-truncate">
-                            {{ subject.short_name|default:subject.name }}
-                            {% if subject.code %}· <code>{{ subject.code }}</code>{% endif %}
-                        </div>
-                    </div>
-                </div>
-                <div class="d-flex gap-2">
-                    <a href="{% url 'academics:subject_edit' subject.id %}"
-                       class="btn btn-outline-secondary btn-sm flex-fill">
-                        <i class="bi bi-pencil"></i> Edit
-                    </a>
-                    <a href="{% url 'academics:subject_delete' subject.id %}"
-                       class="btn btn-outline-danger btn-sm flex-fill"
-                       onclick="return confirm('Delete this subject?');">
-                        <i class="bi bi-trash"></i> Delete
-                    </a>
-                </div>
+
+    <!-- DESKTOP TABLE -->
+    <div class="subjects-panel d-none d-md-block">
+
+        <div class="panel-heading">
+            <div>
+                <h5 class="panel-title">Subject Directory</h5>
+                <p class="panel-subtitle mb-0">
+                    Manage your school's academic subjects
+                </p>
+            </div>
+
+            <div class="panel-heading-icon">
+                <i class="bi bi-list-ul"></i>
             </div>
         </div>
-        {% endfor %}
+
+        <div class="table-responsive">
+
+            <table class="table subjects-table align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th class="ps-4">SUBJECT NAME</th>
+                        <th>SHORT NAME</th>
+                        <th>SUBJECT CODE</th>
+                        <th class="text-end pe-4">ACTIONS</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for subject in subjects %}
+                    <tr>
+
+                        <!-- SUBJECT NAME -->
+                        <td class="ps-4">
+
+                            <div class="d-flex align-items-center gap-3">
+
+                                <div class="subject-avatar">
+                                    {{ subject.name|slice:":1"|upper }}
+                                </div>
+
+                                <div>
+                                    <div class="subject-name">
+                                        {{ subject.name }}
+                                    </div>
+                                    <div class="subject-description">
+                                        Academic subject
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </td>
+
+                        <!-- SHORT NAME -->
+                        <td>
+                            <span class="short-name-chip">
+                                {{ subject.short_name|default:subject.name }}
+                            </span>
+                        </td>
+
+                        <!-- CODE -->
+                        <td>
+                            {% if subject.code %}
+                                <span class="subject-code">
+                                    {{ subject.code }}
+                                </span>
+                            {% else %}
+                                <span class="muted-text">Not assigned</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- ACTIONS -->
+                        <td class="text-end pe-4">
+
+                            <div class="d-inline-flex gap-2">
+
+                                <a href="{% url 'academics:subject_edit' subject.id %}"
+                                   class="action-icon edit-action"
+                                   title="Edit subject"
+                                   aria-label="Edit {{ subject.name }}">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+
+                                <a href="{% url 'academics:subject_delete' subject.id %}"
+                                   class="action-icon delete-action"
+                                   title="Delete subject"
+                                   aria-label="Delete {{ subject.name }}"
+                                   onclick="return confirm('Delete this subject?');">
+                                    <i class="bi bi-trash3"></i>
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="panel-footer">
+            <span>
+                <i class="bi bi-info-circle me-1"></i>
+                Your school's registered academic subjects
+            </span>
+        </div>
+
     </div>
 
-    {% else %}
-    <!-- Empty state -->
-    <div class="card border-0 shadow-sm rounded-3">
-        <div class="card-body text-center py-5">
-            <i class="bi bi-inbox fs-1 text-muted d-block mb-3"></i>
-            <h5 class="fw-normal">No subjects yet</h5>
-            <p class="text-muted small mb-3">Get started by adding your first subject.</p>
-            <a href="{% url 'academics:subject_add' %}" class="btn btn-primary btn-sm">
-                <i class="bi bi-plus-lg"></i> Add Subject
-            </a>
+
+    <!-- MOBILE SUBJECT CARDS -->
+    <div class="d-md-none mobile-subject-list">
+
+        {% for subject in subjects %}
+
+        <div class="mobile-subject-card">
+
+            <div class="mobile-card-top">
+
+                <div class="d-flex align-items-center gap-3 min-width-0">
+
+                    <div class="subject-avatar">
+                        {{ subject.name|slice:":1"|upper }}
+                    </div>
+
+                    <div class="min-width-0">
+
+                        <div class="subject-name mobile-name">
+                            {{ subject.name }}
+                        </div>
+
+                        <div class="subject-description">
+                            Academic subject
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <span class="mobile-subject-indicator">
+                    <i class="bi bi-bookmark-check-fill"></i>
+                </span>
+
+            </div>
+
+            <div class="mobile-card-details">
+
+                <div class="detail-item">
+                    <span class="detail-label">SHORT NAME</span>
+                    <span class="short-name-chip">
+                        {{ subject.short_name|default:subject.name }}
+                    </span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">SUBJECT CODE</span>
+
+                    {% if subject.code %}
+                        <span class="subject-code">{{ subject.code }}</span>
+                    {% else %}
+                        <span class="muted-text">Not assigned</span>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <div class="mobile-card-actions">
+
+                <a href="{% url 'academics:subject_edit' subject.id %}"
+                   class="mobile-edit-btn">
+                    <i class="bi bi-pencil-square"></i>
+                    Edit
+                </a>
+
+                <a href="{% url 'academics:subject_delete' subject.id %}"
+                   class="mobile-delete-btn"
+                   onclick="return confirm('Delete this subject?');">
+                    <i class="bi bi-trash3"></i>
+                    Delete
+                </a>
+
+            </div>
+
         </div>
+
+        {% endfor %}
+
     </div>
+
+
+    {% else %}
+
+    <!-- EMPTY STATE -->
+    <div class="empty-state">
+
+        <div class="empty-state-icon">
+            <i class="bi bi-journal-plus"></i>
+        </div>
+
+        <h4>No subjects yet</h4>
+
+        <p>
+            Your subject directory is currently empty.
+            Add your first subject to get started.
+        </p>
+
+        <a href="{% url 'academics:subject_add' %}"
+           class="btn add-subject-btn">
+            <i class="bi bi-plus-lg"></i>
+            Add Your First Subject
+        </a>
+
+    </div>
+
     {% endif %}
 
 </div>
 
+
 <style>
-    .avatar-circle {
-        width: 40px; height: 40px; border-radius: 50%;
-        background: linear-gradient(135deg, #6366f1, #8b5cf6);
-        color: #fff; display: flex; align-items: center; justify-content: center;
-        font-weight: 600; font-size: .95rem; flex-shrink: 0;
+
+/* =====================================================
+   1. THEME VARIABLES
+   ===================================================== */
+
+.subjects-page {
+
+    --sp-bg: transparent;
+
+    --sp-card: #ffffff;
+    --sp-card-alt: #f8fafc;
+
+    --sp-border: #e8edf4;
+
+    --sp-text: #172033;
+    --sp-heading: #101828;
+    --sp-muted: #718096;
+
+    --sp-hover: #f5f8ff;
+
+    --sp-primary: #4f46e5;
+    --sp-primary-soft: #eef2ff;
+
+    --sp-chip-bg: #f1f5f9;
+    --sp-chip-text: #334155;
+
+    --sp-code-bg: #eef2ff;
+    --sp-code-text: #4f46e5;
+
+    --sp-shadow: 0 4px 18px rgba(15, 23, 42, .045);
+    --sp-shadow-hover: 0 12px 28px rgba(15, 23, 42, .09);
+
+    color: var(--sp-text);
+    color-scheme: light;
+}
+
+
+/* DARK MODE */
+
+[data-bs-theme="dark"] .subjects-page,
+[data-theme="dark"] .subjects-page,
+.dark-mode .subjects-page,
+.dark-theme .subjects-page,
+body.dark .subjects-page {
+
+    --sp-card: #151e30;
+    --sp-card-alt: #1c2940;
+
+    --sp-border: #2d3b52;
+
+    --sp-text: #e8eef8;
+    --sp-heading: #ffffff;
+    --sp-muted: #a9b7ca;
+
+    --sp-hover: #202e46;
+
+    --sp-primary: #818cf8;
+    --sp-primary-soft: rgba(99, 102, 241, .16);
+
+    --sp-chip-bg: #27364d;
+    --sp-chip-text: #e2e8f0;
+
+    --sp-code-bg: rgba(99, 102, 241, .19);
+    --sp-code-text: #c4b5fd;
+
+    --sp-shadow: 0 5px 18px rgba(0, 0, 0, .16);
+    --sp-shadow-hover: 0 12px 28px rgba(0, 0, 0, .28);
+
+    color-scheme: dark;
+}
+
+
+/* =====================================================
+   2. PAGE HEADER
+   ===================================================== */
+
+.subjects-page .subjects-header {
+    padding: 5px 0 10px;
+}
+
+.subjects-page .header-icon {
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 10px;
+
+    color: #ffffff;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+
+    box-shadow: 0 4px 10px rgba(99, 102, 241, .2);
+}
+
+.subjects-page .header-eyebrow {
+    font-size: .7rem;
+    font-weight: 800;
+    letter-spacing: .13em;
+    color: var(--sp-muted);
+}
+
+.subjects-page .page-title {
+    color: var(--sp-heading) !important;
+    font-size: clamp(1.65rem, 3vw, 2.1rem);
+    font-weight: 800;
+    letter-spacing: -.045em;
+}
+
+.subjects-page .school-label {
+    color: var(--sp-muted) !important;
+    font-size: .88rem;
+}
+
+
+/* ADD BUTTON */
+
+.subjects-page .add-subject-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    padding: 11px 20px;
+
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+
+    border: none;
+    border-radius: 11px;
+
+    font-weight: 700;
+    font-size: .9rem;
+
+    box-shadow: 0 5px 14px rgba(79, 70, 229, .22);
+
+    transition: all .2s ease;
+}
+
+.subjects-page .add-subject-btn:hover {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #4338ca, #4f46e5);
+
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(79, 70, 229, .3);
+}
+
+
+/* =====================================================
+   3. SUBJECT SUMMARY
+   ===================================================== */
+
+.subjects-page .subject-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 13px;
+
+    padding: 13px 18px;
+
+    background: var(--sp-card);
+    border: 1px solid var(--sp-border);
+    border-radius: 13px;
+
+    box-shadow: var(--sp-shadow);
+}
+
+.subjects-page .summary-icon {
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 11px;
+
+    background: var(--sp-primary-soft);
+    color: var(--sp-primary);
+
+    font-size: 1.1rem;
+}
+
+.subjects-page .summary-number {
+    color: var(--sp-heading);
+    font-size: 1.2rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.subjects-page .summary-label {
+    color: var(--sp-muted);
+    font-size: .75rem;
+    font-weight: 600;
+}
+
+
+/* =====================================================
+   4. MAIN SUBJECT PANEL
+   ===================================================== */
+
+.subjects-page .subjects-panel {
+    overflow: hidden;
+
+    background: var(--sp-card);
+
+    border: 1px solid var(--sp-border);
+    border-radius: 15px;
+
+    box-shadow: var(--sp-shadow);
+}
+
+.subjects-page .panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 20px 24px;
+
+    border-bottom: 1px solid var(--sp-border);
+}
+
+.subjects-page .panel-title {
+    color: var(--sp-heading);
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+}
+
+.subjects-page .panel-subtitle {
+    color: var(--sp-muted);
+    font-size: .8rem;
+}
+
+.subjects-page .panel-heading-icon {
+    width: 39px;
+    height: 39px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 10px;
+
+    color: var(--sp-primary);
+    background: var(--sp-primary-soft);
+
+    font-size: 1.1rem;
+}
+
+
+/* =====================================================
+   5. DESKTOP TABLE
+   ===================================================== */
+
+.subjects-page .subjects-table {
+
+    --bs-table-bg: var(--sp-card);
+    --bs-table-color: var(--sp-text);
+    --bs-table-hover-bg: var(--sp-hover);
+    --bs-table-hover-color: var(--sp-text);
+    --bs-table-border-color: var(--sp-border);
+
+    width: 100%;
+
+    color: var(--sp-text) !important;
+    background: var(--sp-card) !important;
+}
+
+.subjects-page .subjects-table thead th {
+    padding: 15px 14px;
+
+    background: var(--sp-card-alt) !important;
+    color: var(--sp-muted) !important;
+
+    border-bottom: 1px solid var(--sp-border) !important;
+
+    font-size: .69rem;
+    font-weight: 800;
+    letter-spacing: .085em;
+
+    white-space: nowrap;
+}
+
+.subjects-page .subjects-table tbody tr {
+    background: var(--sp-card) !important;
+    transition: background .18s ease;
+}
+
+.subjects-page .subjects-table tbody tr:hover {
+    background: var(--sp-hover) !important;
+}
+
+.subjects-page .subjects-table tbody td {
+    padding-top: 13px;
+    padding-bottom: 13px;
+
+    background: transparent !important;
+
+    color: var(--sp-text) !important;
+
+    border-bottom: 1px solid var(--sp-border) !important;
+
+    font-size: .88rem;
+}
+
+.subjects-page .subjects-table tbody tr:last-child td {
+    border-bottom: none !important;
+}
+
+
+/* =====================================================
+   6. SUBJECT AVATAR
+   ===================================================== */
+
+.subjects-page .subject-avatar {
+    width: 43px;
+    height: 43px;
+    min-width: 43px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 13px;
+
+    color: #ffffff !important;
+
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+
+    font-size: 1rem;
+    font-weight: 800;
+
+    box-shadow: 0 4px 9px rgba(99, 102, 241, .18);
+}
+
+
+/* =====================================================
+   7. SUBJECT NAME
+   ===================================================== */
+
+.subjects-page .subject-name {
+    color: var(--sp-text) !important;
+
+    font-size: .92rem;
+    font-weight: 750;
+    line-height: 1.45;
+
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+.subjects-page .subject-description {
+    margin-top: 2px;
+
+    color: var(--sp-muted) !important;
+
+    font-size: .72rem;
+    font-weight: 500;
+}
+
+[data-bs-theme="dark"] .subjects-page .subject-name,
+[data-theme="dark"] .subjects-page .subject-name,
+.dark-mode .subjects-page .subject-name,
+.dark-theme .subjects-page .subject-name,
+body.dark .subjects-page .subject-name {
+    color: #ffffff !important;
+}
+
+
+/* =====================================================
+   8. SHORT NAME AND CODE
+   ===================================================== */
+
+.subjects-page .short-name-chip {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 5px 11px;
+
+    border-radius: 7px;
+
+    background: var(--sp-chip-bg);
+    color: var(--sp-chip-text) !important;
+
+    border: 1px solid var(--sp-border);
+
+    font-size: .76rem;
+    font-weight: 700;
+}
+
+.subjects-page .subject-code {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 5px 9px;
+
+    border-radius: 6px;
+
+    background: var(--sp-code-bg);
+    color: var(--sp-code-text) !important;
+
+    font-family: monospace;
+    font-size: .8rem;
+    font-weight: 800;
+
+    letter-spacing: .025em;
+}
+
+.subjects-page .muted-text {
+    color: var(--sp-muted) !important;
+    font-size: .8rem;
+}
+
+
+/* =====================================================
+   9. ACTION BUTTONS
+   ===================================================== */
+
+.subjects-page .action-icon {
+    width: 35px;
+    height: 35px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 9px;
+
+    text-decoration: none;
+
+    font-size: .9rem;
+
+    transition: all .2s ease;
+}
+
+.subjects-page .edit-action {
+    color: var(--sp-primary);
+    background: var(--sp-primary-soft);
+    border: 1px solid transparent;
+}
+
+.subjects-page .edit-action:hover {
+    color: #ffffff;
+    background: #4f46e5;
+    transform: translateY(-2px);
+}
+
+.subjects-page .delete-action {
+    color: #ef4444;
+    background: rgba(239, 68, 68, .09);
+    border: 1px solid transparent;
+}
+
+.subjects-page .delete-action:hover {
+    color: #ffffff;
+    background: #dc2626;
+    transform: translateY(-2px);
+}
+
+
+/* =====================================================
+   10. PANEL FOOTER
+   ===================================================== */
+
+.subjects-page .panel-footer {
+    padding: 12px 22px;
+
+    background: var(--sp-card-alt);
+    border-top: 1px solid var(--sp-border);
+
+    color: var(--sp-muted);
+
+    font-size: .75rem;
+    font-weight: 500;
+}
+
+
+/* =====================================================
+   11. MOBILE SUBJECT CARDS
+   ===================================================== */
+
+.subjects-page .mobile-subject-card {
+    padding: 17px;
+
+    margin-bottom: 15px;
+
+    background: var(--sp-card);
+
+    border: 1px solid var(--sp-border);
+    border-radius: 15px;
+
+    box-shadow: var(--sp-shadow);
+
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.subjects-page .mobile-subject-card:active {
+    transform: scale(.99);
+}
+
+.subjects-page .mobile-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+}
+
+.subjects-page .mobile-name {
+    font-size: .95rem;
+    overflow-wrap: anywhere;
+}
+
+.subjects-page .mobile-subject-indicator {
+    width: 31px;
+    height: 31px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 9px;
+
+    color: #16a34a;
+    background: rgba(34, 197, 94, .1);
+}
+
+.subjects-page .mobile-card-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    gap: 12px;
+
+    padding: 14px 0;
+    margin-top: 14px;
+
+    border-top: 1px solid var(--sp-border);
+    border-bottom: 1px solid var(--sp-border);
+}
+
+.subjects-page .detail-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 6px;
+
+    min-width: 0;
+}
+
+.subjects-page .detail-label {
+    color: var(--sp-muted);
+
+    font-size: .63rem;
+    font-weight: 800;
+    letter-spacing: .07em;
+}
+
+.subjects-page .mobile-card-actions {
+    display: flex;
+    gap: 10px;
+
+    margin-top: 14px;
+}
+
+.subjects-page .mobile-edit-btn,
+.subjects-page .mobile-delete-btn {
+    flex: 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    padding: 10px;
+
+    border-radius: 9px;
+
+    font-size: .8rem;
+    font-weight: 700;
+
+    text-decoration: none;
+
+    transition: all .2s ease;
+}
+
+.subjects-page .mobile-edit-btn {
+    color: var(--sp-primary);
+    background: var(--sp-primary-soft);
+}
+
+.subjects-page .mobile-edit-btn:hover {
+    color: #ffffff;
+    background: #4f46e5;
+}
+
+.subjects-page .mobile-delete-btn {
+    color: #ef4444;
+    background: rgba(239, 68, 68, .09);
+}
+
+.subjects-page .mobile-delete-btn:hover {
+    color: #ffffff;
+    background: #dc2626;
+}
+
+
+/* =====================================================
+   12. EMPTY STATE
+   ===================================================== */
+
+.subjects-page .empty-state {
+    padding: 65px 20px;
+
+    text-align: center;
+
+    background: var(--sp-card);
+
+    border: 1px dashed var(--sp-border);
+    border-radius: 16px;
+
+    box-shadow: var(--sp-shadow);
+}
+
+.subjects-page .empty-state-icon {
+    width: 76px;
+    height: 76px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 20px;
+
+    border-radius: 22px;
+
+    background: var(--sp-primary-soft);
+    color: var(--sp-primary);
+
+    font-size: 2rem;
+}
+
+.subjects-page .empty-state h4 {
+    color: var(--sp-heading);
+    font-weight: 800;
+}
+
+.subjects-page .empty-state p {
+    max-width: 360px;
+
+    margin: 0 auto 22px;
+
+    color: var(--sp-muted);
+
+    font-size: .88rem;
+    line-height: 1.7;
+}
+
+
+/* =====================================================
+   13. RESPONSIVE ADJUSTMENTS
+   ===================================================== */
+
+@media (max-width: 767.98px) {
+
+    .subjects-page {
+        padding-left: 15px;
+        padding-right: 15px;
     }
-    .table-hover tbody tr:hover { background-color: #f8f9fa; }
-    /* Ensure taps are big enough on mobile */
-    @media (max-width: 767.98px) {
-        .btn-sm { padding: .5rem .75rem; }
+
+    .subjects-page .page-title {
+        font-size: 1.7rem;
     }
-    @media (min-width: 576px) {
-        .w-sm-auto { width: auto !important; }
+
+    .subjects-page .add-subject-btn {
+        width: 100%;
+        padding: 12px;
     }
+
+    .subjects-page .subject-summary {
+        width: 100%;
+    }
+
+    .subjects-page .mobile-subject-card {
+        border-radius: 13px;
+    }
+
+}
+
+@media (min-width: 768px) {
+
+    .subjects-page .subjects-table th:nth-child(1) {
+        width: 38%;
+    }
+
+    .subjects-page .subjects-table th:nth-child(2) {
+        width: 22%;
+    }
+
+    .subjects-page .subjects-table th:nth-child(3) {
+        width: 20%;
+    }
+
+    .subjects-page .subjects-table th:nth-child(4) {
+        width: 20%;
+    }
+
+}
+
+
+/* =====================================================
+   14. ACCESSIBILITY
+   ===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .subjects-page *,
+    .subjects-page *::before,
+    .subjects-page *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+    }
+
+}
+
 </style>
+
 {% endblock %}
