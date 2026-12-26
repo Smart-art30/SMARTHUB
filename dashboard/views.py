@@ -291,11 +291,27 @@ def teacher_dashboard(request):
             },
         )
 
-    active_term = (
-        AcademicTerm.objects
-        .filter(is_active=True)
+    # --------------------------------------------------------
+    # GET THE LATEST ACADEMIC TERM THROUGH THE SCHOOL'S EXAMS
+    # --------------------------------------------------------
+
+    latest_exam = (
+        Exam.objects
+        .filter(school=teacher.school)
+        .select_related("term")
+        .order_by("-year", "-created_at")
         .first()
     )
+
+    active_term = (
+        latest_exam.term
+        if latest_exam
+        else None
+    )
+
+    # --------------------------------------------------------
+    # TEACHER SUBJECT ASSIGNMENTS
+    # --------------------------------------------------------
 
     assignments = (
         TeacherSubjectAssignment.objects
@@ -316,7 +332,10 @@ def teacher_dashboard(request):
         )
     )
 
-    # Group assignments by class
+    # --------------------------------------------------------
+    # GROUP ASSIGNMENTS BY CLASS
+    # --------------------------------------------------------
+
     classes_dict = {}
 
     for assignment in assignments:
@@ -332,6 +351,10 @@ def teacher_dashboard(request):
 
     classes = list(classes_dict.values())
 
+    # --------------------------------------------------------
+    # DASHBOARD STATISTICS
+    # --------------------------------------------------------
+
     total_classes = len(classes)
 
     total_subjects = (
@@ -343,6 +366,10 @@ def teacher_dashboard(request):
 
     workload = assignments.count()
 
+    # --------------------------------------------------------
+    # RECENT NOTIFICATIONS
+    # --------------------------------------------------------
+
     notifications = (
         Notification.objects
         .filter(
@@ -352,12 +379,17 @@ def teacher_dashboard(request):
         .order_by("-created_at")[:5]
     )
 
+    # --------------------------------------------------------
+    # CONTEXT
+    # --------------------------------------------------------
+
     context = {
         "teacher": teacher,
         "assignments": assignments,
         "classes": classes,
         "notifications": notifications,
         "active_term": active_term,
+        "latest_exam": latest_exam,
         "total_classes": total_classes,
         "total_subjects": total_subjects,
         "workload": workload,
