@@ -1,6 +1,6 @@
 
 from django import forms
-from .models import Subject, Exam, AcademicTerm
+from .models import Subject, Exam, AcademicTerm,GradeBand
 from schools.models import SchoolClass
 
 
@@ -225,3 +225,92 @@ class ExamForm(forms.ModelForm):
             self.fields["term"].initial = (
                 self.instance.term_id
             )
+
+class GradeBandForm(forms.ModelForm):
+
+    class Meta:
+        model = GradeBand
+        fields = [
+            'grade',
+            'minimum_score',
+            'maximum_score',
+            'description',
+            
+        ]
+
+        widgets = {
+            'grade': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Example: EE1'
+            }),
+
+            'minimum_score': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'min': '0',
+                'max': '100',
+                'step': '0.01',
+                'placeholder': 'Minimum percentage'
+            }),
+
+            'maximum_score': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'min': '0',
+                'max': '100',
+                'step': '0.01',
+                'placeholder': 'Maximum percentage'
+            }),
+
+            'description': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Example: Exceeding Expectation'
+            }),
+        }
+
+    def __init__(self, *args, grading_scale=None, **kwargs):
+        self.grading_scale = grading_scale
+        super().__init__(*args, **kwargs)
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        minimum = cleaned_data.get('minimum_score')
+        maximum = cleaned_data.get('maximum_score')
+        grade = cleaned_data.get('grade')
+
+        if minimum is None or maximum is None:
+            return cleaned_data
+
+        if minimum > maximum:
+            raise forms.ValidationError(
+                "Minimum percentage cannot exceed maximum percentage."
+            )
+
+        if self.grading_scale:
+            overlapping = GradeBand.objects.filter(
+                grading_scale=self.grading_scale,
+                minimum_score__lte=maximum,
+                maximum_score__gte=minimum
+            )
+
+            if self.instance.pk:
+                overlapping = overlapping.exclude(
+                    pk=self.instance.pk
+                )
+
+            if overlapping.exists():
+                raise forms.ValidationError(
+                    "This percentage range overlaps an existing grade."
+                )
+
+        return cleaned_data
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+
+        if self.grading_scale:
+            instance.grading_scale = self.grading_scale
+
+        if commit:
+            instance.save()
+
+        return instance

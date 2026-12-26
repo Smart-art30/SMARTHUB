@@ -7,51 +7,440 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
 
 <style>
-/* Modern Glassmorphism Design (same as your previous styles) */
-.report-card { border: none; border-radius: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); overflow: hidden; transition: all 0.4s cubic-bezier(0.4,0,0.2,1); background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%); backdrop-filter: blur(10px); margin-bottom: 2rem; }
-[data-theme="dark"] .report-card { background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%); box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
-.report-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1.75rem 2rem; border: none; position: relative; overflow: hidden; }
-.report-header::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); transition: left 0.6s; }
-.report-header:hover::before { left: 100%; }
-.class-stats { background: rgba(255,255,255,0.4); backdrop-filter: blur(12px); border-radius: 20px; padding: 1.25rem 1.75rem; margin: 0 2rem 1.75rem 2rem; display: flex; gap: 3rem; flex-wrap: wrap; justify-content: center; }
-[data-theme="dark"] .class-stats { background: rgba(255,255,255,0.1); }
-.student-row { display: flex; align-items: center; justify-content: space-between; padding: 1rem; border: 1px solid rgba(226,232,240,0.5); border-radius: 20px; margin-bottom: 1rem; background: rgba(255,255,255,0.7); transition: all 0.3s cubic-bezier(0.4,0,0.2,1); }
-[data-theme="dark"] .student-row { background: rgba(255,255,255,0.08); border-color: rgba(51,65,85,0.6); }
-.student-row:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
-.student-avatar { width: 50px; height: 50px; border-radius: 16px; overflow: hidden; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.6); background: linear-gradient(135deg, #3b82f6, #1d4ed8); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; }
-.student-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 16px; }
-.empty-state { text-align: center; padding: 4rem 2rem; border-radius: 24px; background: linear-gradient(145deg, rgba(248,250,252,0.8) 0%, rgba(241,245,249,0.8) 100%); border: 2px dashed rgba(226,232,240,0.6); margin: 2rem 0; }
-[data-theme="dark"] .empty-state { background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.7) 100%); border-color: rgba(51,65,85,0.6); }
-.search-box { max-width: 450px; margin-bottom: 2.5rem; border-radius: 20px; background: rgba(255,255,255,0.9); backdrop-filter: blur(20px); border: 1px solid rgba(226,232,240,0.5); box-shadow: 0 8px 32px rgba(0,0,0,0.1); }
-[data-theme="dark"] .search-box { background: rgba(30,41,59,0.7); border-color: rgba(51,65,85,0.5); }
-@media (max-width: 991.98px) { .class-stats { flex-direction: column; gap: 1.5rem; text-align: center; margin: 0 1rem 1.5rem 1rem; padding: 1.5rem; } .student-row { flex-direction: column; align-items: center; text-align: center; gap: 0.75rem; padding: 1rem; } }
-@media (max-width: 576px) { .container-fluid { padding-left: 1rem; padding-right: 1rem; } .report-card { margin-bottom: 1.5rem; } }
+/* =====================================================
+   STUDENT EXAM REPORTS — CLASS LIST
+===================================================== */
+
+:root {
+    --sr-bg: #f0f4fa;
+    --sr-card: #ffffff;
+    --sr-border: #e4eaf2;
+    --sr-text: #101c30;
+    --sr-muted: #6b7a92;
+    --sr-primary: #3b6ff5;
+    --sr-primary-dark: #2554d4;
+    --sr-primary-light: #eaf1ff;
+    --sr-accent: #7c5cff;
+    --sr-success: #1f9d6b;
+    --sr-success-light: #e6f7f0;
+    --sr-info: #287c9c;
+    --sr-info-light: #eaf5fa;
+    --sr-shadow-sm: 0 1px 2px rgba(16, 28, 48, .04), 0 2px 8px rgba(16, 28, 48, .04);
+    --sr-shadow: 0 4px 16px rgba(16, 28, 48, .07), 0 1px 3px rgba(16, 28, 48, .04);
+    --sr-shadow-hover: 0 14px 34px rgba(16, 28, 48, .13);
+    --sr-radius: 12px;
+    --sr-radius-lg: 18px;
+    --sr-radius-xl: 24px;
+    --sr-font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+[data-theme="dark"],
+[data-bs-theme="dark"] {
+    --sr-bg: #0b1220;
+    --sr-card: #16202f;
+    --sr-border: #26344a;
+    --sr-text: #e9eef6;
+    --sr-muted: #9fadc2;
+    --sr-primary: #7ea6ff;
+    --sr-primary-dark: #5f8ef0;
+    --sr-primary-light: #1e2f4d;
+    --sr-accent: #a68eff;
+    --sr-success: #4ad29a;
+    --sr-success-light: #16352a;
+    --sr-info: #5fb8dd;
+    --sr-info-light: #163241;
+    --sr-shadow-sm: 0 1px 2px rgba(0, 0, 0, .25), 0 2px 8px rgba(0, 0, 0, .2);
+    --sr-shadow: 0 4px 16px rgba(0, 0, 0, .32), 0 1px 3px rgba(0, 0, 0, .25);
+    --sr-shadow-hover: 0 14px 34px rgba(0, 0, 0, .45);
+}
+
+.reports-wrapper {
+    font-family: var(--sr-font);
+    color: var(--sr-text);
+}
+
+/* =====================================================
+   PAGE HEADER
+===================================================== */
+
+.reports-page-title {
+    font-weight: 800;
+    letter-spacing: -.03em;
+    background: linear-gradient(135deg, var(--sr-primary) 0%, var(--sr-accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.reports-page-subtitle {
+    color: var(--sr-muted);
+    font-size: .92rem;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+/* =====================================================
+   SEARCH BOX
+===================================================== */
+
+.search-box {
+    max-width: 460px;
+    width: 100%;
+    border-radius: var(--sr-radius-lg);
+    background: var(--sr-card);
+    border: 1px solid var(--sr-border);
+    box-shadow: var(--sr-shadow-sm);
+    transition: box-shadow .2s ease, border-color .2s ease;
+}
+
+.search-box:focus-within {
+    border-color: var(--sr-primary);
+    box-shadow: 0 0 0 3px rgba(59, 111, 245, .15), var(--sr-shadow-sm);
+}
+
+.search-box .input-group-text { color: var(--sr-muted); }
+
+.search-box .form-control {
+    color: var(--sr-text);
+    font-size: .88rem;
+    font-weight: 500;
+}
+
+.search-box .form-control::placeholder {
+    color: var(--sr-muted);
+    opacity: .7;
+}
+
+/* =====================================================
+   FILTER BAR
+===================================================== */
+
+.filter-bar {
+    background: var(--sr-card);
+    border: 1px solid var(--sr-border);
+    border-radius: var(--sr-radius-lg);
+    padding: 1rem 1.25rem;
+    box-shadow: var(--sr-shadow-sm);
+    margin-bottom: 1.75rem;
+}
+
+.filter-bar .form-label {
+    font-size: .74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--sr-muted);
+    margin-bottom: .35rem;
+}
+
+.filter-bar .form-select {
+    font-family: var(--sr-font);
+    font-size: .88rem;
+    font-weight: 600;
+    color: var(--sr-text);
+    background-color: var(--sr-bg);
+    border: 1px solid var(--sr-border);
+    border-radius: var(--sr-radius);
+    padding: .55rem .9rem;
+}
+
+[data-theme="dark"] .filter-bar .form-select,
+[data-bs-theme="dark"] .filter-bar .form-select {
+    background-color: #1e293b;
+    color: var(--sr-text);
+}
+
+.filter-bar .btn-primary {
+    font-family: var(--sr-font);
+    font-weight: 600;
+    font-size: .86rem;
+    border-radius: var(--sr-radius);
+    padding: .6rem 1.2rem;
+    background: linear-gradient(120deg, var(--sr-primary), var(--sr-primary-dark));
+    border: none;
+    box-shadow: 0 3px 10px rgba(59, 111, 245, .3);
+}
+
+.filter-bar .btn-primary:hover {
+    background: linear-gradient(120deg, var(--sr-primary-dark), #1c44b8);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(59, 111, 245, .38);
+}
+
+/* =====================================================
+   CLASS CARDS
+===================================================== */
+
+.class-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.25rem;
+}
+
+.class-card {
+    background: var(--sr-card);
+    border: 1px solid var(--sr-border);
+    border-radius: var(--sr-radius-xl);
+    overflow: hidden;
+    box-shadow: var(--sr-shadow-sm);
+    transition: transform .25s cubic-bezier(.2, .8, .2, 1),
+                box-shadow .25s ease,
+                border-color .25s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.class-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--sr-shadow-hover);
+    border-color: var(--sr-primary);
+}
+
+.class-card-header {
+    background: linear-gradient(135deg, var(--sr-primary) 0%, var(--sr-accent) 100%);
+    color: #fff;
+    padding: 1.25rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.class-card-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .18), transparent);
+    transition: left .6s;
+    pointer-events: none;
+}
+
+.class-card:hover .class-card-header::before {
+    left: 100%;
+}
+
+.class-card-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    margin: 0 0 .25rem;
+    line-height: 1.2;
+}
+
+.class-card-meta {
+    font-size: .78rem;
+    opacity: .92;
+    font-weight: 500;
+    margin: 0;
+}
+
+.class-card-body {
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    flex: 1;
+}
+
+.class-stats-mini {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: .75rem;
+    text-align: center;
+}
+
+.stat-mini-value {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -.03em;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-mini-value.primary { color: var(--sr-primary); }
+.stat-mini-value.success { color: var(--sr-success); }
+.stat-mini-value.info { color: var(--sr-info); }
+
+.stat-mini-label {
+    font-size: .64rem;
+    font-weight: 700;
+    color: var(--sr-muted);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin-top: .15rem;
+}
+
+.class-card-actions {
+    display: flex;
+    gap: .5rem;
+    margin-top: auto;
+}
+
+.btn-open-class {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border-radius: var(--sr-radius);
+    background: linear-gradient(120deg, var(--sr-primary), var(--sr-primary-dark));
+    color: #fff;
+    font-size: .82rem;
+    font-weight: 700;
+    text-decoration: none;
+    border: none;
+    transition: all .18s ease;
+    box-shadow: 0 3px 10px rgba(59, 111, 245, .3);
+}
+
+.btn-open-class:hover {
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(59, 111, 245, .4);
+}
+
+.btn-bulk-print-card {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border-radius: var(--sr-radius);
+    background: var(--sr-bg);
+    color: var(--sr-text);
+    font-size: .82rem;
+    font-weight: 700;
+    text-decoration: none;
+    border: 1px solid var(--sr-border);
+    transition: all .18s ease;
+    cursor: pointer;
+}
+
+.btn-bulk-print-card:hover {
+    background: var(--sr-success);
+    color: #fff;
+    border-color: var(--sr-success);
+}
+
+.btn-bulk-print-card:focus-visible {
+    outline: 3px solid var(--sr-primary);
+    outline-offset: 2px;
+}
+
+/* =====================================================
+   EMPTY STATE
+===================================================== */
+
+.empty-state {
+    text-align: center;
+    padding: 3rem 2rem;
+    border-radius: var(--sr-radius-xl);
+    background: var(--sr-bg);
+    border: 2px dashed var(--sr-border);
+    margin: 1.5rem 0;
+}
+
+.empty-state-icon {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: var(--sr-primary-light);
+    color: var(--sr-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    margin: 0 auto 1.25rem;
+}
+
+.empty-state h4,
+.empty-state h2 {
+    color: var(--sr-text);
+    font-weight: 700;
+    margin-bottom: .5rem;
+}
+
+.empty-state p {
+    color: var(--sr-muted);
+    font-size: .9rem;
+    line-height: 1.6;
+    margin-bottom: 1.25rem;
+}
+
+.empty-state .btn-outline-primary {
+    font-weight: 600;
+    border-radius: var(--sr-radius);
+    border-color: var(--sr-primary);
+    color: var(--sr-primary);
+}
+
+.empty-state .btn-outline-primary:hover {
+    background: var(--sr-primary);
+    color: #fff;
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 767.98px) {
+    .class-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .class-card-header { padding: 1rem 1.25rem; }
+
+    .class-card-body { padding: 1rem 1.25rem; }
+
+    .class-card-title { font-size: 1.05rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+    }
+}
 </style>
 
+<div class="reports-wrapper">
 <div class="container-fluid py-4 py-lg-5 px-3 px-lg-4">
 
-    <!-- Header -->
+    <!-- =================================================
+         HEADER
+    ================================================== -->
     <div class="d-flex justify-content-between align-items-start flex-column flex-lg-row gap-4 mb-4">
         <div class="flex-grow-1">
-            <h1 class="h3 fw-bold mb-2 lh-1" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
-                <i class="bi bi-file-earmark-text-fill me-3 fs-2"></i> Student Exam Reports
+            <h1 class="h3 fw-bold mb-2 lh-1 reports-page-title">
+                <i class="bi bi-file-earmark-text-fill me-2 fs-2"></i>
+                Student Exam Reports
             </h1>
-            <p class="text-muted mb-0 fs-6 opacity-90 lh-lg">Comprehensive performance reports for every student across all classes</p>
+            <p class="reports-page-subtitle mb-0">
+                Select a class to open its reports, or use <strong>Bulk Print</strong> to print all reports for that class at once.
+            </p>
         </div>
 
         <div class="search-box">
             <div class="input-group">
-                <span class="input-group-text border-0 bg-transparent ps-4"><i class="bi bi-search text-muted fs-5"></i></span>
-                <input type="text" class="form-control border-0 bg-transparent shadow-none fs-6 fw-medium py-2" placeholder="Search classes or students..." disabled>
-                <button class="btn btn-link text-primary pe-4" disabled><i class="bi bi-arrow-right"></i></button>
+                <span class="input-group-text border-0 bg-transparent ps-3">
+                    <i class="bi bi-search fs-5"></i>
+                </span>
+                <input type="text"
+                       id="classSearch"
+                       class="form-control border-0 bg-transparent shadow-none py-2"
+                       placeholder="Search classes...">
             </div>
         </div>
     </div>
 
-    <!-- Year & Term Filter -->
-    <form method="GET" class="mb-4 d-flex gap-3 flex-wrap align-items-end">
-        <div class="flex-grow-1">
-            <label for="year" class="form-label fw-semibold">Select Year</label>
+    <!-- =================================================
+         YEAR & TERM FILTER
+    ================================================== -->
+    <form method="GET" class="filter-bar d-flex gap-3 flex-wrap align-items-end">
+        <div class="flex-grow-1" style="min-width:160px;">
+            <label for="year" class="form-label d-block">Select Year</label>
             <select name="year" id="year" class="form-select">
                 {% for y in years %}
                     <option value="{{ y }}" {% if y|stringformat:"s" == selected_year|stringformat:"s" %}selected{% endif %}>{{ y }}</option>
@@ -59,8 +448,8 @@
             </select>
         </div>
 
-        <div class="flex-grow-1">
-            <label for="term" class="form-label fw-semibold">Select Term</label>
+        <div class="flex-grow-1" style="min-width:160px;">
+            <label for="term" class="form-label d-block">Select Term</label>
             <select name="term" id="term" class="form-select">
                 {% for t in terms %}
                     <option value="{{ t.term }}" {% if t.term == selected_term %}selected{% endif %}>{{ t.term }}</option>
@@ -69,108 +458,116 @@
         </div>
 
         <div>
-            <button type="submit" class="btn btn-primary mt-4">Filter Reports</button>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-funnel-fill me-1"></i>
+                Filter Reports
+            </button>
         </div>
     </form>
 
+    <!-- =================================================
+         CLASS LIST
+    ================================================== -->
     {% if classes %}
-        {% for class in classes %}
-            <div class="report-card shadow-xl position-relative overflow-hidden">
-                <div class="report-header">
-                    <div class="row align-items-center">
-                        <div class="col-lg-8 col-xl-9">
-                            <h3 class="mb-1 fw-bold fs-2 lh-1">
-                                <i class="bi bi-mortarboard-fill me-3 opacity-90" style="font-size:1.75rem;"></i>{{ class.name }}
-                            </h3>
-                            <p class="mb-0 fs-6 opacity-90 lh-lg">
-                                {{ class.student_set.all|length }} student{{ class.student_set.all|length|pluralize }} enrolled
-                                <span class="badge bg-light text-dark ms-3 px-3 py-2 fw-semibold fs-6">
-                                    <i class="bi bi-check-circle-fill me-1 text-success"></i> Full Reports
-                                </span>
-                            </p>
-                        </div>
-                        <div class="col-lg-4 col-xl-3 text-lg-end mt-3 mt-lg-0">
-                            <div class="fs-4 fw-bold text-white opacity-90">{{ class.student_set.all|length }}</div>
-                            <small class="text-white-50">Students</small>
-                        </div>
-                    </div>
-                </div>
+        <div class="class-grid" id="classGrid">
+            {% for class in classes %}
+                <div class="class-card"
+                     data-class-name="{{ class.name|lower }}"
+                     data-class-id="{{ class.id }}">
 
-                <div class="class-stats">
-                    <div class="text-center">
-                        <div class="fs-3 fw-bold text-primary mb-1">{{ class.student_set.all|length }}</div>
-                        <small class="text-muted fw-medium">Total Students</small>
+                    <div class="class-card-header">
+                        <h3 class="class-card-title">
+                            <i class="bi bi-mortarboard-fill me-2"></i>
+                            {{ class.name }}
+                        </h3>
+                        <p class="class-card-meta">
+                            {{ class.student_set.all|length }} student{{ class.student_set.all|length|pluralize }} enrolled
+                            &nbsp;•&nbsp;
+                            {{ class.stream|default:"No stream" }}
+                        </p>
                     </div>
-                    <div class="text-center">
-                        <div class="fs-3 fw-bold text-success mb-1">100%</div>
-                        <small class="text-muted fw-medium">Reports Ready</small>
-                    </div>
-                    <div class="text-center">
-                        <div class="fs-3 fw-bold text-info mb-1">{{ class.student_set.all|length }}</div>
-                        <small class="text-muted fw-medium">Viewable Now</small>
-                    </div>
-                </div>
 
-                <div class="p-4 p-lg-5 pb-5">
-                    {% if class.student_set.all %}
-                        <div class="row g-3 g-lg-4">
-                            {% for student in class.student_set.all %}
-                                <div class="col-12 col-md-6 col-lg-4 col-xl-3">
-                                    <div class="student-row">
-                                        <div class="d-flex align-items-center">
-                                            <div class="student-avatar me-3">
-                                                {% if student.photo %}
-                                                    <img src="{{ student.photo.url }}" alt="{{ student.user.get_full_name }}">
-                                                {% else %}
-                                                    <div class="rounded bg-secondary text-white d-flex justify-content-center align-items-center" style="font-size:0.6rem; width:100%; height:100%;">No Photo</div>
-                                                {% endif %}
-                                            </div>
-                                            <div>
-                                                <h6 class="mb-0 fw-bold fs-6">{{ student.user.get_full_name }}</h6>
-                                                <small class="text-muted">{{ class.name }}</small>
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <a href="{% url 'academics:student_report' student.id %}?year={{ selected_year }}&term={{ selected_term }}" class="text-primary fw-bold fs-6">
-                                                <i class="bi bi-eye-fill me-1"></i> View Report
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-                            {% endfor %}
-                        </div>
-                    {% else %}
-                        <div class="empty-state">
-                            <div class="bg-light rounded-circle mx-auto mb-4 p-5 d-flex align-items-center justify-content-center shadow-lg" style="width: 120px; height: 120px;">
-                                <i class="bi bi-people-fill text-muted" style="font-size: 2.75rem;"></i>
+                    <div class="class-card-body">
+                        <div class="class-stats-mini">
+                            <div>
+                                <div class="stat-mini-value primary">{{ class.student_set.all|length }}</div>
+                                <div class="stat-mini-label">Students</div>
                             </div>
-                            <h4 class="text-muted mb-3 fw-semibold fs-3">No students enrolled</h4>
-                            <p class="text-muted mb-5 fs-6 lh-lg">Add students to this class to generate exam reports and track performance.</p>
-                           <a href="{% url 'students:student_add' %}" class="btn btn-outline-primary btn-lg px-5 py-2 fw-bold shadow-lg">
-                                <i class="bi bi-plus-circle-fill me-2"></i>Add Students
-                           </a>
+                            <div>
+                                <div class="stat-mini-value success">100%</div>
+                                <div class="stat-mini-label">Ready</div>
+                            </div>
+                            <div>
+                                <div class="stat-mini-value info">{{ class.student_set.all|length }}</div>
+                                <div class="stat-mini-label">Reports</div>
+                            </div>
                         </div>
-                    {% endif %}
+
+                        <div class="class-card-actions">
+                            <a href="{% url 'academics:class_report' class.id %}?year={{ selected_year }}&term={{ selected_term }}"
+                               class="btn-open-class">
+                                <i class="bi bi-folder2-open"></i>
+                                Open Reports
+                            </a>
+
+                            {% if class.student_set.all %}
+                                <a href="{% url 'academics:class_report' class.id %}?year={{ selected_year }}&term={{ selected_term }}&print=1"
+                                   class="btn-bulk-print-card"
+                                   target="_blank"
+                                   title="Open all reports and print">
+                                    <i class="bi bi-printer-fill"></i>
+                                    Bulk Print
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+
                 </div>
-            </div>
-        {% endfor %}
+            {% endfor %}
+        </div>
     {% else %}
-        <div class="text-center py-8 px-4">
-            <div class="empty-state mx-auto shadow-xl" style="max-width: 600px;">
-                <i class="bi bi-file-earmark-x display-2 text-muted opacity-75 mb-4 d-block"></i>
-                <h2 class="text-muted mb-4 fw-bold fs-2">No classes available</h2>
-                <p class="text-muted mb-6 fs-5 lh-lg">Create your first class and add students to start generating comprehensive exam reports.</p>
-                <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
-                    <a href="{% url 'schools:add_class' %}" class="btn btn-primary btn-lg px-6 py-3 fw-bold shadow-lg fs-6">
-                        <i class="bi bi-plus-circle-fill me-2"></i>Create Class
-                    </a>
-                    <a href="{% url 'students:student_list' %}" class="btn btn-outline-primary btn-lg px-6 py-3 fw-bold fs-6 shadow-lg">
-                        <i class="bi bi-people-fill me-2"></i>Manage Students
-                    </a>
-                </div>
+        <div class="empty-state mx-auto" style="max-width: 600px;">
+            <div class="empty-state-icon">
+                <i class="bi bi-file-earmark-x"></i>
+            </div>
+            <h2>No classes available</h2>
+            <p>
+                Create your first class and add students to start generating comprehensive exam reports.
+            </p>
+            <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
+                <a href="{% url 'schools:add_class' %}" class="btn btn-primary px-4">
+                    <i class="bi bi-plus-circle-fill me-1"></i>
+                    Create Class
+                </a>
+                <a href="{% url 'students:student_list' %}" class="btn btn-outline-primary px-4">
+                    <i class="bi bi-people-fill me-1"></i>
+                    Manage Students
+                </a>
             </div>
         </div>
     {% endif %}
+
 </div>
+</div>
+
+<script>
+/* =====================================================
+   SEARCH — filter class cards by name
+===================================================== */
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('classSearch');
+    if (!searchInput) return;
+
+    searchInput.addEventListener('input', function () {
+        const query = this.value.trim().toLowerCase();
+        const cards = document.querySelectorAll('.class-card');
+
+        cards.forEach(card => {
+            const className = card.dataset.className || '';
+            card.style.display = (query === '' || className.includes(query)) ? '' : 'none';
+        });
+    });
+});
+</script>
 
 {% endblock %}

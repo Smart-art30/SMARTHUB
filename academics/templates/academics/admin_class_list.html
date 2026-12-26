@@ -1,221 +1,641 @@
 {% extends "base.html" %}
+{% load static %}
+
+{% block title %}Class Mark Lists | SmartHub{% endblock %}
+
 {% block content %}
 
-<div class="container py-5">
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="h1 mb-0 fw-bold text-primary-dark">Class Mark Lists</h2>
-    <div class="d-flex gap-2">
-      <!-- Add any additional actions here -->
-    </div>
-  </div>
-
-  <div class="card shadow-sm border-0">
-    <div class="card-body p-0">
-      {% if classes %}
-        <div class="table-responsive">
-          <table class="table table-hover mb-0 align-middle">
-            <thead class="table-light sticky-top">
-              <tr>
-                <th scope="col" class="py-3 px-4 border-0 fw-semibold text-muted fs-5">
-                  <div class="d-flex align-items-center gap-2">
-                    <i class="bi bi-building fs-4"></i>
-                    Class
-                  </div>
-                </th>
-                <th scope="col" class="py-3 px-4 border-0 fw-semibold text-muted fs-5 text-end">
-                  <div class="d-flex align-items-center justify-content-end gap-2">
-                    Action
-                  </div>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for class in classes %}
-              <tr class="border-bottom hover-row">
-                <td class="py-4 px-4">
-                  <div class="d-flex align-items-center gap-3">
-                    <div class="class-avatar bg-gradient-primary rounded-circle d-flex align-items-center justify-content-center">
-                      <i class="bi bi-people-fill text-white"></i>
-                    </div>
-                    <div>
-                      <h6 class="mb-0 fw-semibold text-primary-dark">{{ class.name }}</h6>
-                      <small class="text-muted">Class details</small>
-                    </div>
-                  </div>
-                </td>
-                <td class="py-4 px-4 text-end">
-                  <a href="{% url 'academics:admin_class_marks' class.id %}"
-                     class="btn btn-primary btn-lg px-4 py-2 shadow-sm hover-lift transition-all">
-                    <i class="bi bi-eye-fill me-2"></i>
-                    View Marks
-                  </a>
-                </td>
-              </tr>
-              {% empty %}
-              <tr>
-                <td colspan="2" class="text-center py-8">
-                  <div class="d-flex flex-column align-items-center gap-3 py-5">
-                    <div class="empty-state-icon bg-muted rounded-circle d-flex align-items-center justify-content-center">
-                      <i class="bi bi-inbox fs-1 text-muted"></i>
-                    </div>
-                    <h5 class="text-muted fw-normal">No classes found</h5>
-                    <p class="text-muted mb-0">Get started by creating your first class.</p>
-                  </div>
-                </td>
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-      {% else %}
-        <!-- Empty state handled above -->
-      {% endif %}
-    </div>
-  </div>
-</div>
-
 <style>
+/* =====================================================
+   SMARTHUB — CLASS MARK LISTS
+   Modern Administrative Interface
+===================================================== */
+
 :root {
-  --primary-color: #3b82f6;
-  --primary-dark: #1d4ed8;
-  --text-primary: #111827;
-  --text-secondary: #6b7280;
-  --bg-primary: #ffffff;
-  --bg-secondary: #f9fafb;
-  --border-color: #e5e7eb;
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-  --radius: 12px;
+    --ml-primary: #2563eb;
+    --ml-primary-dark: #1d4ed8;
+    --ml-bg: #f5f7fb;
+    --ml-card: #ffffff;
+    --ml-text: #172033;
+    --ml-muted: #758197;
+    --ml-border: #e8edf4;
+    --ml-soft: #eff6ff;
+    --ml-shadow: 0 8px 30px rgba(25, 42, 70, .055);
 }
 
 [data-theme="dark"] {
-  --primary-color: #60a5fa;
-  --primary-dark: #3b82f6;
-  --text-primary: #f9fafb;
-  --text-secondary: #9ca3af;
-  --bg-primary: #1f2937;
-  --bg-secondary: #111827;
-  --border-color: #374151;
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
-  --shadow: 0 20px 25px -5px rgb(0 0 0 / 0.3), 0 10px 10px -5px rgb(0 0 0 / 0.2);
+    --ml-bg: #111827;
+    --ml-card: #1f2937;
+    --ml-text: #f3f4f6;
+    --ml-muted: #9ca3af;
+    --ml-border: #374151;
+    --ml-soft: #263b5b;
+    --ml-shadow: 0 8px 30px rgba(0, 0, 0, .18);
 }
 
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
+.mark-list-page {
+    min-height: 80vh;
+    padding: 30px 0 55px;
+    color: var(--ml-text);
 }
 
-.card {
-  background: var(--bg-primary);
-  border-radius: var(--radius);
-  border: 1px solid var(--border-color);
-  backdrop-filter: blur(10px);
+.mark-list-page .page-container {
+    max-width: 1250px;
+    margin: auto;
+    padding: 0 22px;
 }
 
-.table {
-  background: var(--bg-primary);
-  color: var(--text-primary);
+/* HEADER */
+
+.mark-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
 }
 
-.table-hover tbody tr:hover {
-  background-color: var(--bg-secondary);
-  transform: translateY(-1px);
-  transition: all 0.2s ease;
+.mark-header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
 }
 
-.hover-row {
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+.mark-header-icon {
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #2563eb, #6366f1);
+    border-radius: 17px;
+    color: white;
+    font-size: 25px;
+    box-shadow: 0 7px 18px rgba(37, 99, 235, .22);
 }
 
-.hover-row:hover {
-  background-color: var(--bg-secondary) !important;
+.mark-header h2 {
+    font-size: clamp(1.45rem, 3vw, 2rem);
+    font-weight: 800;
+    letter-spacing: -.7px;
+    color: var(--ml-text);
+    margin: 0;
 }
 
-.btn-primary {
-  background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
-  border: none;
-  border-radius: 10px;
-  color: white;
-  font-weight: 500;
-  box-shadow: var(--shadow-sm);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+.mark-header p {
+    margin: 5px 0 0;
+    color: var(--ml-muted);
+    font-size: .9rem;
 }
 
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow);
-  color: white !important;
+/* SUMMARY */
+
+.mark-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.summary-card {
+    background: var(--ml-card);
+    border: 1px solid var(--ml-border);
+    border-radius: 16px;
+    padding: 20px 23px;
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    box-shadow: var(--ml-shadow);
+}
+
+.summary-icon {
+    width: 49px;
+    height: 49px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    background: var(--ml-soft);
+    color: var(--ml-primary);
+}
+
+.summary-card small {
+    display: block;
+    font-size: .79rem;
+    color: var(--ml-muted);
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.summary-card strong {
+    font-size: 1.55rem;
+    line-height: 1.2;
+    font-weight: 800;
+    color: var(--ml-text);
+}
+
+/* MAIN PANEL */
+
+.mark-panel {
+    background: var(--ml-card);
+    border: 1px solid var(--ml-border);
+    border-radius: 19px;
+    box-shadow: var(--ml-shadow);
+    overflow: hidden;
+}
+
+.mark-panel-header {
+    padding: 22px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--ml-border);
+    gap: 15px;
+}
+
+.mark-panel-header h5 {
+    font-size: 1.05rem;
+    font-weight: 750;
+    margin: 0;
+    color: var(--ml-text);
+}
+
+.mark-panel-header p {
+    color: var(--ml-muted);
+    font-size: .82rem;
+    margin: 5px 0 0;
+}
+
+.class-count {
+    background: var(--ml-soft);
+    color: var(--ml-primary);
+    border-radius: 30px;
+    padding: 7px 13px;
+    font-size: .78rem;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+/* CLASS GRID */
+
+.class-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    padding: 23px;
+}
+
+.class-card {
+    background: var(--ml-card);
+    border: 1px solid var(--ml-border);
+    border-radius: 15px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    min-width: 0;
+    transition: border-color .2s ease, box-shadow .2s ease,
+                transform .2s ease;
+}
+
+.class-card:hover {
+    border-color: rgba(37, 99, 235, .45);
+    box-shadow: 0 9px 23px rgba(37, 99, 235, .09);
+    transform: translateY(-3px);
+}
+
+.class-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
 }
 
 .class-avatar {
-  width: 48px;
-  height: 48px;
-  font-size: 1.2rem;
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: var(--ml-soft);
+    color: var(--ml-primary);
+    font-size: 22px;
 }
 
-.bg-gradient-primary {
-  background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+.class-details {
+    min-width: 0;
 }
 
-.empty-state-icon {
-  width: 80px;
-  height: 80px;
+.class-details h6 {
+    color: var(--ml-text);
+    font-weight: 750;
+    font-size: .98rem;
+    margin: 0 0 5px;
+    overflow-wrap: anywhere;
 }
 
-.hover-lift {
-  transition: all 0.2s ease;
+.class-details small {
+    color: var(--ml-muted);
+    font-size: .78rem;
 }
 
-.transition-all {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+.view-marks-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--ml-soft);
+    color: var(--ml-primary);
+    border: 1px solid transparent;
+    padding: 10px 15px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: .82rem;
+    font-weight: 750;
+    transition: all .2s ease;
 }
 
-.fs-5 { font-size: 1rem !important; }
-.fs-1 { font-size: 2.5rem !important; }
-.py-8 { padding-top: 5rem !important; padding-bottom: 5rem !important; }
-.shadow-sm { box-shadow: var(--shadow-sm) !important; }
+.view-marks-btn:hover {
+    background: var(--ml-primary);
+    color: white;
+    border-color: var(--ml-primary);
+}
+
+/* EMPTY STATE */
+
+.empty-state {
+    padding: 65px 20px;
+    text-align: center;
+}
+
+.empty-icon {
+    width: 75px;
+    height: 75px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ml-soft);
+    color: var(--ml-primary);
+    border-radius: 22px;
+    font-size: 32px;
+}
+
+.empty-state h5 {
+    font-weight: 750;
+    color: var(--ml-text);
+    margin-bottom: 8px;
+}
+
+.empty-state p {
+    color: var(--ml-muted);
+    font-size: .9rem;
+    margin: 0;
+}
+
+/* SEARCH */
+
+.class-search {
+    width: 100%;
+    max-width: 280px;
+    position: relative;
+}
+
+.class-search input {
+    width: 100%;
+    padding: 10px 14px 10px 39px;
+    background: var(--ml-bg);
+    color: var(--ml-text);
+    border: 1px solid var(--ml-border);
+    border-radius: 10px;
+    outline: none;
+    font-size: .84rem;
+}
+
+.class-search input:focus {
+    border-color: var(--ml-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+}
+
+.class-search i {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ml-muted);
+}
+
+/* RESPONSIVE */
 
 @media (max-width: 768px) {
-  .container {
-    padding-left: 1rem;
-    padding-right: 1rem;
-  }
-  
-  .btn-lg {
-    padding: 0.75rem 1.5rem;
-    font-size: 0.95rem;
-  }
-  
-  .table-responsive {
-    border-radius: var(--radius);
-    overflow: hidden;
-  }
+    .mark-list-page {
+        padding-top: 20px;
+    }
+
+    .mark-header {
+        align-items: flex-start;
+    }
+
+    .mark-summary {
+        gap: 12px;
+    }
+
+    .summary-card {
+        padding: 15px;
+        gap: 11px;
+    }
+
+    .summary-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+    }
+
+    .summary-card strong {
+        font-size: 1.25rem;
+    }
+
+    .class-grid {
+        grid-template-columns: 1fr;
+        padding: 15px;
+    }
+
+    .mark-panel-header {
+        flex-wrap: wrap;
+        padding: 18px;
+    }
+
+    .class-search {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 420px) {
+    .mark-header-icon {
+        width: 47px;
+        height: 47px;
+        font-size: 21px;
+    }
+
+    .mark-header-left {
+        gap: 11px;
+    }
+
+    .summary-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .class-card {
+        padding: 15px 12px;
+        gap: 8px;
+    }
+
+    .class-info {
+        gap: 9px;
+    }
+
+    .class-avatar {
+        width: 41px;
+        height: 41px;
+        font-size: 18px;
+    }
+
+    .view-marks-btn {
+        padding: 9px 10px;
+        font-size: .75rem;
+    }
+
+    .view-marks-btn .btn-text {
+        display: none;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+    .class-card,
+    .view-marks-btn {
+        transition: none;
+    }
 }
 </style>
 
+
+<div class="mark-list-page">
+<div class="page-container">
+
+    <!-- PAGE HEADER -->
+    <div class="mark-header">
+        <div class="mark-header-left">
+
+            <div class="mark-header-icon">
+                <i class="bi bi-journal-check"></i>
+            </div>
+
+            <div>
+                <h2>Class Mark Lists</h2>
+                <p>Manage and access academic marks for each class.</p>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- SUMMARY CARDS -->
+    <div class="mark-summary">
+
+        <div class="summary-card">
+            <div class="summary-icon">
+                <i class="bi bi-buildings"></i>
+            </div>
+
+            <div>
+                <small>Total Classes</small>
+                <strong>{{ classes|length }}</strong>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-icon">
+                <i class="bi bi-clipboard-data"></i>
+            </div>
+
+            <div>
+                <small>Academic Records</small>
+                <strong>Marks</strong>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- MAIN CLASS PANEL -->
+    <div class="mark-panel">
+
+        <div class="mark-panel-header">
+
+            <div>
+                <h5>
+                    <i class="bi bi-grid-1x2 me-2"
+                       style="color: var(--ml-primary);"></i>
+                    Available Classes
+                </h5>
+
+                <p>Select a class to view its marks.</p>
+            </div>
+
+            {% if classes %}
+            <div class="class-count">
+                {{ classes|length }} Classes
+            </div>
+            {% endif %}
+
+        </div>
+
+
+        {% if classes %}
+
+        <!-- SEARCH -->
+        <div style="padding: 20px 23px 0;">
+            <div class="class-search">
+                <i class="bi bi-search"></i>
+                <input
+                    type="search"
+                    id="classSearch"
+                    placeholder="Search for a class..."
+                    autocomplete="off"
+                    aria-label="Search classes"
+                >
+            </div>
+        </div>
+
+
+        <!-- CLASS CARDS -->
+        <div class="class-grid" id="classGrid">
+
+            {% for class in classes %}
+
+            <div class="class-card"
+                 data-class-name="{{ class.name|lower }}">
+
+                <div class="class-info">
+
+                    <div class="class-avatar">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+
+                    <div class="class-details">
+                        <h6>{{ class.name }}</h6>
+                        <small>
+                            <i class="bi bi-mortarboard me-1"></i>
+                            Academic class
+                        </small>
+                    </div>
+
+                </div>
+
+                <a href="{% url 'academics:admin_class_marks' class.id %}"
+                   class="view-marks-btn">
+
+                    <i class="bi bi-eye"></i>
+                    <span class="btn-text">View Marks</span>
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- NO SEARCH RESULTS -->
+        <div id="noSearchResults"
+             class="empty-state"
+             style="display:none;">
+
+            <div class="empty-icon">
+                <i class="bi bi-search"></i>
+            </div>
+
+            <h5>No matching classes</h5>
+            <p>Try searching with another class name.</p>
+
+        </div>
+
+        {% else %}
+
+        <!-- NO CLASSES -->
+        <div class="empty-state">
+
+            <div class="empty-icon">
+                <i class="bi bi-inbox"></i>
+            </div>
+
+            <h5>No Classes Found</h5>
+
+            <p>
+                There are currently no classes available.
+                Create a class to start managing academic marks.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="text-center mt-4">
+        <small style="color: var(--ml-muted);">
+            <i class="bi bi-shield-check me-1"></i>
+            SmartHub Academic Management System
+        </small>
+    </div>
+
+</div>
+</div>
+
+
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-  // Auto-detect and apply theme
-  const savedTheme = localStorage.getItem('theme') || 
-    (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  
-  document.documentElement.setAttribute('data-theme', savedTheme);
-  
-  // Listen for theme changes
-  const themeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-  themeMediaQuery.addEventListener('change', (e) => {
-    if (!localStorage.getItem('theme')) {
-      document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
-    }
-  });
+document.addEventListener('DOMContentLoaded', function () {
+
+    const searchInput = document.getElementById('classSearch');
+    const classCards = document.querySelectorAll('.class-card');
+    const noResults = document.getElementById('noSearchResults');
+
+    if (!searchInput) return;
+
+    searchInput.addEventListener('input', function () {
+
+        const searchValue = this.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        classCards.forEach(function (card) {
+
+            const className = card.dataset.className || '';
+
+            const matches = className.includes(searchValue);
+
+            card.style.display = matches ? 'flex' : 'none';
+
+            if (matches) {
+                visibleCount++;
+            }
+
+        });
+
+        if (noResults) {
+            noResults.style.display =
+                visibleCount === 0 ? 'block' : 'none';
+        }
+
+    });
+
 });
 </script>
 

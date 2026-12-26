@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 {% load static %}
 {% load address_filters %}
@@ -9,35 +8,73 @@
 {% block content %}
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
 /* =====================================================
-   SMARTHUB THEME VARIABLES
+   SMARTHUB MODERN THEME — DESIGN TOKENS
 ===================================================== */
 
 :root {
     color-scheme: light;
 
-    --sh-bg: #f3f6fb;
+    --sh-bg: #f0f4fa;
     --sh-card: #ffffff;
-    --sh-sidebar: #14213d;
-    --sh-sidebar-hover: #1e3155;
-    --sh-border: #e7ecf4;
-    --sh-text: #17243b;
-    --sh-muted: #77849a;
-    --sh-primary: #3568d4;
-    --sh-primary-dark: #244fae;
-    --sh-primary-light: #edf3ff;
-    --sh-shadow: 0 5px 20px rgba(25, 45, 85, .08);
-    --sh-shadow-hover: 0 12px 28px rgba(25, 45, 85, .15);
+    --sh-card-glass: rgba(255, 255, 255, .82);
+
+    /* Sidebar — LIGHT MODE (light surface, dark text) */
+    --sh-sidebar-bg: #ffffff;
+    --sh-sidebar-border: #e4eaf2;
+    --sh-sidebar-text: #101c30;
+    --sh-sidebar-muted: #6b7a92;
+    --sh-sidebar-section: #8a97ab;
+    --sh-sidebar-link: #4a5a72;
+    --sh-sidebar-link-hover-bg: #eef3fb;
+    --sh-sidebar-link-hover-text: #101c30;
+    --sh-sidebar-brand-accent: #3b6ff5;
+    --sh-sidebar-divider: rgba(16, 28, 48, .08);
+    --sh-sidebar-shadow: 4px 0 24px rgba(16, 28, 48, .06);
+
+    --sh-border: #e4eaf2;
+    --sh-border-strong: #d3dce8;
+    --sh-text: #101c30;
+    --sh-muted: #6b7a92;
+    --sh-primary: #3b6ff5;
+    --sh-primary-dark: #2554d4;
+    --sh-primary-light: #eaf1ff;
+    --sh-accent: #7c5cff;
+    --sh-accent-light: #f1edff;
+    --sh-success: #1f9d6b;
+    --sh-success-light: #e6f7f0;
+    --sh-warning: #c07a1e;
+    --sh-warning-light: #fff5e6;
+    --sh-danger: #d9534f;
+    --sh-danger-light: #ffefee;
+
+    --sh-shadow-sm: 0 1px 2px rgba(16, 28, 48, .04), 0 2px 8px rgba(16, 28, 48, .04);
+    --sh-shadow: 0 4px 16px rgba(16, 28, 48, .07), 0 1px 3px rgba(16, 28, 48, .04);
+    --sh-shadow-hover: 0 14px 34px rgba(16, 28, 48, .13), 0 4px 10px rgba(16, 28, 48, .05);
+    --sh-ring: 0 0 0 3px rgba(59, 111, 245, .18);
+
+    --sh-radius-sm: 8px;
+    --sh-radius: 12px;
+    --sh-radius-lg: 18px;
+    --sh-radius-xl: 24px;
+
+    --sh-font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
     --sh-campus-overlay:
         linear-gradient(
-            120deg,
-            rgba(10, 31, 64, .72),
-            rgba(24, 58, 103, .48),
-            rgba(10, 31, 64, .68)
+            135deg,
+            rgba(9, 22, 45, .80) 0%,
+            rgba(20, 48, 92, .58) 45%,
+            rgba(9, 22, 45, .78) 100%
         );
+
+    --sh-icon-success: #1f9d6b;
+    --sh-icon-primary: #3b6ff5;
+    --sh-icon-danger: #d9534f;
 }
 
 /* Dark theme */
@@ -46,30 +83,59 @@
 [data-bs-theme="dark"] {
     color-scheme: dark;
 
-    --sh-bg: #101827;
-    --sh-card: #1b2637;
-    --sh-sidebar: #101a2b;
-    --sh-sidebar-hover: #24344f;
-    --sh-border: #303d50;
-    --sh-text: #e7edf5;
-    --sh-muted: #aab8ca;
-    --sh-primary: #75a5ff;
-    --sh-primary-dark: #5c8fe8;
-    --sh-primary-light: #263b5d;
-    --sh-shadow: 0 5px 20px rgba(0,0,0,.22);
-    --sh-shadow-hover: 0 12px 28px rgba(0,0,0,.32);
+    --sh-bg: #0b1220;
+    --sh-card: #16202f;
+    --sh-card-glass: rgba(22, 32, 47, .82);
+
+    /* Sidebar — DARK MODE (dark surface, light text) */
+    --sh-sidebar-bg: #0d1626;
+    --sh-sidebar-border: rgba(255, 255, 255, .07);
+    --sh-sidebar-text: #e9eef6;
+    --sh-sidebar-muted: #9fadc2;
+    --sh-sidebar-section: #6f7f99;
+    --sh-sidebar-link: #a8b6cc;
+    --sh-sidebar-link-hover-bg: #1e2d45;
+    --sh-sidebar-link-hover-text: #ffffff;
+    --sh-sidebar-brand-accent: #7ea6ff;
+    --sh-sidebar-divider: rgba(255, 255, 255, .09);
+    --sh-sidebar-shadow: 4px 0 24px rgba(0, 0, 0, .35);
+
+    --sh-border: #26344a;
+    --sh-border-strong: #33455f;
+    --sh-text: #e9eef6;
+    --sh-muted: #9fadc2;
+    --sh-primary: #7ea6ff;
+    --sh-primary-dark: #5f8ef0;
+    --sh-primary-light: #1e2f4d;
+    --sh-accent: #a68eff;
+    --sh-accent-light: #2a2347;
+    --sh-success: #4ad29a;
+    --sh-success-light: #16352a;
+    --sh-warning: #e3a24a;
+    --sh-warning-light: #3a2c16;
+    --sh-danger: #ff8a84;
+    --sh-danger-light: #3a1f1e;
+
+    --sh-shadow-sm: 0 1px 2px rgba(0, 0, 0, .25), 0 2px 8px rgba(0, 0, 0, .2);
+    --sh-shadow: 0 4px 16px rgba(0, 0, 0, .32), 0 1px 3px rgba(0, 0, 0, .25);
+    --sh-shadow-hover: 0 14px 34px rgba(0, 0, 0, .45), 0 4px 10px rgba(0, 0, 0, .3);
+    --sh-ring: 0 0 0 3px rgba(126, 166, 255, .25);
 
     --sh-campus-overlay:
         linear-gradient(
-            120deg,
-            rgba(5, 12, 25, .77),
-            rgba(9, 20, 38, .67),
-            rgba(5, 12, 25, .79)
+            135deg,
+            rgba(4, 9, 18, .85) 0%,
+            rgba(10, 22, 42, .75) 45%,
+            rgba(4, 9, 18, .88) 100%
         );
+
+    --sh-icon-success: #4ad29a;
+    --sh-icon-primary: #7ea6ff;
+    --sh-icon-danger: #ff8a84;
 }
 
 /* =====================================================
-   MAIN DASHBOARD BACKGROUND
+   BASE
 ===================================================== */
 
 .dashboard-wrapper {
@@ -78,8 +144,10 @@
     position: relative;
     isolation: isolate;
 
-    background-color: var(--sh-bg);
+    font-family: var(--sh-font);
+    color: var(--sh-text);
 
+    background-color: var(--sh-bg);
     background-image:
         var(--sh-campus-overlay),
         url("https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=2000&q=85");
@@ -89,11 +157,12 @@
     background-repeat: no-repeat;
     background-attachment: fixed;
 
-    color: var(--sh-text);
+    -webkit-font-smoothing: antialiased;
 }
 
-.dashboard-wrapper,
-.dashboard-wrapper * {
+.dashboard-wrapper *,
+.dashboard-wrapper *::before,
+.dashboard-wrapper *::after {
     box-sizing: border-box;
 }
 
@@ -109,80 +178,74 @@
     padding: 0;
 }
 
-.bg-surface {
-    background: var(--sh-card) !important;
-}
+.bg-surface { background: var(--sh-card) !important; }
+.bg-surface-subtle { background: var(--sh-bg) !important; }
+.text-main { color: var(--sh-text) !important; }
+.text-muted-custom { color: var(--sh-muted) !important; }
+.border-subtle { border-color: var(--sh-border) !important; }
 
-.bg-surface-subtle {
-    background: var(--sh-bg) !important;
-}
-
-.text-main {
-    color: var(--sh-text) !important;
-}
-
-.text-muted-custom {
-    color: var(--sh-muted) !important;
-}
-
-.border-subtle {
-    border-color: var(--sh-border) !important;
-}
+.dashboard-wrapper .text-success { color: var(--sh-icon-success) !important; }
+.dashboard-wrapper .text-primary { color: var(--sh-icon-primary) !important; }
+.dashboard-wrapper .text-danger { color: var(--sh-icon-danger) !important; }
 
 /* =====================================================
-   SIDEBAR
+   SIDEBAR — THEME-AWARE (light + dark)
 ===================================================== */
 
 .app-sidebar {
-    width: 260px;
-    min-width: 260px;
-    max-width: 260px;
+    width: 264px;
+    min-width: 264px;
+    max-width: 264px;
     height: 100vh;
-
     position: sticky;
     top: 0;
 
-    background: var(--sh-sidebar);
-    border-right: 1px solid rgba(255,255,255,.06);
+    background: var(--sh-sidebar-bg);
+    border-right: 1px solid var(--sh-sidebar-border);
 
     display: flex;
     flex-direction: column;
 
-    padding: 25px 17px 18px;
-
-    color: #fff;
+    padding: 24px 16px 18px;
+    color: var(--sh-sidebar-text);
     z-index: 10;
+
+    box-shadow: var(--sh-sidebar-shadow);
+    transition: background .22s ease, border-color .22s ease, color .22s ease;
 }
 
 .sidebar-brand {
-    padding: 5px 13px 25px;
-    border-bottom: 1px solid rgba(255,255,255,.11);
-    margin-bottom: 13px;
+    padding: 4px 12px 22px;
+    border-bottom: 1px solid var(--sh-sidebar-divider);
+    margin-bottom: 10px;
 }
 
 .sidebar-brand h4 {
-    font-size: 1.65rem;
-    font-weight: 850;
-    letter-spacing: -1px;
-    color: #fff;
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: -.03em;
+    color: var(--sh-sidebar-text);
+    margin-bottom: 2px;
 }
 
 .sidebar-brand h4::first-letter {
-    color: #75a5ff;
+    color: var(--sh-sidebar-brand-accent);
 }
 
 .sidebar-brand small {
-    color: #9cabc3;
-    font-size: .76rem;
-    letter-spacing: .3px;
+    color: var(--sh-sidebar-section);
+    font-size: .72rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    font-weight: 600;
 }
 
 .sidebar-section-title {
-    padding: 19px 12px 9px;
-    color: #8393ad;
-    font-size: .66rem;
-    font-weight: 800;
-    letter-spacing: 1.1px;
+    padding: 18px 12px 8px;
+    color: var(--sh-sidebar-section);
+    font-size: .64rem;
+    font-weight: 700;
+    letter-spacing: .12em;
     text-transform: uppercase;
 }
 
@@ -190,50 +253,53 @@
     display: flex;
     align-items: center;
     gap: 12px;
-
-    padding: 11px 13px;
-    margin-bottom: 4px;
-
-    border-radius: 8px;
-
-    color: #b7c4d8;
-    font-size: .86rem;
-    font-weight: 550;
-
-    transition: all .2s ease;
+    padding: 10px 12px;
+    margin-bottom: 3px;
+    border-radius: var(--sh-radius-sm);
+    color: var(--sh-sidebar-link);
+    font-size: .84rem;
+    font-weight: 500;
+    letter-spacing: -.01em;
+    transition: background .18s ease, color .18s ease, transform .18s ease;
 }
 
 .sidebar-nav .nav-link i {
-    font-size: 1.08rem;
-    width: 21px;
+    font-size: 1.05rem;
+    width: 20px;
     text-align: center;
     flex-shrink: 0;
+    opacity: .85;
 }
 
 .sidebar-nav .nav-link:hover {
-    background: var(--sh-sidebar-hover);
-    color: #fff;
+    background: var(--sh-sidebar-link-hover-bg);
+    color: var(--sh-sidebar-link-hover-text);
     transform: translateX(2px);
 }
 
 .sidebar-nav .nav-link.active {
-    background: linear-gradient(110deg, #3568d4, #477fe9);
+    background: linear-gradient(120deg, var(--sh-primary), var(--sh-accent));
     color: #fff !important;
-    font-weight: 700;
-    box-shadow: 0 5px 14px rgba(35, 88, 190, .28);
+    font-weight: 600;
+    box-shadow: 0 6px 18px rgba(59, 111, 245, .35);
 }
+
+.sidebar-nav .nav-link.active i { opacity: 1; }
 
 .sidebar-nav .dropdown-menu {
     background: var(--sh-card);
-    border-color: var(--sh-border);
-    min-width: 200px;
-    border-radius: 9px;
+    border: 1px solid var(--sh-border);
+    min-width: 210px;
+    border-radius: var(--sh-radius);
+    box-shadow: var(--sh-shadow);
+    padding: 6px;
 }
 
 .sidebar-nav .dropdown-item {
     color: var(--sh-text);
-    padding: 9px 13px;
-    font-size: .83rem;
+    padding: 8px 12px;
+    font-size: .82rem;
+    border-radius: var(--sh-radius-sm);
 }
 
 .sidebar-nav .dropdown-item:hover {
@@ -243,52 +309,70 @@
 
 .mobile-submenu {
     list-style: none;
-    padding-left: 15px;
-    margin: 5px 0 10px 20px;
-    border-left: 1px solid var(--sh-border);
+    padding-left: 14px;
+    margin: 4px 0 8px 18px;
+    border-left: 2px solid var(--sh-border);
 }
 
 .mobile-submenu .nav-link {
-    font-size: .82rem;
-    padding: 8px 10px;
+    font-size: .8rem;
+    padding: 7px 10px;
+}
+
+.sidebar-footer-note {
+    border-color: var(--sh-sidebar-divider) !important;
+}
+
+.sidebar-footer-note small {
+    color: var(--sh-sidebar-section);
+    font-weight: 500;
 }
 
 /* =====================================================
-   MOBILE TOP NAVIGATION
+   MOBILE TOPBAR — theme-aware
 ===================================================== */
 
 .mobile-topbar {
-    background: var(--sh-sidebar);
-    border-bottom: 1px solid rgba(255,255,255,.08);
-
-    padding: 10px 17px;
+    background: var(--sh-sidebar-bg);
+    border-bottom: 1px solid var(--sh-sidebar-border);
+    padding: 12px 16px;
     margin: 0;
     width: 100%;
-
     position: sticky;
     top: 0;
     z-index: 1030;
+    transition: background .22s ease, border-color .22s ease;
 }
 
 .mobile-topbar .brand {
-    font-size: 1.35rem;
-    font-weight: 850;
-    color: #fff;
-    letter-spacing: -.6px;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--sh-sidebar-text);
+    letter-spacing: -.03em;
 }
 
 .mobile-topbar .brand small {
-    color: #aab8ce !important;
+    color: var(--sh-sidebar-section) !important;
+    font-weight: 500;
 }
 
 .mobile-topbar .btn {
-    border-color: rgba(255,255,255,.25);
-    color: #fff;
+    border-color: var(--sh-sidebar-border);
+    color: var(--sh-sidebar-text);
+    border-radius: var(--sh-radius-sm);
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: transparent;
 }
 
 .mobile-topbar .btn:hover {
-    background: rgba(255,255,255,.1);
-    color: #fff;
+    background: var(--sh-sidebar-link-hover-bg);
+    color: var(--sh-sidebar-link-hover-text);
+    border-color: var(--sh-sidebar-border);
 }
 
 /* =====================================================
@@ -305,9 +389,9 @@
 
 .dashboard-content {
     width: 100%;
-    max-width: 1750px;
+    max-width: 1760px;
     margin: 0 auto;
-    padding: 0 35px 30px;
+    padding: 0 32px 28px;
     background: transparent;
 }
 
@@ -316,47 +400,61 @@
 ===================================================== */
 
 .page-heading {
-    margin: 0 0 18px;
-    padding: 12px 0 0;
+    margin: 0 0 22px;
+    padding: 16px 0 0;
 }
 
 .page-heading h1 {
-    font-size: 1.6rem;
+    font-size: 1.55rem;
     font-weight: 800;
-    letter-spacing: -.8px;
+    letter-spacing: -.03em;
     color: #fff;
-    margin: 0 0 4px;
-    text-shadow: 0 2px 8px rgba(0,0,0,.3);
+    margin: 0 0 5px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, .35);
 }
 
 .page-heading p {
-    color: rgba(255,255,255,.94);
-    font-size: .88rem;
+    color: rgba(255, 255, 255, .88);
+    font-size: .86rem;
     margin: 0;
+    font-weight: 400;
 }
 
 .page-heading .text-muted-custom {
-    color: #fff !important;
+    color: rgba(255, 255, 255, .82) !important;
+}
+
+.page-heading .badge-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .14);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, .18);
+    color: #fff;
+    font-size: .76rem;
+    font-weight: 600;
 }
 
 /* =====================================================
-   GENERAL CARDS
+   CARDS
 ===================================================== */
 
 .dash-card {
     background: var(--sh-card);
     border: 1px solid var(--sh-border);
-    border-radius: 13px;
-    box-shadow: var(--sh-shadow);
-
-    transition:
-        background .2s ease,
-        border-color .2s ease,
-        box-shadow .2s ease;
+    border-radius: var(--sh-radius-lg);
+    box-shadow: var(--sh-shadow-sm);
+    transition: background .22s ease, border-color .22s ease, box-shadow .22s ease;
 }
 
 .dash-card-interactive {
-    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    transition: transform .22s cubic-bezier(.2, .8, .2, 1),
+                box-shadow .22s ease,
+                border-color .22s ease;
 }
 
 .dash-card-interactive:hover {
@@ -366,15 +464,16 @@
 }
 
 .section-heading {
-    font-size: 1.18rem;
-    font-weight: 800;
+    font-size: 1.12rem;
+    font-weight: 700;
     color: var(--sh-text);
-    letter-spacing: -.3px;
+    letter-spacing: -.02em;
 }
 
 .section-description {
-    font-size: .79rem;
+    font-size: .78rem;
     color: var(--sh-muted);
+    line-height: 1.5;
 }
 
 /* =====================================================
@@ -382,84 +481,116 @@
 ===================================================== */
 
 .school-information-heading {
-    font-size: 1.42rem;
-    font-weight: 850;
-    letter-spacing: -.55px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
     line-height: 1.4;
     color: var(--sh-text);
 }
 
 .school-information-heading i {
-    font-size: 1.35rem;
+    font-size: 1.15rem;
     vertical-align: middle;
 }
 
 .school-profile {
-    padding: 25px 27px;
+    padding: 26px 28px;
 }
 
 .school-logo {
-    width: 112px;
-    height: 112px;
+    width: 108px;
+    height: 108px;
     object-fit: contain;
-    padding: 8px;
+    padding: 10px;
     border: 1px solid var(--sh-border);
-    border-radius: 13px;
+    border-radius: var(--sh-radius-lg);
     background: #fff;
-    box-shadow: 0 4px 14px rgba(20,40,80,.07);
+    box-shadow: var(--sh-shadow-sm);
 }
 
 .school-logo-placeholder {
-    width: 112px;
-    height: 112px;
-    border: 1px solid var(--sh-border);
-    border-radius: 13px;
+    width: 108px;
+    height: 108px;
+    border: 1px dashed var(--sh-border-strong);
+    border-radius: var(--sh-radius-lg);
     background: var(--sh-bg);
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     color: var(--sh-muted);
 }
 
 .school-name {
-    font-size: 1.42rem;
-    font-weight: 850;
-    letter-spacing: -.6px;
-    margin-bottom: 9px;
+    font-size: 1.38rem;
+    font-weight: 800;
+    letter-spacing: -.03em;
+    margin-bottom: 8px;
     color: var(--sh-text);
     overflow-wrap: anywhere;
 }
 
 .school-detail {
-    font-size: .85rem;
+    font-size: .84rem;
     color: var(--sh-muted);
-    margin-bottom: 9px;
+    margin-bottom: 7px;
     overflow-wrap: anywhere;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    line-height: 1.45;
 }
 
 .school-detail i {
-    width: 21px;
-    display: inline-block;
+    width: 18px;
+    flex-shrink: 0;
+    font-size: .95rem;
+    margin-top: 1px;
 }
 
 .school-motto {
-    font-size: .87rem;
+    font-size: .85rem;
     color: var(--sh-primary);
     font-style: italic;
-    margin-bottom: 12px;
-    font-weight: 550;
+    margin: 10px 0 12px;
+    font-weight: 500;
+    padding-left: 12px;
+    border-left: 3px solid var(--sh-primary);
 }
 
 .plan-badge {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    border-radius: 7px;
-    padding: 8px 13px;
-    font-size: .77rem;
-    font-weight: 750;
+    gap: 6px;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .01em;
+}
+
+.plan-badge-basic {
+    background: var(--sh-border);
+    color: var(--sh-muted);
+}
+
+.plan-badge-classic {
+    background: var(--sh-primary-light);
+    color: var(--sh-primary);
+}
+
+.plan-badge-premium {
+    background: var(--sh-warning-light);
+    color: var(--sh-warning);
+}
+
+.plan-badge-success {
+    background: var(--sh-success-light);
+    color: var(--sh-success);
+}
+
+.plan-badge-danger {
+    background: var(--sh-danger-light);
+    color: var(--sh-danger);
 }
 
 /* =====================================================
@@ -476,86 +607,58 @@
 .stat-card::after {
     content: "";
     position: absolute;
-    right: -22px;
-    bottom: -30px;
-
-    width: 95px;
-    height: 95px;
-
+    right: -30px;
+    bottom: -40px;
+    width: 110px;
+    height: 110px;
     border-radius: 50%;
     background: var(--sh-primary-light);
-    opacity: .55;
+    opacity: .6;
     pointer-events: none;
+    transition: transform .35s ease;
+}
+
+.stat-card:hover::after {
+    transform: scale(1.25);
 }
 
 .stat-label {
     color: var(--sh-muted);
-    font-size: .8rem;
-    font-weight: 650;
-    margin-bottom: 12px;
+    font-size: .76rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
 }
 
 .stat-value {
-    font-size: 1.85rem;
-    font-weight: 850;
-    letter-spacing: -.9px;
-    line-height: 1.2;
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -.04em;
+    line-height: 1.15;
     color: var(--sh-text);
     overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
 }
 
 .stat-icon {
     width: 44px;
     height: 44px;
-    border-radius: 11px;
-
+    border-radius: var(--sh-radius);
     display: flex;
     align-items: center;
     justify-content: center;
-
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     position: relative;
     z-index: 1;
+    flex-shrink: 0;
 }
 
-.stat-primary {
-    background: #edf3ff;
-    color: #315fba;
-}
-
-.stat-green {
-    background: #eaf6ef;
-    color: #27804c;
-}
-
-.stat-orange {
-    background: #fff4e7;
-    color: #b97923;
-}
-
-.stat-red {
-    background: #fff0ef;
-    color: #c4514a;
-}
-
-.stat-info {
-    background: #eaf5fa;
-    color: #287c9c;
-}
-
-[data-theme="dark"] .stat-primary,
-[data-bs-theme="dark"] .stat-primary,
-[data-theme="dark"] .stat-green,
-[data-bs-theme="dark"] .stat-green,
-[data-theme="dark"] .stat-orange,
-[data-bs-theme="dark"] .stat-orange,
-[data-theme="dark"] .stat-red,
-[data-bs-theme="dark"] .stat-red,
-[data-theme="dark"] .stat-info,
-[data-bs-theme="dark"] .stat-info {
-    background: var(--sh-primary-light);
-    color: var(--sh-primary);
-}
+.stat-primary { background: var(--sh-primary-light); color: var(--sh-primary); }
+.stat-green { background: var(--sh-success-light); color: var(--sh-success); }
+.stat-orange { background: var(--sh-warning-light); color: var(--sh-warning); }
+.stat-red { background: var(--sh-danger-light); color: var(--sh-danger); }
+.stat-info { background: var(--sh-accent-light); color: var(--sh-accent); }
 
 /* =====================================================
    QUICK ACTIONS
@@ -564,37 +667,48 @@
 .action-card {
     padding: 22px;
     height: 100%;
-    transition: transform .2s ease, box-shadow .2s ease;
+    transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .22s ease;
 }
 
 .action-card:hover {
-    transform: translateY(-3px);
+    transform: translateY(-4px);
     box-shadow: var(--sh-shadow-hover);
 }
 
 .action-icon {
-    width: 49px;
-    height: 49px;
-    border-radius: 12px;
-
+    width: 50px;
+    height: 50px;
+    border-radius: var(--sh-radius);
     display: flex;
     align-items: center;
     justify-content: center;
-
-    font-size: 1.4rem;
+    font-size: 1.35rem;
     flex-shrink: 0;
 }
 
 .action-title {
-    font-size: .98rem;
-    font-weight: 800;
+    font-size: .95rem;
+    font-weight: 700;
     color: var(--sh-text);
+    letter-spacing: -.01em;
 }
 
 .action-count {
-    font-size: 1.85rem;
-    font-weight: 850;
+    font-size: 1.9rem;
+    font-weight: 800;
     color: var(--sh-text);
+    letter-spacing: -.04em;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+.action-eyebrow {
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    font-weight: 600;
+    font-size: .78rem;
+    color: var(--sh-muted);
+    margin-bottom: 4px;
 }
 
 /* =====================================================
@@ -602,27 +716,42 @@
 ===================================================== */
 
 .dashboard-wrapper .btn {
+    font-family: var(--sh-font);
     font-size: .82rem;
-    font-weight: 650;
-    border-radius: 7px;
+    font-weight: 600;
+    letter-spacing: -.005em;
+    border-radius: var(--sh-radius-sm);
+    padding: 8px 14px;
     transition: all .18s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.dashboard-wrapper .btn:focus-visible {
+    box-shadow: var(--sh-ring);
+    outline: none;
 }
 
 .dashboard-wrapper .btn-primary {
-    background: #3568d4;
-    border-color: #3568d4;
+    background: linear-gradient(120deg, var(--sh-primary), var(--sh-primary-dark));
+    border-color: transparent;
     color: #fff;
+    box-shadow: 0 3px 10px rgba(59, 111, 245, .3);
 }
 
 .dashboard-wrapper .btn-primary:hover {
-    background: #244fae;
-    border-color: #244fae;
+    background: linear-gradient(120deg, var(--sh-primary-dark), #1c44b8);
     transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(59, 111, 245, .38);
+    color: #fff;
 }
 
 .dashboard-wrapper .btn-outline-primary {
     color: var(--sh-primary);
     border-color: var(--sh-primary);
+    background: transparent;
 }
 
 .dashboard-wrapper .btn-outline-primary:hover {
@@ -633,7 +762,8 @@
 
 .dashboard-wrapper .btn-outline-secondary {
     color: var(--sh-text);
-    border-color: var(--sh-border);
+    border-color: var(--sh-border-strong);
+    background: transparent;
 }
 
 .dashboard-wrapper .btn-outline-secondary:hover {
@@ -643,77 +773,125 @@
 }
 
 .dashboard-wrapper .btn-outline-danger {
-    color: #d45c55;
-    border-color: #d45c55;
+    color: var(--sh-danger);
+    border-color: var(--sh-danger);
+    background: transparent;
 }
 
 .dashboard-wrapper .btn-outline-danger:hover {
-    background: #d45c55;
+    background: var(--sh-danger);
+    border-color: var(--sh-danger);
     color: #fff;
 }
 
+[data-theme="dark"] .dashboard-wrapper .btn-primary,
+[data-bs-theme="dark"] .dashboard-wrapper .btn-primary {
+    color: #0b1220;
+}
+
+[data-theme="dark"] .dashboard-wrapper .btn-outline-primary:hover,
+[data-bs-theme="dark"] .dashboard-wrapper .btn-outline-primary:hover {
+    color: #0b1220;
+}
+
+[data-theme="dark"] .dashboard-wrapper .btn-outline-danger:hover,
+[data-bs-theme="dark"] .dashboard-wrapper .btn-outline-danger:hover {
+    color: #0b1220;
+}
+
 /* =====================================================
-   CLOCK AND CALENDAR
+   STATISTICS + CLOCK + CALENDAR (SIDE BY SIDE)
 ===================================================== */
 
-.time-calendar-section {
+.stats-time-calendar-section {
     display: grid;
-    grid-template-columns: minmax(245px, .8fr) minmax(0, 1.8fr);
+    grid-template-columns: minmax(220px, .75fr) minmax(240px, .9fr) minmax(0, 1.8fr);
     gap: 18px;
-    margin-bottom: 25px;
+    margin-bottom: 22px;
+    align-items: stretch;
+}
+
+.stats-column {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+}
+
+.stats-column .stat-card {
+    flex: 1 1 0;
+    min-height: 0;
 }
 
 .clock-panel,
 .calendar-panel {
     background: var(--sh-card);
     border: 1px solid var(--sh-border);
-    border-radius: 13px;
+    border-radius: var(--sh-radius-lg);
     padding: 22px;
     min-width: 0;
-    box-shadow: var(--sh-shadow);
+    box-shadow: var(--sh-shadow-sm);
+    transition: background .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
 
-    transition: background .2s ease, border-color .2s ease;
+.clock-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.calendar-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.clock-panel:hover,
+.calendar-panel:hover {
+    box-shadow: var(--sh-shadow);
 }
 
 .panel-title {
-    font-size: .98rem;
-    font-weight: 800;
+    font-size: .95rem;
+    font-weight: 700;
     color: var(--sh-text);
+    letter-spacing: -.01em;
 }
 
 .panel-subtitle {
-    font-size: .77rem;
+    font-size: .74rem;
     color: var(--sh-muted);
+    font-weight: 500;
 }
 
 .clock-face {
-    width: 165px;
-    height: 165px;
+    width: 168px;
+    height: 168px;
     border-radius: 50%;
-    border: 5px solid var(--sh-border);
-    background: var(--sh-bg);
-
+    border: 4px solid var(--sh-border);
+    background:
+        radial-gradient(circle at 30% 25%, var(--sh-bg) 0%, var(--sh-card) 70%);
     position: relative;
-    margin: 20px auto;
-
-    box-shadow: inset 0 2px 8px rgba(0,0,0,.035);
+    margin: 18px auto;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, .04), var(--sh-shadow-sm);
 }
 
 .clock-face::before {
     content: "";
     position: absolute;
-    inset: 6px;
+    inset: 8px;
     border: 1px solid var(--sh-border);
     border-radius: 50%;
+    opacity: .6;
 }
 
 .clock-number {
     position: absolute;
     transform: translate(-50%, -50%);
-    font-size: .78rem;
-    font-weight: 800;
+    font-size: .76rem;
+    font-weight: 700;
     color: var(--sh-text);
     z-index: 1;
+    font-variant-numeric: tabular-nums;
 }
 
 .clock-hand {
@@ -723,60 +901,66 @@
     transform-origin: 50% 100%;
     border-radius: 10px;
     z-index: 3;
+    transition: transform .2s cubic-bezier(.4, 2.5, .5, 1);
 }
 
-.clock-hour {
-    width: 5px;
-    height: 39px;
-    background: var(--sh-text);
-}
-
-.clock-minute {
-    width: 3px;
-    height: 55px;
-    background: #3568d4;
-}
-
-.clock-second {
-    width: 2px;
-    height: 62px;
-    background: #d45c55;
-}
+.clock-hour { width: 5px; height: 40px; background: var(--sh-text); }
+.clock-minute { width: 3px; height: 56px; background: var(--sh-primary); }
+.clock-second { width: 2px; height: 64px; background: var(--sh-danger); }
 
 .clock-center {
     position: absolute;
-    width: 10px;
-    height: 10px;
+    width: 11px;
+    height: 11px;
     border-radius: 50%;
-    background: #3568d4;
+    background: var(--sh-primary);
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
     z-index: 5;
+    box-shadow: 0 0 0 3px var(--sh-card), 0 0 0 4px var(--sh-primary);
 }
 
 .digital-time {
     text-align: center;
-    font-size: 1.55rem;
-    font-weight: 850;
-    letter-spacing: .5px;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
     font-variant-numeric: tabular-nums;
     color: var(--sh-text);
 }
 
 .digital-date {
     text-align: center;
-    font-size: .79rem;
+    font-size: .77rem;
     color: var(--sh-muted);
+    font-weight: 500;
 }
 
 .live-indicator {
-    font-size: .7rem;
-    color: #28834c;
-    background: #eaf6ef;
-    border-radius: 5px;
-    padding: 6px 9px;
-    font-weight: 750;
+    font-size: .68rem;
+    color: var(--sh-success);
+    background: var(--sh-success-light);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.live-indicator .pulse-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--sh-success);
+    animation: pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .4; transform: scale(.8); }
 }
 
 .calendar-heading {
@@ -788,32 +972,34 @@
 }
 
 .calendar-heading button {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     border: 1px solid var(--sh-border);
     background: var(--sh-card);
     color: var(--sh-text);
-    border-radius: 7px;
-
+    border-radius: var(--sh-radius-sm);
     display: flex;
     align-items: center;
     justify-content: center;
-
-    transition: all .2s ease;
+    transition: all .18s ease;
+    cursor: pointer;
 }
 
 .calendar-heading button:hover {
     background: var(--sh-primary);
     color: #fff;
     border-color: var(--sh-primary);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(59, 111, 245, .25);
 }
 
 .calendar-month {
-    font-size: 1.08rem;
-    font-weight: 800;
+    font-size: 1.02rem;
+    font-weight: 700;
     color: var(--sh-text);
     text-align: center;
-    margin-bottom: 13px;
+    margin-bottom: 14px;
+    letter-spacing: -.01em;
 }
 
 .calendar-grid {
@@ -825,44 +1011,51 @@
 .calendar-day-name {
     text-align: center;
     color: var(--sh-muted);
-    font-size: .72rem;
-    font-weight: 800;
-    padding: 9px 0;
+    font-size: .68rem;
+    font-weight: 700;
+    padding: 8px 0;
+    text-transform: uppercase;
+    letter-spacing: .05em;
 }
 
 .calendar-date {
-    min-height: 39px;
+    min-height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
-
     color: var(--sh-text);
-    font-size: .83rem;
-    border-radius: 7px;
+    font-size: .82rem;
+    font-weight: 500;
+    border-radius: var(--sh-radius-sm);
     background: var(--sh-bg);
+    transition: background .15s ease, transform .15s ease;
+    font-variant-numeric: tabular-nums;
+    cursor: default;
+}
+
+.calendar-date:not(.other-month):hover {
+    background: var(--sh-primary-light);
+    transform: scale(1.06);
 }
 
 .calendar-date.today {
-    background: #3568d4;
-    color: white;
-    font-weight: 850;
-    box-shadow: 0 3px 9px rgba(53,104,212,.25);
+    background: linear-gradient(135deg, var(--sh-primary), var(--sh-primary-dark));
+    color: #fff;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(59, 111, 245, .35);
 }
 
-.calendar-date.other-month {
-    opacity: .3;
-}
+.calendar-date.other-month { opacity: .3; }
 
-.calendar-date.weekend:not(.today) {
-    color: #c4514a;
-}
+.calendar-date.weekend:not(.today) { color: var(--sh-danger); }
 
 .calendar-footer {
     border-top: 1px solid var(--sh-border);
-    margin-top: 15px;
+    margin-top: 16px;
     padding-top: 12px;
     color: var(--sh-muted);
-    font-size: .76rem;
+    font-size: .74rem;
+    font-weight: 500;
 }
 
 /* =====================================================
@@ -870,91 +1063,88 @@
 ===================================================== */
 
 .classes-panel {
-    padding: 23px;
-    margin-bottom: 22px;
+    padding: 24px;
+    margin-bottom: 20px;
 }
 
 .class-card {
     background: var(--sh-card);
     border: 1px solid var(--sh-border);
-    border-radius: 11px;
-    padding: 17px;
+    border-radius: var(--sh-radius);
+    padding: 18px;
     height: 100%;
-
-    transition:
-        transform .2s ease,
-        box-shadow .2s ease,
-        border-color .2s ease,
-        background .2s ease;
+    transition: transform .22s cubic-bezier(.2, .8, .2, 1),
+                box-shadow .22s ease,
+                border-color .22s ease;
 }
 
 .class-card:hover {
     border-color: var(--sh-primary);
-    transform: translateY(-3px);
+    transform: translateY(-4px);
     box-shadow: var(--sh-shadow-hover);
 }
 
 .class-name {
-    font-size: .96rem;
-    font-weight: 800;
+    font-size: .94rem;
+    font-weight: 700;
     color: var(--sh-text);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     max-width: 68%;
+    letter-spacing: -.01em;
 }
 
 .class-stream {
-    font-size: .7rem;
-    font-weight: 750;
-    padding: 6px 9px;
-    border-radius: 6px;
+    font-size: .68rem;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
     color: var(--sh-primary);
     background: var(--sh-primary-light);
     max-width: 45%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    letter-spacing: .02em;
 }
 
 .class-section-label {
     color: var(--sh-muted);
-    font-size: .74rem;
-    margin-bottom: 5px;
+    font-size: .72rem;
+    margin-bottom: 4px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: .04em;
 }
 
 .class-section-value {
     font-size: .86rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--sh-text);
 }
 
 .class-actions {
     border-top: 1px solid var(--sh-border);
-    padding-top: 13px;
-    margin-top: 15px;
+    padding-top: 14px;
+    margin-top: 16px;
 }
 
-.class-actions .btn {
-    flex: 1;
-}
+.class-actions .btn { flex: 1; }
 
 .empty-state {
-    padding: 48px 15px;
+    padding: 52px 16px;
     text-align: center;
 }
 
 .empty-state-icon {
-    width: 68px;
-    height: 68px;
-
+    width: 72px;
+    height: 72px;
     display: flex;
     align-items: center;
     justify-content: center;
-
-    margin: 0 auto 16px;
-    border-radius: 17px;
-
+    margin: 0 auto 18px;
+    border-radius: var(--sh-radius-lg);
     background: var(--sh-primary-light);
     color: var(--sh-primary);
     font-size: 1.9rem;
@@ -965,12 +1155,14 @@
 ===================================================== */
 
 .dashboard-content > .d-flex:last-child {
-    border-top: 1px solid rgba(255,255,255,.35);
-    margin-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, .25);
+    margin-top: 10px;
+    padding-top: 16px;
 }
 
 .dashboard-content > .d-flex:last-child small {
-    color: #fff !important;
+    color: rgba(255, 255, 255, .85) !important;
+    font-weight: 500;
 }
 
 /* =====================================================
@@ -980,18 +1172,20 @@
 #mobileSidebar {
     background: var(--sh-card) !important;
     color: var(--sh-text) !important;
+    border: none;
+    box-shadow: var(--sh-shadow-hover);
 }
 
 #mobileSidebar .offcanvas-header {
     border-color: var(--sh-border) !important;
+    padding: 18px 20px;
 }
 
-#mobileSidebar .sidebar-section-title {
-    color: var(--sh-muted);
-}
+#mobileSidebar .sidebar-section-title { color: var(--sh-muted); }
 
 #mobileSidebar .sidebar-nav .nav-link {
     color: var(--sh-text);
+    font-weight: 500;
 }
 
 #mobileSidebar .sidebar-nav .nav-link:hover {
@@ -1000,13 +1194,11 @@
 }
 
 #mobileSidebar .sidebar-nav .nav-link.active {
-    background: linear-gradient(110deg, #3568d4, #477fe9);
+    background: linear-gradient(120deg, var(--sh-primary), var(--sh-accent));
     color: #fff !important;
 }
 
-#mobileSidebar .btn-close {
-    filter: none;
-}
+#mobileSidebar .btn-close { filter: none; }
 
 [data-theme="dark"] #mobileSidebar .btn-close,
 [data-bs-theme="dark"] #mobileSidebar .btn-close {
@@ -1040,29 +1232,85 @@
 
 [data-theme="dark"] .calendar-date,
 [data-bs-theme="dark"] .calendar-date {
-    background: #263449;
+    background: #1f2c40;
     color: var(--sh-text);
 }
 
 [data-theme="dark"] .calendar-date.today,
 [data-bs-theme="dark"] .calendar-date.today {
-    background: #3568d4;
-    color: #fff;
+    background: linear-gradient(135deg, var(--sh-primary), var(--sh-primary-dark));
+    color: #0b1220;
+    font-weight: 800;
 }
 
 [data-theme="dark"] .calendar-date.weekend:not(.today),
 [data-bs-theme="dark"] .calendar-date.weekend:not(.today) {
-    color: #ff9992;
+    color: var(--sh-danger);
 }
 
-[data-theme="dark"] .live-indicator,
-[data-bs-theme="dark"] .live-indicator {
-    background: #183d30;
-    color: #78d6a0;
+/* Dark mode: plan badges */
+[data-theme="dark"] .plan-badge-basic,
+[data-bs-theme="dark"] .plan-badge-basic {
+    background: #26344a;
+    color: #9fadc2;
+}
+
+[data-theme="dark"] .plan-badge-classic,
+[data-bs-theme="dark"] .plan-badge-classic {
+    background: var(--sh-primary-light);
+    color: var(--sh-primary);
+}
+
+[data-theme="dark"] .plan-badge-premium,
+[data-bs-theme="dark"] .plan-badge-premium {
+    background: var(--sh-warning-light);
+    color: var(--sh-warning);
+}
+
+[data-theme="dark"] .plan-badge-success,
+[data-bs-theme="dark"] .plan-badge-success {
+    background: var(--sh-success-light);
+    color: var(--sh-success);
+}
+
+[data-theme="dark"] .plan-badge-danger,
+[data-bs-theme="dark"] .plan-badge-danger {
+    background: var(--sh-danger-light);
+    color: var(--sh-danger);
+}
+
+/* Dark mode: footer text */
+[data-theme="dark"] .dashboard-content > .d-flex:last-child {
+    border-top-color: rgba(255, 255, 255, .08);
+}
+
+[data-theme="dark"] .dashboard-content > .d-flex:last-child small {
+    color: var(--sh-muted) !important;
+}
+
+/* Dark mode: school detail icons */
+[data-theme="dark"] .school-detail i,
+[data-bs-theme="dark"] .school-detail i {
+    color: var(--sh-muted);
+}
+
+[data-theme="dark"] .school-detail i.text-success,
+[data-bs-theme="dark"] .school-detail i.text-success {
+    color: var(--sh-icon-success) !important;
+}
+
+[data-theme="dark"] .school-detail i.text-primary,
+[data-bs-theme="dark"] .school-detail i.text-primary {
+    color: var(--sh-icon-primary) !important;
+}
+
+[data-theme="dark"] .school-detail i.text-danger,
+[data-bs-theme="dark"] .school-detail i.text-danger {
+    color: var(--sh-icon-danger) !important;
 }
 
 /* =====================================================
-   RESPONSIVE DESIGN - LARGE SCREENS
+   RESPONSIVE — LARGE
 ===================================================== */
 
 @media (min-width: 992px) {
@@ -1072,66 +1320,67 @@
         align-items: flex-start;
     }
 
-    .app-sidebar {
-        flex: 0 0 260px;
-    }
+    .app-sidebar { flex: 0 0 264px; }
 
     .dashboard-main {
         flex: 1 1 auto;
-        width: calc(100% - 260px);
+        width: calc(100% - 264px);
     }
 
-    .dashboard-content {
-        padding-top: 12px;
-    }
+    .dashboard-content { padding-top: 14px; }
 }
 
 /* =====================================================
-   TABLETS
+   RESPONSIVE — TABLET
 ===================================================== */
 
 @media (max-width: 1199.98px) {
-    .dashboard-content {
-        padding-left: 24px;
-        padding-right: 24px;
-    }
+    .dashboard-content { padding-left: 22px; padding-right: 22px; }
 
     .app-sidebar {
-        width: 245px;
-        min-width: 245px;
-        max-width: 245px;
+        width: 248px;
+        min-width: 248px;
+        max-width: 248px;
     }
 
-    .dashboard-main {
-        width: calc(100% - 245px);
+    .dashboard-main { width: calc(100% - 248px); }
+
+    .stats-time-calendar-section {
+        grid-template-columns: minmax(200px, .7fr) minmax(220px, .85fr) minmax(0, 1.6fr);
     }
 }
 
 @media (max-width: 991.98px) {
-    .app-sidebar {
-        display: none !important;
-    }
+    .app-sidebar { display: none !important; }
 
-    .dashboard-main {
-        width: 100%;
-        max-width: 100%;
-    }
+    .dashboard-main { width: 100%; max-width: 100%; }
 
-    .dashboard-content {
-        padding: 0 18px 23px;
-    }
+    .dashboard-content { padding: 0 18px 22px; }
 
-    .time-calendar-section {
+    .stats-time-calendar-section {
         grid-template-columns: 1fr 1.5fr;
+        grid-template-areas:
+            "stats stats"
+            "clock calendar";
     }
 
-    .page-heading {
-        padding-top: 0;
+    .stats-column {
+        grid-area: stats;
+        flex-direction: row;
     }
+
+    .stats-column .stat-card {
+        flex: 1 1 0;
+    }
+
+    .clock-panel { grid-area: clock; }
+    .calendar-panel { grid-area: calendar; }
+
+    .page-heading { padding-top: 0; }
 }
 
 /* =====================================================
-   MOBILE PHONES
+   RESPONSIVE — MOBILE
 ===================================================== */
 
 @media (max-width: 767.98px) {
@@ -1140,212 +1389,121 @@
         background-position: center;
     }
 
-    .mobile-topbar {
-        padding: 10px 14px;
-    }
+    .mobile-topbar { padding: 10px 14px; }
 
-    .dashboard-content {
-        padding: 0 13px 19px;
-    }
+    .dashboard-content { padding: 0 14px 20px; }
 
-    .page-heading {
-        margin: 0 0 15px;
-        padding: 10px 0 0;
-    }
+    .page-heading { margin: 0 0 16px; padding: 12px 0 0; }
 
-    .page-heading h1 {
-        font-size: 1.3rem;
-    }
+    .page-heading h1 { font-size: 1.28rem; }
 
-    .page-heading p {
-        font-size: .8rem;
-        line-height: 1.45;
-    }
+    .page-heading p { font-size: .79rem; line-height: 1.45; }
 
-    .page-heading .d-flex {
-        align-items: flex-start !important;
-    }
+    .page-heading .d-flex { align-items: flex-start !important; }
 
-    .school-information-heading {
-        font-size: 1.2rem;
-    }
+    .school-information-heading { font-size: 1.05rem; }
 
-    .school-profile {
-        padding: 18px;
-    }
+    .school-profile { padding: 18px; }
 
     .school-logo,
-    .school-logo-placeholder {
-        width: 88px;
-        height: 88px;
-    }
+    .school-logo-placeholder { width: 84px; height: 84px; }
 
-    .school-name {
-        font-size: 1.14rem;
-    }
+    .school-name { font-size: 1.12rem; }
 
-    .stat-card {
-        padding: 15px;
-    }
+    .stat-card { padding: 16px; }
 
-    .stat-value {
-        font-size: 1.4rem;
-    }
+    .stat-value { font-size: 1.45rem; }
 
-    .stat-label {
-        font-size: .73rem;
-    }
+    .stat-label { font-size: .7rem; }
 
-    .stat-icon {
-        width: 36px;
-        height: 36px;
-        font-size: 1rem;
-    }
+    .stat-icon { width: 36px; height: 36px; font-size: 1rem; }
 
-    .action-card {
-        padding: 17px;
-    }
+    .action-card { padding: 18px; }
 
-    .time-calendar-section {
+    .stats-time-calendar-section {
         grid-template-columns: 1fr;
+        grid-template-areas:
+            "stats"
+            "clock"
+            "calendar";
+        gap: 14px;
+    }
+
+    .stats-column {
+        flex-direction: row;
         gap: 14px;
     }
 
     .clock-panel,
-    .calendar-panel {
-        padding: 18px;
-    }
+    .calendar-panel { padding: 18px; }
 
-    .clock-face {
-        width: 155px;
-        height: 155px;
-    }
+    .clock-face { width: 156px; height: 156px; }
 
-    .calendar-date {
-        min-height: 36px;
-    }
+    .calendar-date { min-height: 36px; }
 
-    .classes-panel {
-        padding: 16px;
-    }
+    .classes-panel { padding: 16px; }
 
-    .class-card {
-        padding: 15px;
-    }
+    .class-card { padding: 15px; }
 }
 
-/* =====================================================
-   SMALL MOBILE PHONES
-===================================================== */
-
 @media (max-width: 480px) {
-    .dashboard-content {
-        padding-left: 11px;
-        padding-right: 11px;
-    }
+    .dashboard-content { padding-left: 12px; padding-right: 12px; }
 
-    .school-profile {
-        padding: 15px;
-    }
+    .school-profile { padding: 15px; }
 
-    .school-information-heading {
-        font-size: 1.08rem;
-    }
+    .school-information-heading { font-size: 1rem; }
 
-    .stat-card {
-        padding: 12px;
-    }
+    .stat-card { padding: 13px; }
 
-    .stat-value {
-        font-size: 1.25rem;
-    }
+    .stat-value { font-size: 1.28rem; }
 
-    .action-card {
-        padding: 15px;
-    }
+    .stats-column { gap: 10px; }
 
-    .action-title {
-        font-size: .9rem;
-    }
+    .action-card { padding: 16px; }
 
-    .action-count {
-        font-size: 1.55rem;
-    }
+    .action-title { font-size: .88rem; }
 
-    .calendar-grid {
-        gap: 4px;
-    }
+    .action-count { font-size: 1.6rem; }
 
-    .calendar-date {
-        min-height: 34px;
-        font-size: .78rem;
-    }
+    .calendar-grid { gap: 4px; }
 
-    .calendar-day-name {
-        font-size: .67rem;
-    }
+    .calendar-date { min-height: 34px; font-size: .78rem; }
 
-    .calendar-footer {
-        font-size: .7rem;
-    }
+    .calendar-day-name { font-size: .64rem; }
 
-    .class-actions {
-        gap: 7px !important;
-    }
+    .calendar-footer { font-size: .7rem; }
+
+    .class-actions { gap: 7px !important; }
 
     .class-actions .btn {
-        padding-left: 7px;
-        padding-right: 7px;
+        padding-left: 8px;
+        padding-right: 8px;
         font-size: .75rem;
     }
 }
 
-/* =====================================================
-   VERY SMALL PHONES
-===================================================== */
-
 @media (max-width: 380px) {
-    .dashboard-content {
-        padding-left: 9px;
-        padding-right: 9px;
-    }
+    .dashboard-content { padding-left: 10px; padding-right: 10px; }
 
-    .mobile-topbar {
-        padding: 9px 11px;
-    }
+    .mobile-topbar { padding: 9px 12px; }
 
-    .page-heading h1 {
-        font-size: 1.18rem;
-    }
+    .page-heading h1 { font-size: 1.16rem; }
 
-    .page-heading p {
-        font-size: .76rem;
-    }
+    .page-heading p { font-size: .75rem; }
 
-    .stat-card {
-        padding: 10px;
-    }
+    .stat-card { padding: 11px; }
 
-    .stat-value {
-        font-size: 1.12rem;
-    }
+    .stat-value { font-size: 1.15rem; }
 
-    .calendar-grid {
-        gap: 3px;
-    }
+    .calendar-grid { gap: 3px; }
 
-    .calendar-date {
-        min-height: 32px;
-        font-size: .74rem;
-    }
+    .calendar-date { min-height: 32px; font-size: .74rem; }
 
-    .calendar-day-name {
-        font-size: .63rem;
-    }
+    .calendar-day-name { font-size: .6rem; }
 }
 
 /* =====================================================
-   ACCESSIBILITY AND MOTION
+   ACCESSIBILITY & MOTION
 ===================================================== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1368,28 +1526,21 @@
 ===================================================== -->
 
 <div class="col-12 d-lg-none mobile-topbar">
-
     <div class="d-flex align-items-center justify-content-between">
-
         <div class="brand">
             SmartHub
-            <small class="d-block fw-normal" style="font-size:.68rem; letter-spacing:0;">
+            <small class="d-block fw-normal" style="font-size:.66rem; letter-spacing:.05em;">
                 School Administration
             </small>
         </div>
-
-        <button class="btn btn-outline-secondary"
+        <button class="btn"
                 type="button"
                 data-bs-toggle="offcanvas"
                 data-bs-target="#mobileSidebar"
                 aria-label="Open navigation">
-
             <i class="bi bi-list fs-4"></i>
-
         </button>
-
     </div>
-
 </div>
 
 <!-- =====================================================
@@ -1397,144 +1548,116 @@
 ===================================================== -->
 
 <aside class="col-lg-auto d-none d-lg-flex app-sidebar">
-
     <div class="sidebar-brand">
         <h4 class="mb-1">SmartHub</h4>
         <small>School Administration</small>
     </div>
 
     <div class="overflow-y-auto flex-grow-1">
-
         <div class="sidebar-section-title">Core Management</div>
-
         <ul class="nav flex-column sidebar-nav">
-
             <li class="nav-item">
                 <a class="nav-link active" href="{% url 'dashboard:schooladmin_dashboard' %}">
                     <i class="bi bi-grid-1x2"></i> Dashboard
                 </a>
             </li>
-
             <li class="nav-item">
                 <a class="nav-link" href="{% url 'students:student_list' %}">
                     <i class="bi bi-people"></i> Students
                 </a>
             </li>
-
             <li class="nav-item">
                 <a class="nav-link" href="{% url 'students:class_list' %}">
                     <i class="bi bi-mortarboard"></i> Classes
                 </a>
             </li>
-
             <li class="nav-item">
                 <a class="nav-link" href="{% url 'students:promotion_history' %}">
                     <i class="bi bi-arrow-up-circle"></i> Promotion History
                 </a>
             </li>
-
             <li class="nav-item">
                 <a class="nav-link" href="{% url 'teachers:teacher_list' %}">
                     <i class="bi bi-person-badge"></i> Teachers
                 </a>
             </li>
-
             <li class="nav-item">
                 <a class="nav-link" href="{% url 'teachers:assign_teacher_subjects' %}">
                     <i class="bi bi-person-check"></i> Assign Teacher
                 </a>
             </li>
-
             <li class="nav-item">
                 <a class="nav-link" href="{% url 'students:parent_list' %}">
                     <i class="bi bi-people"></i> Parents
                 </a>
             </li>
-
         </ul>
 
         <div class="sidebar-section-title">Academics & Reports</div>
-
         <ul class="nav flex-column sidebar-nav">
-
             <li class="nav-item">
                 <a class="nav-link" href="{% url 'attendance:attendance_dashboard' %}">
                     <i class="bi bi-calendar-check"></i> Attendance
                 </a>
             </li>
-
             <li class="nav-item">
                 <a class="nav-link" href="{% url 'academics:subject_list' %}">
                     <i class="bi bi-book"></i> Subjects
                 </a>
             </li>
-
             <li class="nav-item">
                 <a class="nav-link" href="{% url 'academics:exam_list' %}">
                     <i class="bi bi-clipboard-check"></i> Exams
                 </a>
             </li>
-
             <li class="nav-item">
                 <a class="nav-link" href="{% url 'academics:admin_class_list' %}">
                     <i class="bi bi-card-list"></i> Class Mark Lists
                 </a>
             </li>
-
             <li class="nav-item">
                 <a class="nav-link" href="{% url 'academics:report_list' %}">
                     <i class="bi bi-file-earmark-text"></i> Report List
                 </a>
             </li>
-
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'academics:manage_grading_scale' %}">
+                    <i class="bi bi-award"></i> Grading Scale
+                </a>
+            </li>
             <li class="nav-item">
                 <a class="nav-link dropdown-toggle"
                    href="#"
                    data-bs-toggle="dropdown"
                    role="button">
-
                     <i class="bi bi-file-earmark-bar-graph"></i>
                     Class Reports
-
                 </a>
-
                 <ul class="dropdown-menu shadow-sm">
-
                     {% for class in classes %}
-
                         <li>
                             <a class="dropdown-item"
                                href="{% url 'academics:class_report' class.id %}">
                                 {{ class.name }}
                             </a>
                         </li>
-
                     {% empty %}
-
                         <li>
                             <span class="dropdown-item text-muted">
                                 No classes found
                             </span>
                         </li>
-
                     {% endfor %}
-
                 </ul>
             </li>
-
         </ul>
-
     </div>
 
-    <div class="pt-3 mt-3 border-top"
-         style="border-color:rgba(255,255,255,.12)!important;">
-
-        <small class="px-2" style="color:#8393ad;">
+    <div class="pt-3 mt-3 border-top sidebar-footer-note">
+        <small class="px-2">
             SmartHub Administration
         </small>
-
     </div>
-
 </aside>
 
 <!-- =====================================================
@@ -1545,179 +1668,128 @@
      tabindex="-1"
      id="mobileSidebar"
      aria-labelledby="mobileSidebarLabel">
-
     <div class="offcanvas-header border-bottom border-subtle">
-
         <div>
             <h5 class="offcanvas-title fw-bold text-primary mb-0"
                 id="mobileSidebarLabel">
                 SmartHub
             </h5>
-
-            <small class="text-muted-custom">
-                Administration Menu
-            </small>
+            <small class="text-muted-custom">Administration Menu</small>
         </div>
-
         <button type="button"
                 class="btn-close"
                 data-bs-dismiss="offcanvas"
                 aria-label="Close">
         </button>
-
     </div>
 
     <div class="offcanvas-body p-3 overflow-y-auto">
-
-        <div class="sidebar-section-title pt-0">
-            Core Management
-        </div>
-
+        <div class="sidebar-section-title pt-0">Core Management</div>
         <ul class="nav flex-column sidebar-nav mb-3">
-
             <li>
                 <a class="nav-link active"
                    href="{% url 'dashboard:schooladmin_dashboard' %}">
                     <i class="bi bi-grid-1x2"></i> Dashboard
                 </a>
             </li>
-
             <li>
-                <a class="nav-link"
-                   href="{% url 'students:student_list' %}">
+                <a class="nav-link" href="{% url 'students:student_list' %}">
                     <i class="bi bi-people"></i> Students
                 </a>
             </li>
-
             <li>
-                <a class="nav-link"
-                   href="{% url 'students:class_list' %}">
+                <a class="nav-link" href="{% url 'students:class_list' %}">
                     <i class="bi bi-mortarboard"></i> Classes
                 </a>
             </li>
-
             <li>
-                <a class="nav-link"
-                   href="{% url 'students:promotion_history' %}">
+                <a class="nav-link" href="{% url 'students:promotion_history' %}">
                     <i class="bi bi-arrow-up-circle"></i> Promotion History
                 </a>
             </li>
-
             <li>
-                <a class="nav-link"
-                   href="{% url 'teachers:teacher_list' %}">
+                <a class="nav-link" href="{% url 'teachers:teacher_list' %}">
                     <i class="bi bi-person-badge"></i> Teachers
                 </a>
             </li>
-
             <li>
-                <a class="nav-link"
-                   href="{% url 'teachers:assign_teacher_subjects' %}">
+                <a class="nav-link" href="{% url 'teachers:assign_teacher_subjects' %}">
                     <i class="bi bi-person-check"></i> Assign Teacher
                 </a>
             </li>
-
             <li>
-                <a class="nav-link"
-                   href="{% url 'students:parent_list' %}">
+                <a class="nav-link" href="{% url 'students:parent_list' %}">
                     <i class="bi bi-people"></i> Parents
                 </a>
             </li>
-
         </ul>
 
-        <div class="sidebar-section-title">
-            Academics & Reports
-        </div>
-
+        <div class="sidebar-section-title">Academics & Reports</div>
         <ul class="nav flex-column sidebar-nav">
-
             <li>
-                <a class="nav-link"
-                   href="{% url 'attendance:attendance_dashboard' %}">
+                <a class="nav-link" href="{% url 'attendance:attendance_dashboard' %}">
                     <i class="bi bi-calendar-check"></i> Attendance
                 </a>
             </li>
-
             <li>
-                <a class="nav-link"
-                   href="{% url 'academics:subject_list' %}">
+                <a class="nav-link" href="{% url 'academics:subject_list' %}">
                     <i class="bi bi-book"></i> Subjects
                 </a>
             </li>
-
             <li>
-                <a class="nav-link"
-                   href="{% url 'academics:exam_list' %}">
+                <a class="nav-link" href="{% url 'academics:exam_list' %}">
                     <i class="bi bi-clipboard-check"></i> Exams
                 </a>
             </li>
-
             <li>
-                <a class="nav-link"
-                   href="{% url 'academics:admin_class_list' %}">
+                <a class="nav-link" href="{% url 'academics:admin_class_list' %}">
                     <i class="bi bi-card-list"></i> Class Mark Lists
                 </a>
             </li>
-
             <li>
-                <a class="nav-link"
-                   href="{% url 'academics:report_list' %}">
+                <a class="nav-link" href="{% url 'academics:report_list' %}">
                     <i class="bi bi-file-earmark-text"></i> Report List
                 </a>
             </li>
-
             <li>
-
+                <a class="nav-link" href="{% url 'academics:manage_grading_scale' %}">
+                    <i class="bi bi-award"></i> Grading Scale
+                </a>
+            </li>
+            <li>
                 <a class="nav-link d-flex justify-content-between align-items-center"
                    data-bs-toggle="collapse"
                    href="#mobileClassReports"
                    role="button"
                    aria-expanded="false"
                    aria-controls="mobileClassReports">
-
                     <span>
                         <i class="bi bi-file-earmark-bar-graph"></i>
                         Class Reports
                     </span>
-
                     <i class="bi bi-chevron-down small"></i>
-
                 </a>
-
                 <div class="collapse" id="mobileClassReports">
-
                     <ul class="mobile-submenu">
-
                         {% for class in classes %}
-
                             <li>
                                 <a class="nav-link text-muted-custom"
                                    href="{% url 'academics:class_report' class.id %}">
                                     {{ class.name }}
                                 </a>
                             </li>
-
                         {% empty %}
-
                             <li>
                                 <span class="nav-link text-muted-custom">
                                     No classes found
                                 </span>
                             </li>
-
                         {% endfor %}
-
                     </ul>
-
                 </div>
-
             </li>
-
         </ul>
-
     </div>
-
 </div>
 
 <!-- =====================================================
@@ -1725,32 +1797,20 @@
 ===================================================== -->
 
 <main class="dashboard-main">
-
 <div class="dashboard-content">
 
     <!-- PAGE HEADING -->
-
     <div class="page-heading">
-
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-
             <div>
-
                 <h1>School Admin Dashboard</h1>
-
-                <p>
-                    Overview of your school's administration and academic activities.
-                </p>
-
+                <p>Overview of your school's administration and academic activities.</p>
             </div>
-
-            <div class="small text-muted-custom">
-                <i class="bi bi-calendar3 me-1"></i>
+            <div class="badge-chip">
+                <i class="bi bi-calendar3"></i>
                 School Management
             </div>
-
         </div>
-
     </div>
 
     <!-- =================================================
@@ -1758,44 +1818,30 @@
     ================================================== -->
 
     <div class="dash-card mb-4">
-
         <div class="px-4 py-3 border-bottom border-subtle">
-
             <h5 class="school-information-heading mb-0">
                 <i class="bi bi-building me-2 text-primary"></i>
                 School Information
             </h5>
-
         </div>
 
         <div class="school-profile">
-
             <div class="row align-items-center g-4">
-
                 <div class="col-12 col-md-auto text-center">
-
                     {% if school.logo %}
-
                         <img src="{{ school.logo.url }}"
                              class="school-logo"
                              alt="School Logo">
-
                     {% else %}
-
                         <div class="school-logo-placeholder mx-auto">
                             <i class="bi bi-building fs-1"></i>
                         </div>
-
                     {% endif %}
-
                 </div>
 
                 <div class="col-12 col-md">
-
                     <div class="row g-3">
-
                         <div class="col-12 col-lg-7">
-
                             <h3 class="school-name">
                                 {{ school.name }}
                             </h3>
@@ -1806,253 +1852,130 @@
                             </p>
 
                             {% if school.motto %}
-
-                                <p class="school-motto">
-                                    "{{ school.motto }}"
-                                </p>
-
+                                <p class="school-motto">"{{ school.motto }}"</p>
                             {% endif %}
 
                             {% if school.address %}
-
                                 <div>
-
                                     {% for line in school.address|split_lines %}
-
                                         {% if "P.O" in line or "BOX" in line %}
-
                                             <p class="school-detail">
                                                 <i class="bi bi-mailbox text-success"></i>
                                                 {{ line }}
                                             </p>
-
                                         {% elif "RUIRU" in line or "JUJA" in line or "NAIROBI" in line or "KIAMBU" in line %}
-
                                             <p class="school-detail">
                                                 <i class="bi bi-geo-alt text-danger"></i>
                                                 {{ line }}
                                             </p>
-
                                         {% else %}
-
                                             <p class="school-detail">
                                                 <i class="bi bi-building"></i>
                                                 {{ line }}
                                             </p>
-
                                         {% endif %}
-
                                     {% endfor %}
-
                                 </div>
-
                             {% endif %}
-
                         </div>
 
                         <div class="col-12 col-lg-5">
-
                             {% if school.phone %}
-
                                 <p class="school-detail">
                                     <i class="bi bi-telephone text-success"></i>
                                     {{ school.phone }}
                                 </p>
-
                             {% endif %}
 
                             {% if school.email %}
-
                                 <p class="school-detail">
                                     <i class="bi bi-envelope text-primary"></i>
                                     {{ school.email }}
                                 </p>
-
                             {% endif %}
 
                             <div class="mt-3">
-
                                 <span class="plan-badge
                                     {% if school.subscription %}
                                         {% if school.subscription.name == 'Basic' %}
-                                            bg-secondary-subtle text-secondary
+                                            plan-badge-basic
                                         {% elif school.subscription.name == 'Classic' %}
-                                            bg-primary-subtle text-primary
+                                            plan-badge-classic
                                         {% elif school.subscription.name == 'Premium' %}
-                                            bg-warning-subtle text-warning
+                                            plan-badge-premium
                                         {% else %}
-                                            bg-success-subtle text-success
+                                            plan-badge-success
                                         {% endif %}
                                     {% else %}
-                                        bg-danger-subtle text-danger
+                                        plan-badge-danger
                                     {% endif %}">
-
                                     <i class="bi bi-patch-check"></i>
-
                                     {% if school.subscription %}
-
                                         {{ school.subscription.name }} Plan
-
                                     {% else %}
-
                                         No Plan Assigned
-
                                     {% endif %}
-
                                 </span>
-
                             </div>
-
                         </div>
-
                     </div>
-
                 </div>
-
             </div>
-
         </div>
-
     </div>
 
     <!-- =================================================
-         KEY STATISTICS
+         STATISTICS + CLOCK + CALENDAR (SIDE BY SIDE)
     ================================================== -->
 
-    <div class="row g-3 mb-4">
+    <div class="stats-time-calendar-section">
 
-        <div class="col-6 col-xl-3">
+        <!-- STATISTICS -->
+        <div class="stats-column">
 
             <div class="dash-card stat-card dash-card-interactive">
-
                 <div class="d-flex justify-content-between align-items-center mb-3">
-
-                    <div class="stat-label mb-0">
-                        Total Students
-                    </div>
-
+                    <div class="stat-label mb-0">Total Students</div>
                     <div class="stat-icon stat-primary">
                         <i class="bi bi-people"></i>
                     </div>
-
                 </div>
-
                 <div class="stat-value">
                     {{ total_students|default:0|intcomma }}
                 </div>
-
             </div>
 
-        </div>
-
-        <div class="col-6 col-xl-3">
-
             <div class="dash-card stat-card dash-card-interactive">
-
                 <div class="d-flex justify-content-between align-items-center mb-3">
-
-                    <div class="stat-label mb-0">
-                        Total Teachers
-                    </div>
-
+                    <div class="stat-label mb-0">Total Teachers</div>
                     <div class="stat-icon stat-green">
                         <i class="bi bi-person-badge"></i>
                     </div>
-
                 </div>
-
                 <div class="stat-value">
                     {{ total_teachers|default:0|intcomma }}
                 </div>
-
             </div>
 
         </div>
-
-        <div class="col-6 col-xl-3">
-
-            <div class="dash-card stat-card dash-card-interactive">
-
-                <div class="d-flex justify-content-between align-items-center mb-3">
-
-                    <div class="stat-label mb-0">
-                        Total Invoices
-                    </div>
-
-                    <div class="stat-icon stat-orange">
-                        <i class="bi bi-receipt"></i>
-                    </div>
-
-                </div>
-
-                <div class="stat-value">
-                    {{ total_invoices|default:0|intcomma }}
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="col-6 col-xl-3">
-
-            <div class="dash-card stat-card dash-card-interactive">
-
-                <div class="d-flex justify-content-between align-items-center mb-3">
-
-                    <div class="stat-label mb-0">
-                        Total Payments
-                    </div>
-
-                    <div class="stat-icon stat-red">
-                        <i class="bi bi-credit-card"></i>
-                    </div>
-
-                </div>
-
-                <div class="stat-value" style="font-size:1.4rem;">
-                    Ksh {{ total_payments|default:0|intcomma }}
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    <!-- =================================================
-         CLOCK AND CALENDAR
-    ================================================== -->
-
-    <div class="time-calendar-section">
 
         <!-- SCHOOL CLOCK -->
-
         <div class="clock-panel">
-
             <div class="d-flex justify-content-between align-items-center">
-
                 <div>
-
                     <h6 class="panel-title mb-1">
                         <i class="bi bi-clock me-2 text-primary"></i>
                         School Clock
                     </h6>
-
-                    <div class="panel-subtitle">
-                        East Africa Time
-                    </div>
-
+                    <div class="panel-subtitle">East Africa Time</div>
                 </div>
-
                 <span class="live-indicator">
-                    <i class="bi bi-circle-fill me-1" style="font-size:6px;"></i>
+                    <span class="pulse-dot"></span>
                     Live
                 </span>
-
             </div>
 
             <div class="clock-face" id="schoolClock">
-
                 <span class="clock-number" style="left:50%;top:12%;">12</span>
                 <span class="clock-number" style="left:88%;top:50%;">3</span>
                 <span class="clock-number" style="left:50%;top:88%;">6</span>
@@ -2061,68 +1984,40 @@
                 <div class="clock-hand clock-hour" id="clockHour"></div>
                 <div class="clock-hand clock-minute" id="clockMinute"></div>
                 <div class="clock-hand clock-second" id="clockSecond"></div>
-
                 <div class="clock-center"></div>
-
             </div>
 
-            <div class="digital-time" id="digitalTime">
-                --:--:--
-            </div>
-
-            <div class="digital-date mt-1" id="digitalDate">
-                Loading date...
-            </div>
-
+            <div class="digital-time" id="digitalTime">--:--:--</div>
+            <div class="digital-date mt-1" id="digitalDate">Loading date...</div>
         </div>
 
         <!-- SCHOOL CALENDAR -->
-
         <div class="calendar-panel">
-
             <div class="calendar-heading">
-
                 <div>
-
                     <h6 class="panel-title mb-1">
                         <i class="bi bi-calendar3 me-2 text-primary"></i>
                         School Calendar
                     </h6>
-
-                    <div class="panel-subtitle">
-                        Monthly overview
-                    </div>
-
+                    <div class="panel-subtitle">Monthly overview</div>
                 </div>
-
                 <div class="d-flex gap-2">
-
                     <button type="button"
                             id="previousMonth"
                             aria-label="Previous month">
-
                         <i class="bi bi-chevron-left"></i>
-
                     </button>
-
                     <button type="button"
                             id="nextMonth"
                             aria-label="Next month">
-
                         <i class="bi bi-chevron-right"></i>
-
                     </button>
-
                 </div>
-
             </div>
 
-            <div class="calendar-month" id="calendarMonth">
-                Loading...
-            </div>
+            <div class="calendar-month" id="calendarMonth">Loading...</div>
 
             <div class="calendar-grid" id="calendarGrid">
-
                 <div class="calendar-day-name">Sun</div>
                 <div class="calendar-day-name">Mon</div>
                 <div class="calendar-day-name">Tue</div>
@@ -2130,21 +2025,16 @@
                 <div class="calendar-day-name">Thu</div>
                 <div class="calendar-day-name">Fri</div>
                 <div class="calendar-day-name">Sat</div>
-
             </div>
 
             <div class="calendar-footer d-flex justify-content-between flex-wrap gap-2">
-
                 <span>
                     <i class="bi bi-circle-fill text-primary me-1"
                        style="font-size:7px;"></i>
                     Today
                 </span>
-
                 <span id="calendarToday"></span>
-
             </div>
-
         </div>
 
     </div>
@@ -2154,111 +2044,66 @@
     ================================================== -->
 
     <div class="row g-3 mb-4">
-
         <!-- ACADEMIC MANAGEMENT -->
-
         <div class="col-12 col-lg-6">
-
             <div class="dash-card action-card">
-
                 <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
-
                     <div class="d-flex align-items-center gap-3">
-
                         <div class="action-icon stat-info">
                             <i class="bi bi-book"></i>
                         </div>
-
                         <div>
-
-                            <div class="text-muted-custom small mb-1">
-                                ACADEMIC MANAGEMENT
+                            <div class="action-eyebrow">
+                                Academic Management
                             </div>
-
-                            <div class="action-title">
-                                Total Subjects
-                            </div>
-
-                            <div class="action-count">
-                                {{ subject_count|default:0 }}
-                            </div>
-
+                            <div class="action-title">Total Subjects</div>
+                            <div class="action-count">{{ subject_count|default:0 }}</div>
                         </div>
-
                     </div>
-
                     <a href="{% url 'academics:subject_add' %}"
                        class="btn btn-primary btn-sm">
-
-                        <i class="bi bi-plus-lg me-1"></i>
+                        <i class="bi bi-plus-lg"></i>
                         Add Subject
-
                     </a>
-
                 </div>
 
                 <div class="mt-3 pt-3 border-top border-subtle">
-
                     <a href="{% url 'academics:subject_list' %}"
                        class="btn btn-outline-secondary btn-sm w-100">
-
-                        <i class="bi bi-list-ul me-1"></i>
+                        <i class="bi bi-list-ul"></i>
                         Manage Subjects
-
                     </a>
-
                 </div>
-
             </div>
-
         </div>
 
         <!-- EXAM MANAGEMENT -->
-
         <div class="col-12 col-lg-6">
-
             <div class="dash-card action-card">
-
                 <div class="d-flex align-items-center gap-3">
-
                     <div class="action-icon stat-primary">
                         <i class="bi bi-diagram-3"></i>
                     </div>
-
                     <div>
-
-                        <div class="text-muted-custom small mb-1">
-                            EXAM MANAGEMENT
+                        <div class="action-eyebrow">
+                            Exam Management
                         </div>
-
-                        <div class="action-title">
-                            Assign Subjects to Exams
-                        </div>
-
+                        <div class="action-title">Assign Subjects to Exams</div>
                         <div class="section-description mt-1">
                             Organise the subjects included in each examination.
                         </div>
-
                     </div>
-
                 </div>
 
                 <div class="mt-3 pt-3 border-top border-subtle">
-
                     <a href="{% url 'academics:assign_subjects_to_exam' %}"
                        class="btn btn-outline-primary btn-sm w-100">
-
-                        <i class="bi bi-link-45deg me-1"></i>
+                        <i class="bi bi-link-45deg"></i>
                         Manage Exam Mapping
-
                     </a>
-
                 </div>
-
             </div>
-
         </div>
-
     </div>
 
     <!-- =================================================
@@ -2266,145 +2111,89 @@
     ================================================== -->
 
     <div class="dash-card classes-panel">
-
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-
             <div>
-
                 <h5 class="section-heading mb-1">
                     <i class="bi bi-mortarboard me-2 text-primary"></i>
                     Your Classes
                 </h5>
-
                 <div class="section-description">
                     Manage class streams and sections.
                 </div>
-
             </div>
-
             <a href="{% url 'schools:add_class' %}"
                class="btn btn-primary btn-sm px-3">
-
-                <i class="bi bi-plus-lg me-1"></i>
+                <i class="bi bi-plus-lg"></i>
                 New Class
-
             </a>
-
         </div>
 
         {% if classes %}
-
             <div class="row g-3">
-
                 {% for cls in classes %}
-
                     <div class="col-12 col-md-6 col-xl-3">
-
                         <div class="class-card">
-
                             <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
-
-                                <h6 class="class-name mb-0"
-                                    title="{{ cls.name }}">
-
+                                <h6 class="class-name mb-0" title="{{ cls.name }}">
                                     {{ cls.name }}
-
                                 </h6>
-
-                                <span class="class-stream"
-                                      title="{{ cls.stream }}">
-
+                                <span class="class-stream" title="{{ cls.stream }}">
                                     {{ cls.stream }}
-
                                 </span>
-
                             </div>
 
                             <div>
-
                                 <div class="class-section-label">
                                     <i class="bi bi-collection me-1"></i>
                                     Section
                                 </div>
-
                                 <div class="class-section-value">
                                     {{ cls.section|default:"—" }}
                                 </div>
-
                             </div>
 
                             <div class="class-actions d-flex gap-2">
-
                                 <a href="{% url 'schools:edit_class' cls.id %}"
                                    class="btn btn-outline-primary btn-sm">
-
-                                    <i class="bi bi-pencil me-1"></i>
+                                    <i class="bi bi-pencil"></i>
                                     Edit
-
                                 </a>
-
                                 <a href="{% url 'schools:delete_class' cls.id %}"
                                    class="btn btn-outline-danger btn-sm">
-
-                                    <i class="bi bi-trash me-1"></i>
+                                    <i class="bi bi-trash"></i>
                                     Delete
-
                                 </a>
-
                             </div>
-
                         </div>
-
                     </div>
-
                 {% endfor %}
-
             </div>
-
         {% else %}
-
             <div class="empty-state">
-
                 <div class="empty-state-icon">
                     <i class="bi bi-journal-plus"></i>
                 </div>
-
-                <h6 class="fw-bold text-main mb-2">
-                    No classes available
-                </h6>
-
+                <h6 class="fw-bold text-main mb-2">No classes available</h6>
                 <p class="text-muted-custom small mb-3">
                     Create your first class to organise learners and teachers.
                 </p>
-
                 <a href="{% url 'schools:add_class' %}"
                    class="btn btn-outline-primary btn-sm px-4">
-
-                    <i class="bi bi-plus-lg me-1"></i>
+                    <i class="bi bi-plus-lg"></i>
                     Create First Class
-
                 </a>
-
             </div>
-
         {% endif %}
-
     </div>
 
-    <!-- =================================================
-         DASHBOARD FOOTER
-    ================================================== -->
-
+    <!-- DASHBOARD FOOTER -->
     <div class="d-flex justify-content-between flex-wrap gap-2 py-3">
-
         <small class="text-muted-custom">
             SmartHub School Management System
         </small>
-
         <small class="text-muted-custom">
             School Administration
         </small>
-
     </div>
 
 </div>
@@ -2430,12 +2219,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const digitalTime = document.getElementById('digitalTime');
     const digitalDate = document.getElementById('digitalDate');
 
-    /* =================================================
-       LIVE CLOCK
-    ================================================== */
+    /* LIVE CLOCK */
 
     function updateClock() {
-
         const now = new Date();
 
         const parts = new Intl.DateTimeFormat('en-GB', {
@@ -2458,22 +2244,16 @@ document.addEventListener('DOMContentLoaded', function () {
         const secondAngle = seconds * 6;
 
         if (hourHand) {
-            hourHand.style.transform =
-                `translateX(-50%) rotate(${hourAngle}deg)`;
+            hourHand.style.transform = `translateX(-50%) rotate(${hourAngle}deg)`;
         }
-
         if (minuteHand) {
-            minuteHand.style.transform =
-                `translateX(-50%) rotate(${minuteAngle}deg)`;
+            minuteHand.style.transform = `translateX(-50%) rotate(${minuteAngle}deg)`;
         }
-
         if (secondHand) {
-            secondHand.style.transform =
-                `translateX(-50%) rotate(${secondAngle}deg)`;
+            secondHand.style.transform = `translateX(-50%) rotate(${secondAngle}deg)`;
         }
 
         if (digitalTime) {
-
             digitalTime.textContent =
                 new Intl.DateTimeFormat('en-GB', {
                     timeZone: timeZone,
@@ -2482,11 +2262,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     second: '2-digit',
                     hour12: true
                 }).format(now);
-
         }
 
         if (digitalDate) {
-
             digitalDate.textContent =
                 new Intl.DateTimeFormat('en-GB', {
                     timeZone: timeZone,
@@ -2495,31 +2273,23 @@ document.addEventListener('DOMContentLoaded', function () {
                     month: 'long',
                     year: 'numeric'
                 }).format(now);
-
         }
-
     }
 
     updateClock();
-
     setInterval(updateClock, 1000);
 
-    /* =================================================
-       MONTHLY CALENDAR
-    ================================================== */
+    /* MONTHLY CALENDAR */
 
     const calendarGrid = document.getElementById('calendarGrid');
     const calendarMonth = document.getElementById('calendarMonth');
     const calendarToday = document.getElementById('calendarToday');
-
     const previousButton = document.getElementById('previousMonth');
     const nextButton = document.getElementById('nextMonth');
 
-    if (!calendarGrid || !calendarMonth) {
-        return;
-    }
+    if (!calendarGrid || !calendarMonth) return;
 
-    /* TODAY'S DATE IN NAIROBI TIMEZONE */
+    /* Today in Nairobi timezone */
 
     const todayParts = new Intl.DateTimeFormat('en-GB', {
         timeZone: timeZone,
@@ -2529,13 +2299,10 @@ document.addEventListener('DOMContentLoaded', function () {
     }).formatToParts(new Date());
 
     const todayValues = {};
-
     todayParts.forEach(part => {
-
         if (part.type !== 'literal') {
             todayValues[part.type] = Number(part.value);
         }
-
     });
 
     const today = new Date(
@@ -2544,18 +2311,11 @@ document.addEventListener('DOMContentLoaded', function () {
         todayValues.day
     );
 
-    let displayedMonth = new Date(
-        today.getFullYear(),
-        today.getMonth(),
-        1
-    );
+    let displayedMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 
-    /* =================================================
-       RENDER CALENDAR
-    ================================================== */
+    /* Render calendar */
 
     function renderCalendar() {
-
         const year = displayedMonth.getFullYear();
         const month = displayedMonth.getMonth();
 
@@ -2566,14 +2326,12 @@ document.addEventListener('DOMContentLoaded', function () {
             });
 
         if (calendarToday) {
-
             calendarToday.textContent =
                 today.toLocaleDateString('en-GB', {
                     day: 'numeric',
                     month: 'short',
                     year: 'numeric'
                 });
-
         }
 
         calendarGrid.querySelectorAll('.calendar-date').forEach(day => {
@@ -2581,125 +2339,65 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const previousMonthDays = new Date(year, month, 0).getDate();
 
-        const daysInMonth = new Date(
-            year,
-            month + 1,
-            0
-        ).getDate();
-
-        const previousMonthDays = new Date(
-            year,
-            month,
-            0
-        ).getDate();
-
-        /* PREVIOUS MONTH */
-
+        /* Previous month */
         for (let i = 0; i < firstDay; i++) {
-
             const date = previousMonthDays - firstDay + i + 1;
-
             addDate(date, true, false, i);
-
         }
 
-        /* CURRENT MONTH */
-
+        /* Current month */
         for (let day = 1; day <= daysInMonth; day++) {
-
             const date = new Date(year, month, day);
-
             const isToday =
                 day === today.getDate() &&
                 month === today.getMonth() &&
                 year === today.getFullYear();
-
             addDate(day, false, isToday, date.getDay());
-
         }
 
-        /* NEXT MONTH */
-
+        /* Next month */
         const totalCells = firstDay + daysInMonth;
-
         const remaining = (7 - (totalCells % 7)) % 7;
-
         for (let i = 1; i <= remaining; i++) {
-
-            addDate(
-                i,
-                true,
-                false,
-                (totalCells + i - 1) % 7
-            );
-
+            addDate(i, true, false, (totalCells + i - 1) % 7);
         }
-
     }
-
-    /* =================================================
-       ADD CALENDAR DATE
-    ================================================== */
 
     function addDate(day, isOtherMonth, isToday, weekday) {
-
         const cell = document.createElement('div');
-
         cell.className = 'calendar-date';
-
-        if (isOtherMonth) {
-            cell.classList.add('other-month');
-        }
-
-        if (isToday) {
-            cell.classList.add('today');
-        }
-
-        if (weekday === 0 || weekday === 6) {
-            cell.classList.add('weekend');
-        }
-
+        if (isOtherMonth) cell.classList.add('other-month');
+        if (isToday) cell.classList.add('today');
+        if (weekday === 0 || weekday === 6) cell.classList.add('weekend');
         cell.textContent = day;
-
         calendarGrid.appendChild(cell);
-
     }
 
-    /* =================================================
-       CALENDAR NAVIGATION
-    ================================================== */
+    /* Navigation */
 
     if (previousButton) {
-
         previousButton.addEventListener('click', function () {
-
             displayedMonth = new Date(
                 displayedMonth.getFullYear(),
                 displayedMonth.getMonth() - 1,
                 1
             );
-
             renderCalendar();
-
         });
-
     }
 
     if (nextButton) {
-
         nextButton.addEventListener('click', function () {
-
             displayedMonth = new Date(
                 displayedMonth.getFullYear(),
                 displayedMonth.getMonth() + 1,
                 1
             );
-
             renderCalendar();
-
         });
-
     }
 
     renderCalendar();

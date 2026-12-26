@@ -1,879 +1,992 @@
+```django
 {% extends 'base.html' %}
 {% load static %}
+
+{% block title %}Class Academic Reports | SmartHub{% endblock %}
 
 {% block content %}
 
 <style>
-/* ============================================================
-   MODERN REPORT DASHBOARD — 2025 REFRESH
-   Theme inherited from base.html: body[data-theme="dark"]
-   Report card uses a MULTI-COLOR BLEND (gradient paper)
-   Watermark is prominent, theme-aware, layered correctly,
-   and optimized: single SVG source, no-repeat, no blend mode.
-   Filter panel is constrained to the same A4 width as reports.
-   ============================================================ */
+/* =========================================================
+   SMARTHUB CLASS REPORTS
+========================================================= */
 
-:root {
-    --bg-page: #ffffff;
-    --surface: #ffffff;
-    --surface-secondary: #f7f9f9;
-    --surface-elevated: #ffffff;
-    --text-primary: #0f1419;
-    --text-secondary: #536471;
-    --border-light: #eff3f4;
-    --border-focus: #cfd9de;
-    --primary: #1d9bf0;
-    --primary-hover: #1a8cd8;
-    --primary-soft: #e8f5fe;
-    --success: #00ba7c;
-    --warning: #ffad1f;
-    --danger: #f4212e;
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
-    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
-    --radius-xl: 20px;
-    --radius-lg: 16px;
-    --radius-md: 12px;
-    --table-radius: 12px;
-    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+.reports-page {
+    --cr-primary: #2563eb;
+    --cr-primary-dark: #1d4ed8;
+    --cr-secondary: #7c3aed;
+    --cr-success: #059669;
+    --cr-danger: #dc2626;
+    --cr-warning: #d97706;
 
-    /* ---- REPORT CARD: MULTI-COLOR BLEND (light) ---- */
-    --report-paper: linear-gradient(135deg, #eaf3ff 0%, #f0ecff 35%, #e6f9f5 70%, #fff7e6 100%);
-    --report-paper-solid: #eef4ff;
-    --report-paper-border: #c9d9ff;
-    --report-header-bg: linear-gradient(135deg, #1d9bf0 0%, #7c5cf0 50%, #00ba7c 100%);
-    --report-header-text: #ffffff;
-    --report-accent: #1d9bf0;
-    --report-accent-2: #7c5cf0;
-    --report-accent-3: #00ba7c;
-    --report-accent-soft: #e8f5fe;
-    --report-motto-bg: linear-gradient(90deg, #eaf3ff, #f0ecff, #e6f9f5);
+    --cr-page: #f4f7fc;
+    --cr-surface: #ffffff;
+    --cr-surface-alt: #f8fafc;
+    --cr-border: #e2e8f0;
+    --cr-text: #172338;
+    --cr-muted: #64748b;
+    --cr-input: #ffffff;
+    --cr-input-text: #172338;
 
-    /* ---- WATERMARK (single source of truth) ---- */
-    --watermark-svg: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='560' height='380' viewBox='0 0 560 380'><g transform='rotate(-28 280 190)'><text x='280' y='160' text-anchor='middle' font-family='Inter,Segoe UI,sans-serif' font-size='76' font-weight='900' fill='%230b1b33' letter-spacing='14'>{{ school.name|default:"SCHOOL"|upper }}</text><text x='280' y='222' text-anchor='middle' font-family='Inter,Segoe UI,sans-serif' font-size='24' font-weight='700' fill='%230b1b33' letter-spacing='9'>{{ school.motto|default:""|upper }}</text></g></svg>");
-    --watermark-opacity: 0.14;
-    --watermark-filter: none;
+    --cr-shadow: 0 5px 22px rgba(15,23,42,.055);
+    --cr-shadow-hover: 0 12px 30px rgba(15,23,42,.09);
 
-    --mark-up-bg: rgba(0, 186, 124, 0.08);
-    --mark-down-bg: rgba(244, 33, 46, 0.08);
-    --mark-same-bg: rgba(255, 173, 31, 0.08);
-    --total-row-bg: rgba(232, 245, 254, 0.9);
-    --avg-row-bg: rgba(214, 228, 255, 0.9);
-    --feedback-bg: rgba(255, 255, 255, 0.75);
-    --table-cell-bg: rgba(255, 255, 255, 0.75);
-
-    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23536471' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-    --print-btn-bg: #0f1419;
-    --print-btn-hover: #1a1f26;
-    --table-header-bg: linear-gradient(90deg, #0f1419, #1d9bf0 60%, #7c5cf0);
-    --table-header-text: #ffffff;
+    color: var(--cr-text);
+    padding: 20px 0 35px;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
 }
 
-/* ---------- DARK THEME ---------- */
-body[data-theme="dark"],
-[data-theme="dark"],
-html.dark,
-body.dark {
-    --bg-page: #000000;
-    --surface: #16181c;
-    --surface-secondary: #1c1f23;
-    --surface-elevated: #16181c;
-    --text-primary: #e7e9ea;
-    --text-secondary: #71767b;
-    --border-light: #2f3336;
-    --border-focus: #3e4144;
-    --primary: #1d9bf0;
-    --primary-hover: #1a8cd8;
-    --primary-soft: #1a2f3f;
-    --success: #00ba7c;
-    --warning: #ffad1f;
-    --danger: #f4212e;
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.6);
+[data-bs-theme="dark"] .reports-page {
+    --cr-page: #111827;
+    --cr-surface: #1e293b;
+    --cr-surface-alt: #263449;
+    --cr-border: #37465b;
+    --cr-text: #f1f5f9;
+    --cr-muted: #a8b5c7;
+    --cr-input: #182437;
+    --cr-input-text: #f1f5f9;
 
-    /* ---- REPORT CARD: MULTI-COLOR BLEND (dark) ---- */
-    --report-paper: linear-gradient(135deg, #0b1d33 0%, #1a1140 35%, #0a2e2a 70%, #2e1f0a 100%);
-    --report-paper-solid: #101a2b;
-    --report-paper-border: #1d3a5c;
-    --report-header-bg: linear-gradient(135deg, #0b5f9e 0%, #5b3fc4 50%, #00895f 100%);
-    --report-header-text: #ffffff;
-    --report-accent: #1d9bf0;
-    --report-accent-2: #9f7aea;
-    --report-accent-3: #00ba7c;
-    --report-accent-soft: #0e2a44;
-    --report-motto-bg: linear-gradient(90deg, #0b1d33, #1a1140, #0a2e2a);
-
-    /* ---- WATERMARK (same SVG, inverted for dark paper) ---- */
-    --watermark-opacity: 0.10;
-    --watermark-filter: invert(1);
-
-    --mark-up-bg: rgba(0, 186, 124, 0.12);
-    --mark-down-bg: rgba(244, 33, 46, 0.12);
-    --mark-same-bg: rgba(255, 173, 31, 0.12);
-    --total-row-bg: rgba(14, 42, 68, 0.9);
-    --avg-row-bg: rgba(29, 58, 92, 0.6);
-    --feedback-bg: rgba(14, 42, 68, 0.7);
-    --table-cell-bg: rgba(16, 24, 35, 0.85);
-
-    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2371767b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-    --print-btn-bg: #1c1f23;
-    --print-btn-hover: #2f3336;
-    --table-header-bg: linear-gradient(90deg, #000000, #0b5f9e 60%, #5b3fc4);
-    --table-header-text: #e7e9ea;
+    --cr-shadow: 0 5px 22px rgba(0,0,0,.18);
+    --cr-shadow-hover: 0 12px 30px rgba(0,0,0,.3);
 }
 
-* {
+.reports-page,
+.reports-page * {
     box-sizing: border-box;
 }
 
-body {
-    font-family: var(--font);
-    background: var(--bg-page);
-    color: var(--text-primary);
-    -webkit-font-smoothing: antialiased;
-    transition: background 0.25s ease, color 0.25s ease;
+.reports-page .text-muted {
+    color: var(--cr-muted) !important;
 }
 
-/* ============================================================
-   FILTER PANEL — constrained to A4 width, balanced grid
-   ============================================================ */
+/* =========================================================
+   COMPACT FILTER PANEL
+   MAXIMUM WIDTH: 900PX
+========================================================= */
 
 .filter-panel {
-    background: var(--surface);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-md);
-    padding: 20px 24px;
-    margin: 0 auto 32px auto;
-    width: 100%;
-    max-width: 210mm;
-    border: 1px solid var(--border-light);
-    transition: background 0.25s ease, border-color 0.25s ease;
+    width: min(100% - 30px, 900px);
+    margin: 0 auto 22px;
+    padding: 25px;
+    background: var(--cr-surface);
+    border: 1px solid var(--cr-border);
+    border-radius: 16px;
+    box-shadow: var(--cr-shadow);
 }
 
-.filter-panel h4 {
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: -0.3px;
-    color: var(--text-primary);
-    margin: 0 0 20px 0;
+.filter-heading {
     display: flex;
     align-items: center;
-    gap: 10px;
-}
-
-.filter-panel h4 span {
-    background: var(--primary-soft);
-    color: var(--primary);
-    font-size: 13px;
-    padding: 4px 12px;
-    border-radius: 999px;
-    font-weight: 600;
-    letter-spacing: 0.2px;
-}
-
-.filter-panel form.row {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr auto;
+    justify-content: space-between;
+    flex-wrap: wrap;
     gap: 12px;
-    align-items: end;
+    margin-bottom: 22px;
+}
+
+.filter-title-group {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.filter-icon {
+    width: 47px;
+    height: 47px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff;
+    font-size: 21px;
+}
+
+.filter-heading h4 {
     margin: 0;
+    color: var(--cr-text);
+    font-size: 21px;
+    font-weight: 850;
+    letter-spacing: -.5px;
 }
 
-.filter-panel form.row > [class*="col-"] {
-    width: auto;
-    max-width: none;
-    flex: none;
-    padding: 0;
+.filter-subtitle {
+    margin: 4px 0 0;
+    color: var(--cr-muted);
+    font-size: 12px;
 }
 
-.filter-panel .form-select,
-.filter-panel .form-control {
-    background-color: var(--surface-secondary) !important;
-    border: 1.5px solid var(--border-light) !important;
-    border-radius: 999px;
-    padding: 12px 18px;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--text-primary) !important;
-    transition: all 0.15s ease;
-    appearance: none;
-    background-image: var(--select-arrow) !important;
-    background-repeat: no-repeat;
-    background-position: right 16px center;
-    background-size: 16px;
-    cursor: pointer;
+.report-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 15px;
+    border-radius: 30px;
+    background: rgba(37,99,235,.11);
+    color: #3b82f6;
+    font-size: 12px;
+    font-weight: 800;
+    border: 1px solid rgba(37,99,235,.18);
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    gap: 15px;
+    align-items: end;
+}
+
+.filter-field label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--cr-text);
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.filter-field select {
     width: 100%;
-}
-
-.filter-panel .form-select option,
-.filter-panel .form-control option {
-    background-color: var(--surface) !important;
-    color: var(--text-primary) !important;
-}
-
-.filter-panel .form-select:hover,
-.filter-panel .form-control:hover {
-    border-color: var(--border-focus) !important;
-    background-color: var(--surface) !important;
-}
-
-.filter-panel .form-select:focus,
-.filter-panel .form-control:focus {
-    border-color: var(--primary) !important;
-    box-shadow: 0 0 0 3px rgba(29, 155, 240, 0.2);
+    height: 46px;
+    padding: 9px 13px;
+    border: 1px solid var(--cr-border);
+    border-radius: 9px;
+    background: var(--cr-input);
+    color: var(--cr-input-text);
     outline: none;
-    color: var(--text-primary) !important;
+    font-size: 13px;
+    transition: .2s ease;
+}
+
+.filter-field select:focus {
+    border-color: var(--cr-primary);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+}
+
+.filter-field select option {
+    background: var(--cr-input);
+    color: var(--cr-input-text);
+}
+
+.btn-filter,
+.btn-print {
+    min-height: 46px;
+    padding: 11px 18px;
+    border: 0;
+    border-radius: 9px;
+    color: white;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s ease;
+    white-space: nowrap;
 }
 
 .btn-filter {
-    background: var(--primary);
-    border: none;
-    border-radius: 999px;
-    padding: 12px 20px;
-    font-weight: 700;
-    font-size: 14px;
-    color: #ffffff;
-    letter-spacing: 0.2px;
-    transition: all 0.15s ease;
-    width: auto;
-    white-space: nowrap;
-    cursor: pointer;
-}
-
-.btn-filter:hover {
-    background: var(--primary-hover);
-    color: #fff;
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
 }
 
 .btn-print {
-    background: var(--print-btn-bg);
-    border: none;
-    border-radius: 999px;
-    padding: 12px 24px;
-    font-weight: 700;
+    background: linear-gradient(135deg, #172338, #334155);
+}
+
+.btn-filter:hover,
+.btn-print:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+
+.print-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.scale-notice {
+    margin-top: 17px;
+    padding: 12px 15px;
+    border: 1px solid rgba(37,99,235,.18);
+    border-radius: 9px;
+    background: rgba(37,99,235,.07);
+    color: var(--cr-text);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   COMPACT GRADING SCALE LEGEND
+   MAXIMUM WIDTH: 900PX
+========================================================= */
+
+.grading-legend {
+    width: min(100% - 30px, 900px);
+    margin: 0 auto 22px;
+    padding: 19px 21px;
+    border: 1px solid var(--cr-border);
+    border-radius: 14px;
+    background: var(--cr-surface);
+    box-shadow: var(--cr-shadow);
+}
+
+.grading-legend h6 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 14px;
+    color: var(--cr-text);
     font-size: 14px;
-    color: #ffffff;
-    letter-spacing: 0.2px;
-    transition: all 0.15s ease;
+    font-weight: 850;
+}
+
+.grade-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.grade-item {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    width: auto;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 8px 11px;
+    border: 1px solid var(--cr-border);
+    border-radius: 8px;
+    background: var(--cr-surface-alt);
+    font-size: 11px;
 }
 
-.btn-print:hover {
-    background: var(--print-btn-hover);
-    color: #fff;
+.grade-code {
+    color: #3b82f6;
+    font-weight: 900;
 }
 
-.filter-panel .mt-3.text-center {
-    margin-top: 16px !important;
+.grade-range {
+    color: var(--cr-muted);
 }
 
-@media (max-width: 900px) {
-    .filter-panel {
-        max-width: 100%;
-        padding: 16px;
-    }
-    .filter-panel form.row {
-        grid-template-columns: 1fr 1fr;
-    }
-    .filter-panel .btn-filter {
-        width: 100%;
-        grid-column: 1 / -1;
-    }
+.grade-points {
+    color: var(--cr-success);
+    font-weight: 850;
 }
 
-@media (max-width: 560px) {
-    .filter-panel form.row {
-        grid-template-columns: 1fr;
-    }
-}
-
-/* ============================================================
-   REPORT CARD (A4) — MULTI-COLOR BLEND PAPER + WATERMARK
-   ============================================================ */
+/* =========================================================
+   A4 REPORT PAPER
+========================================================= */
 
 .a4-report {
-    width: 210mm;
-    min-height: 297mm;
-    margin: 0 auto 40px auto;
-    padding: 7mm;
-    background: var(--report-paper);
-    background-color: var(--report-paper-solid);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-md);
+    --paper-text: #172338;
+    --paper-muted: #64748b;
+    --paper-border: #d8e2ef;
+    --paper-bg: #f5f8fd;
+
     position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto 25px;
+    padding: 7mm;
     overflow: hidden;
-    transition: transform 0.2s ease, border-color 0.25s ease;
+    border: 1px solid #d8e2ef;
+    border-radius: 12px;
+    background: #f5f8fd;
+    color: #172338;
+    box-shadow: 0 8px 28px rgba(15,23,42,.09);
+    break-after: page;
     page-break-after: always;
-    isolation: isolate;
-    border: 1.5px solid var(--report-paper-border);
 }
 
-.a4-report:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+.a4-report:last-of-type {
+    break-after: auto;
+    page-break-after: auto;
 }
 
-/* Color glows — BELOW the watermark */
-.a4-report::after {
+.a4-report::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background:
-        radial-gradient(circle at 0% 0%, rgba(29, 155, 240, 0.14), transparent 42%),
-        radial-gradient(circle at 100% 0%, rgba(124, 92, 240, 0.14), transparent 42%),
-        radial-gradient(circle at 100% 100%, rgba(0, 186, 124, 0.12), transparent 42%),
-        radial-gradient(circle at 0% 100%, rgba(255, 173, 31, 0.12), transparent 42%);
-}
-
-/* Watermark — ABOVE glows, BELOW content.
-   Optimized: single SVG source, no-repeat, no blend mode, filter invert for dark. */
-.a4-report::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background-image: var(--watermark-svg);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='500' height='300'><text x='50%' y='50%' text-anchor='middle' transform='rotate(-25 250 150)' font-family='Arial' font-size='55' font-weight='bold' fill='%230b1b33' opacity='.07'>SMARTHUB</text></svg>");
     background-repeat: no-repeat;
-    background-position: center center;
-    background-size: contain;
-    opacity: var(--watermark-opacity);
-    filter: var(--watermark-filter);
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    background-position: center;
+    background-size: 95% auto;
 }
 
-/* Content sits above watermark */
 .a4-report > * {
     position: relative;
     z-index: 1;
 }
 
-/* ============================================================
-   REPORT HEADER
-   ============================================================ */
+/* =========================================================
+   SCHOOL HEADER
+========================================================= */
 
 .report-header {
-    background: var(--report-header-bg);
-    color: var(--report-header-text);
+    margin-bottom: 9px;
+    padding: 15px;
+    border-radius: 10px;
+    background: linear-gradient(120deg, #173b70, #2563eb 55%, #6554c0);
+    color: #fff;
     text-align: center;
-    padding: 16px 14px;
-    border-radius: var(--radius-lg);
-    margin-bottom: 10px;
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 4px 14px rgba(29, 155, 240, 0.28);
-}
-
-.report-header::after {
-    content: '';
-    position: absolute;
-    top: -30%;
-    right: -10%;
-    width: 180px;
-    height: 180px;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, transparent 70%);
-    border-radius: 50%;
-    pointer-events: none;
 }
 
 .school-logo {
-    height: 50px;
+    display: block;
     width: auto;
-    margin-bottom: 6px;
-    background: #ffffff;
-    padding: 4px 12px;
+    max-width: 145px;
+    height: 48px;
+    margin: 0 auto 7px;
+    padding: 4px 9px;
     border-radius: 8px;
+    background: white;
     object-fit: contain;
 }
 
 .report-header h4 {
-    font-size: 21px;
-    font-weight: 800;
-    letter-spacing: -0.3px;
     margin: 0;
-    color: var(--report-header-text);
+    color: white;
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: .2px;
 }
 
 .report-header p {
-    margin: 2px 0;
-    font-size: 10.5px;
-    opacity: 0.92;
-    font-weight: 400;
-    letter-spacing: 0.2px;
-    color: var(--report-header-text);
+    margin: 3px 0;
+    color: white;
+    font-size: 10px;
+    line-height: 1.5;
 }
 
-.report-header strong {
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    font-size: 12.5px;
-    text-transform: uppercase;
-    color: var(--report-header-text);
+.report-title {
+    display: block;
+    margin-top: 8px;
+    color: white;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 1px;
 }
 
 .generated-info {
-    margin-top: 8px;
-    font-size: 10.5px;
-    opacity: 0.95;
-    background: rgba(255, 255, 255, 0.18);
-    border-radius: 999px;
-    padding: 5px 16px;
     display: inline-block;
-    line-height: 1.4;
-    color: var(--report-header-text);
+    margin-top: 8px;
+    padding: 6px 13px;
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 20px;
+    background: rgba(255,255,255,.15);
+    color: white;
+    font-size: 9px;
 }
 
-/* ============================================================
-   STUDENT HEADER
-   ============================================================ */
+/* =========================================================
+   STUDENT DETAILS
+========================================================= */
 
 .student-header {
     display: flex;
     align-items: center;
-    gap: 16px;
-    padding: 12px 0 10px 0;
-    border-bottom: 1.5px solid var(--report-paper-border);
-    margin-bottom: 2px;
+    gap: 13px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--paper-border);
 }
 
 .student-avatar,
 .no-avatar {
-    width: 60px;
-    height: 60px;
+    flex: 0 0 58px;
+    width: 58px;
+    height: 58px;
     border-radius: 50%;
-    flex-shrink: 0;
 }
 
 .student-avatar {
+    border: 2px solid #2563eb;
     object-fit: cover;
-    border: 2.5px solid var(--report-accent);
 }
 
 .no-avatar {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--report-header-bg);
-    color: #ffffff;
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: -0.5px;
-    box-shadow: 0 4px 12px rgba(29, 155, 240, 0.3);
+    background: linear-gradient(135deg, #2563eb, #6554c0);
+    color: white;
+    font-size: 21px;
+    font-weight: 900;
+}
+
+.student-info {
+    min-width: 0;
 }
 
 .student-name {
-    font-size: 19px;
-    font-weight: 800;
-    letter-spacing: -0.3px;
-    color: var(--text-primary);
-    margin-bottom: 2px;
+    margin-bottom: 5px;
+    color: #172338;
+    font-size: 17px;
+    font-weight: 900;
 }
 
 .student-info p {
-    margin: 2px 0;
-    font-size: 12.5px;
-    color: var(--text-secondary);
-    font-weight: 500;
+    margin: 3px 0;
+    color: #64748b;
+    font-size: 10px;
 }
 
-.student-info p strong {
-    color: var(--text-primary);
-    font-weight: 600;
+.student-info strong {
+    color: #172338;
 }
 
-/* ============================================================
-   STATS CARDS — color-blended
-   ============================================================ */
+/* =========================================================
+   SUMMARY CARDS
+========================================================= */
 
 .stats-row {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin: 14px 0 8px 0;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+    margin: 12px 0 7px;
 }
 
 .stat-card {
-    background: linear-gradient(135deg, var(--report-accent-soft), rgba(124, 92, 240, 0.10));
-    border: 1px solid var(--report-paper-border);
-    border-radius: var(--radius-md);
     padding: 10px 6px;
+    border: 1px solid #dce5f1;
+    border-radius: 9px;
+    background: rgba(255,255,255,.94);
+    color: #64748b;
     text-align: center;
-    font-size: 10.5px;
-    font-weight: 600;
-    color: var(--text-secondary);
-    letter-spacing: 0.2px;
-    transition: all 0.15s ease;
-}
-
-.stat-card:nth-child(1) {
-    background: linear-gradient(135deg, rgba(29, 155, 240, 0.16), rgba(0, 186, 124, 0.10));
-    border-color: rgba(29, 155, 240, 0.35);
-}
-.stat-card:nth-child(2) {
-    background: linear-gradient(135deg, rgba(124, 92, 240, 0.16), rgba(29, 155, 240, 0.10));
-    border-color: rgba(124, 92, 240, 0.35);
-}
-.stat-card:nth-child(3) {
-    background: linear-gradient(135deg, rgba(0, 186, 124, 0.16), rgba(255, 173, 31, 0.10));
-    border-color: rgba(0, 186, 124, 0.35);
-}
-
-.stat-card:hover {
-    transform: translateY(-1px);
+    font-size: 9px;
+    font-weight: 750;
 }
 
 .stat-value {
+    margin-bottom: 4px;
+    color: #2563eb;
     font-size: 19px;
-    font-weight: 800;
-    color: var(--report-accent);
-    letter-spacing: -0.5px;
-    line-height: 1.2;
-    margin-bottom: 2px;
+    font-weight: 900;
 }
 
-.stat-card:nth-child(2) .stat-value { color: var(--report-accent-2); }
-.stat-card:nth-child(3) .stat-value { color: var(--report-accent-3); }
+.stat-value small {
+    font-size: 11px;
+    font-weight: 750;
+    color: #64748b;
+}
 
-/* ============================================================
+.stat-card:nth-child(2) .stat-value { color: #7c3aed; }
+.stat-card:nth-child(3) .stat-value { color: #059669; }
+.stat-card:nth-child(4) .stat-value { color: #d97706; }
+
+/* =========================================================
    MARKS TABLE
-   ============================================================ */
+========================================================= */
 
 .marks-table {
     width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    margin-top: 10px;
-    font-size: 10pt;
+    margin-top: 9px;
+    border-collapse: collapse;
     table-layout: fixed;
-    border-radius: var(--table-radius);
-    overflow: hidden;
-    background: transparent;
-    border: 1.5px solid var(--report-paper-border);
+    font-size: 9px;
+}
+
+.marks-table thead {
+    display: table-header-group;
 }
 
 .marks-table th {
-    background: var(--table-header-bg);
-    color: var(--table-header-text);
-    padding: 9px 4px;
-    font-weight: 700;
-    font-size: 10px;
-    letter-spacing: 0.3px;
-    text-transform: uppercase;
+    padding: 8px 3px;
+    border: 1px solid #d4deee;
+    background: linear-gradient(90deg, #172338, #1769aa 65%, #6554c0);
+    color: white;
     text-align: center;
-    border-right: 1px solid rgba(255, 255, 255, 0.18);
+    font-size: 9px;
+    font-weight: 900;
+    text-transform: uppercase;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
-}
-
-.marks-table th:last-child {
-    border-right: none;
 }
 
 .marks-table td {
-    padding: 8px 6px;
+    padding: 6px 2px;
+    border: 1px solid #d8e2ef;
+    background: rgba(255,255,255,.96);
+    color: #172338;
     text-align: center;
     vertical-align: middle;
-    border-right: 1px solid var(--report-paper-border);
-    border-bottom: 1px solid var(--report-paper-border);
-    font-size: 10.5px;
-    background: var(--table-cell-bg);
-    transition: background 0.1s ease;
-    word-break: break-word;
+    overflow: hidden;
 }
 
-.marks-table td:last-child {
-    border-right: none;
+.marks-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
 }
 
-.marks-table tbody tr:last-child td {
-    border-bottom: none;
-}
-
-.marks-table tbody tr:hover td {
-    background: rgba(29, 155, 240, 0.08);
-}
-
-.subject-col { width: 20%; }
-.exam-col    { width: 11%; }
-.remark-col  { width: 22%; }
-.sign-col    { width: 9%; }
+.subject-col { width: 18%; }
+.exam-col { width: 12%; }
+.remark-col { width: 20%; }
+.sign-col { width: 8%; }
 
 .subject-cell {
-    text-align: left;
-    font-weight: 700;
-    color: var(--text-primary);
-    font-size: 11px;
-    padding-left: 12px !important;
-    white-space: nowrap;
+    padding-left: 8px !important;
+    text-align: left !important;
+    font-weight: 850;
     overflow: hidden;
     text-overflow: ellipsis;
-    background: var(--table-cell-bg);
+    white-space: nowrap;
+    max-width: 0;
 }
+
+/* =========================================================
+   MARK DISPLAY
+========================================================= */
 
 .mark-display {
     display: flex;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    flex-wrap: nowrap;
-    white-space: nowrap;
+    flex-wrap: wrap;
+    gap: 3px;
+    width: 100%;
+    white-space: normal;
+    overflow: hidden;
 }
 
 .mark-score {
-    color: var(--text-primary) !important;
-    font-weight: 800 !important;
-    font-size: 13px;
-    letter-spacing: -0.3px;
+    display: inline-block;
+    flex: 0 0 auto;
+    color: #172338;
+    font-size: 10px;
+    font-weight: 900;
     line-height: 1;
-    min-width: 24px;
-    text-align: right;
+    white-space: nowrap;
 }
 
 .mark-rubric {
-    font-weight: 800;
-    font-size: 10px;
-    letter-spacing: 0.3px;
+    display: inline-block;
+    flex: 0 0 auto;
+    padding: 3px 4px;
+    border: 1px solid #d7e3f1;
+    border-radius: 5px;
+    background: #edf4fc;
+    color: #1769aa;
+    font-size: 7px;
+    font-weight: 900;
     line-height: 1;
-    min-width: 26px;
-    text-align: center;
+    white-space: nowrap;
+}
+
+.points-badge {
+    display: inline-block;
+    flex: 0 0 auto;
+    padding: 3px 4px;
+    border: 1px solid #bde6cf;
+    border-radius: 5px;
+    background: #e7f5ee;
+    color: #087a50;
+    font-size: 7px;
+    font-weight: 900;
+    line-height: 1;
+    white-space: nowrap;
 }
 
 .mark-trend {
-    font-size: 13px;
-    font-weight: 800;
-    line-height: 1;
     display: inline-block;
-    min-width: 16px;
-    text-align: left;
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1;
+    white-space: nowrap;
 }
 
-.rb-ee { color: #00ba7c; }
-.rb-me { color: #1d9bf0; }
-.rb-ae { color: #ffad1f; }
-.rb-be { color: #f4212e; }
+.mark-description {
+    display: block;
+    margin-top: 4px;
+    color: #64748b;
+    font-size: 7px;
+    text-align: center;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 
-.trend-up { color: #00ba7c; }
-.trend-down { color: #f4212e; }
-.trend-stable { color: #ffad1f; }
+.trend-up { color: #059669; }
+.trend-down { color: #dc2626; }
+.trend-stable { color: #d97706; }
 
-.mark-up   { background: var(--mark-up-bg) !important; }
-.mark-down { background: var(--mark-down-bg) !important; }
-.mark-same { background: var(--mark-same-bg) !important; }
+.mark-up { background: #effaf5 !important; }
+.mark-down { background: #fff1f2 !important; }
+.mark-same { background: #fffaf0 !important; }
 
-.mark-up:hover   { background: rgba(0, 186, 124, 0.15) !important; }
-.mark-down:hover { background: rgba(244, 33, 46, 0.15) !important; }
-.mark-same:hover { background: rgba(255, 173, 31, 0.15) !important; }
+/* =========================================================
+   DENSITY MODES
+========================================================= */
 
-/* ============================================================
-   REMARKS CELL
-   ============================================================ */
+.marks-table--dense .mark-rubric,
+.marks-table--dense .points-badge {
+    display: none;
+}
+
+.marks-table--dense .mark-score {
+    font-size: 9px;
+}
+
+.marks-table--dense .mark-trend {
+    font-size: 10px;
+}
+
+.marks-table--medium .points-badge {
+    display: none;
+}
+
+/* =========================================================
+   REMARKS
+========================================================= */
 
 .remark-cell {
+    padding: 6px !important;
     text-align: left !important;
-    font-size: 9.5px;
-    padding: 8px 8px !important;
-    white-space: normal;
+    font-size: 8px !important;
+    line-height: 1.4;
+    vertical-align: top;
+}
+
+.remark-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
     word-break: break-word;
-    color: var(--text-primary) !important;
-    font-weight: 600 !important;
-    line-height: 1.35;
-    background: var(--table-cell-bg);
+    overflow-wrap: anywhere;
 }
 
-/* ============================================================
-   TOTALS & AVERAGES
-   ============================================================ */
+/* =========================================================
+   TOTALS
+========================================================= */
 
-.marks-table tbody tr.total-row td,
-.marks-table tbody tr.average-row td {
-    color: var(--text-primary) !important;
-    font-weight: 800 !important;
-    font-size: 12px;
-    letter-spacing: -0.2px;
-    padding: 8px 6px;
+.total-row td {
+    background: #dceeff !important;
+    color: #172338 !important;
+    font-weight: 900;
 }
 
-.marks-table tbody tr.total-row td:first-child,
-.marks-table tbody tr.average-row td:first-child {
+.average-row td {
+    background: #eae6ff !important;
+    color: #30245e !important;
+    font-weight: 900;
+}
+
+.points-row td {
+    background: #e2f5e9 !important;
+    color: #0f6b46 !important;
+    font-weight: 900;
+}
+
+.points-row td small {
+    font-weight: 700;
+    color: #39765c;
+}
+
+.total-row td:first-child,
+.average-row td:first-child,
+.points-row td:first-child {
     text-align: left;
-    padding-left: 12px !important;
-    font-weight: 800 !important;
-    color: var(--text-primary) !important;
+    padding-left: 8px;
 }
 
-.total-row   {
-    background: linear-gradient(90deg, rgba(232,245,254,0.95), rgba(0,186,124,0.10)) !important;
-}
-.average-row {
-    background: linear-gradient(90deg, rgba(214,228,255,0.95), rgba(124,92,240,0.12)) !important;
-}
-
-body[data-theme="dark"] .total-row {
-    background: linear-gradient(90deg, rgba(14,42,68,0.95), rgba(0,137,95,0.25)) !important;
-}
-body[data-theme="dark"] .average-row {
-    background: linear-gradient(90deg, rgba(29,58,92,0.95), rgba(91,63,196,0.30)) !important;
-}
-
-/* ============================================================
+/* =========================================================
    FEEDBACK
-   ============================================================ */
+========================================================= */
 
 .feedback-section {
-    margin-top: 14px;
+    margin-top: 12px;
 }
 
 .feedback-section > div {
-    margin-bottom: 10px;
+    margin-bottom: 8px;
 }
 
 .feedback-section strong {
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--text-primary);
-    letter-spacing: 0.2px;
     display: block;
     margin-bottom: 5px;
+    color: #172338;
+    font-size: 9px;
+    font-weight: 900;
 }
 
 .feedback-box {
-    border: 1.5px solid var(--report-paper-border);
-    background: var(--feedback-bg);
-    min-height: 56px;
-    border-radius: var(--radius-md);
+    min-height: 40px;
     padding: 9px 11px;
-    font-size: 11.5px;
-    color: var(--text-primary);
-    font-weight: 500;
-    line-height: 1.45;
-    overflow: visible;
+    border: 1px solid #d8e2ef;
+    border-radius: 8px;
+    background: rgba(255,255,255,.94);
+    color: #334155;
+    font-size: 9px;
+    line-height: 1.5;
 }
 
-/* ============================================================
+/* =========================================================
    SIGNATURES
-   ============================================================ */
+========================================================= */
 
 .signature-row {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    gap: 18px;
-    margin-top: 16px;
-    margin-bottom: 10px;
-    padding-top: 10px;
+    gap: 14px;
+    margin: 13px 0 8px;
+    padding-top: 5px;
 }
 
 .signature-box {
     flex: 1;
+    min-width: 0;
     text-align: center;
 }
 
 .signature-title {
-    font-size: 10.5px;
-    font-weight: 600;
-    color: var(--text-secondary);
-    letter-spacing: 0.3px;
-    margin-bottom: 20px;
+    min-height: 23px;
+    margin-bottom: 9px;
+    color: #64748b;
+    font-size: 8px;
+    font-weight: 850;
     text-transform: uppercase;
 }
 
 .signature-line {
-    width: 100%;
-    border-bottom: 2px solid var(--text-primary);
-    height: 18px;
-    opacity: 0.3;
+    height: 13px;
+    border-bottom: 1px solid #172338;
 }
 
-/* ============================================================
-   BOTTOM BLOCK
-   ============================================================ */
+/* =========================================================
+   FOOTER
+========================================================= */
 
 .bottom-block {
-    margin-top: auto;
-    display: block;
     width: 100%;
+    margin-top: auto;
 }
 
 .motto-strip {
-    display: block;
-    width: 100%;
+    margin-top: 5px;
+    padding: 7px;
+    border-top: 1px solid #d8e2ef;
+    border-radius: 6px;
+    background: #eaf2ff;
+    color: #1769aa;
     text-align: center;
-    margin: 4px 0 0 0;
-    padding: 6px 8px;
-    border-top: 1.5px solid var(--report-paper-border);
-    font-size: 9.5px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: var(--report-accent);
+    font-size: 9px;
+    font-weight: 900;
     font-style: italic;
-    line-height: 1.3;
-    background: var(--report-motto-bg);
-    border-radius: 8px;
+    text-transform: uppercase;
 }
 
 .footer {
-    display: block;
-    width: 100%;
+    margin-top: 5px;
+    padding: 5px 0 1px;
+    border-top: 1px solid #d8e2ef;
+    color: #64748b;
     text-align: center;
-    border-top: 1.5px solid var(--report-paper-border);
-    padding: 5px 0 2px 0;
-    margin: 4px 0 0 0;
-    font-size: 8px;
-    line-height: 1.4;
-    color: var(--text-secondary);
-    background: transparent;
+    font-size: 7px;
+    line-height: 1.5;
 }
 
-.footer > div {
-    display: block;
-    width: 100%;
-    margin: 0 0 2px 0;
-    padding: 0;
-    line-height: 1.4;
-    font-size: 8px;
-}
-
-.footer .property-notice {
-    display: block !important;
-    width: 100% !important;
-    margin: 4px 0 0 0 !important;
-    padding: 3px 0 2px 0 !important;
-    font-size: 8px;
-    color: var(--text-secondary);
+.property-notice {
+    margin-top: 3px;
     font-style: italic;
-    line-height: 1.4;
-    clear: both;
 }
 
-/* ============================================================
+/* =========================================================
    EMPTY STATE
-   ============================================================ */
+========================================================= */
 
 .empty-state {
+    width: min(100% - 30px, 900px);
+    margin: 30px auto;
+    padding: 65px 20px;
+    border: 1px solid var(--cr-border);
+    border-radius: 16px;
+    background: var(--cr-surface);
+    color: var(--cr-text);
     text-align: center;
-    padding: 80px 20px;
-    background: var(--surface);
-    border-radius: var(--radius-xl);
-    border: 1px solid var(--border-light);
+    box-shadow: var(--cr-shadow);
+}
+
+.empty-state-icon {
+    width: 65px;
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 17px;
+    border-radius: 16px;
+    background: rgba(37,99,235,.1);
+    color: #3b82f6;
+    font-size: 29px;
 }
 
 .empty-state h5 {
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--text-secondary);
+    margin-bottom: 8px;
+    color: var(--cr-text);
+    font-size: 19px;
+    font-weight: 850;
 }
 
-/* ============================================================
-   PRINT STYLES — watermark preserved in print
-   ============================================================ */
+.empty-state p {
+    color: var(--cr-muted);
+    font-size: 13px;
+}
+
+/* =========================================================
+   PRINT LOADER
+========================================================= */
+
+.print-loading-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15,23,42,.96);
+    color: white;
+}
+
+.print-loading-title {
+    margin-top: 15px;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.print-loading-subtitle {
+    margin-top: 5px;
+    font-size: 12px;
+    opacity: .8;
+}
+
+.print-loading-spinner {
+    width: 42px;
+    height: 42px;
+    border: 4px solid rgba(255,255,255,.2);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: cr-spin .8s linear infinite;
+}
+
+@keyframes cr-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media screen and (max-width: 900px) {
+    .a4-report {
+        width: calc(100% - 20px);
+        min-height: auto;
+        margin-bottom: 18px;
+        padding: 16px;
+    }
+
+    .filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media screen and (max-width: 560px) {
+    .reports-page {
+        padding-top: 10px;
+    }
+
+    .filter-panel {
+        padding: 17px;
+        border-radius: 13px;
+    }
+
+    .filter-heading h4 {
+        font-size: 18px;
+    }
+
+    .filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-grid > div:last-child .btn-filter {
+        width: 100%;
+    }
+
+    .print-actions {
+        justify-content: stretch;
+    }
+
+    .btn-print {
+        width: 100%;
+    }
+
+    .grading-legend {
+        padding: 15px;
+    }
+
+    .student-header {
+        align-items: flex-start;
+    }
+
+    .stats-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .marks-table {
+        font-size: 7px;
+    }
+
+    .marks-table th,
+    .marks-table td {
+        padding: 4px 2px;
+    }
+
+    .mark-display {
+        gap: 2px;
+    }
+
+    .mark-score {
+        font-size: 8px;
+    }
+
+    .mark-rubric,
+    .points-badge {
+        padding: 2px 3px;
+        font-size: 6px;
+    }
+
+    .mark-trend {
+        font-size: 9px;
+    }
+
+    .mark-description {
+        font-size: 6px;
+    }
+
+    .signature-row {
+        gap: 7px;
+    }
+
+    .signature-title {
+        font-size: 7px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reports-page *,
+    .print-loading-spinner {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* =========================================================
+   PRINT
+========================================================= */
 
 @media print {
 
@@ -882,238 +995,67 @@ body[data-theme="dark"] .average-row {
         margin: 0;
     }
 
-    html, body {
-        background: #fff !important;
+    html,
+    body {
+        width: 210mm !important;
+        height: auto !important;
         margin: 0 !important;
         padding: 0 !important;
-        width: 210mm !important;
-        height: 297mm !important;
+        background: #f5f8fd !important;
+        overflow: visible !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
-        overflow: visible !important;
+        color-adjust: exact !important;
     }
 
-    .filter-panel,
+    .reports-page {
+        padding: 0 !important;
+        background: #f5f8fd !important;
+    }
+
     .no-print,
+    .filter-panel,
+    .grading-legend,
     .empty-state,
     nav,
-    .navbar {
+    .navbar,
+    footer:not(.report-footer),
+    .print-loading-overlay {
         display: none !important;
     }
 
     .a4-report {
+        display: flex !important;
+        flex-direction: column !important;
+        position: relative !important;
         width: 210mm !important;
         height: 297mm !important;
         min-height: 297mm !important;
         max-height: 297mm !important;
         margin: 0 !important;
-        padding: 6mm 7mm 4mm 7mm !important;
+        padding: 5mm 7mm 3mm !important;
+        overflow: hidden !important;
+        border: 0 !important;
         border-radius: 0 !important;
         box-shadow: none !important;
-        border: none !important;
-        page-break-after: always;
-        page-break-inside: avoid;
-        break-inside: avoid;
-        overflow: hidden !important;
-        display: flex !important;
-        flex-direction: column !important;
-        background: linear-gradient(135deg, #eaf3ff 0%, #f0ecff 35%, #e6f9f5 70%, #fff7e6 100%) !important;
-        background-color: #eef4ff !important;
-        position: relative;
-        isolation: isolate;
-        box-sizing: border-box !important;
-    }
-
-    /* glows below watermark */
-    .a4-report::after {
-        content: "" !important;
-        position: absolute !important;
-        inset: 0 !important;
-        z-index: -1 !important;
-        background:
-            radial-gradient(circle at 0% 0%, rgba(29, 155, 240, 0.14), transparent 42%),
-            radial-gradient(circle at 100% 0%, rgba(124, 92, 240, 0.14), transparent 42%),
-            radial-gradient(circle at 100% 100%, rgba(0, 186, 124, 0.12), transparent 42%),
-            radial-gradient(circle at 0% 100%, rgba(255, 173, 31, 0.12), transparent 42%) !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-    }
-
-    /* watermark in print — reuse the single SVG, force light ink */
-    .a4-report::before {
-        content: "" !important;
-        position: absolute !important;
-        inset: 0 !important;
-        z-index: 0 !important;
-        background-image: var(--watermark-svg) !important;
-        background-repeat: no-repeat !important;
-        background-position: center center !important;
-        background-size: contain !important;
-        opacity: 0.14 !important;
-        filter: none !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-    }
-
-    .report-header {
-        padding: 14px 14px 16px 14px !important;
-        margin-bottom: 8px !important;
-        background: linear-gradient(135deg, #1d9bf0 0%, #7c5cf0 50%, #00ba7c 100%) !important;
-    }
-
-    .school-logo {
-        height: 70px !important;
-        width: auto !important;
-        max-height: 70px !important;
-        margin-bottom: 8px !important;
-        padding: 6px 16px !important;
-        border-radius: 8px !important;
-        display: block !important;
-        margin-left: auto !important;
-        margin-right: auto !important;
-    }
-
-    .report-header h4 {
-        font-size: 20px !important;
-        line-height: 1.2 !important;
-    }
-
-    .report-header p {
-        line-height: 1.3 !important;
-    }
-
-    .generated-info {
-        margin-top: 6px !important;
-        padding: 4px 14px !important;
-        line-height: 1.45 !important;
-        display: inline-block !important;
-        white-space: normal !important;
-        max-width: 100% !important;
-    }
-
-    .student-header {
-        padding: 10px 0 8px 0 !important;
-    }
-
-    .stats-row {
-        margin: 12px 0 6px 0 !important;
-    }
-
-    .feedback-section {
-        margin-top: 12px !important;
-    }
-
-    .feedback-section > div {
-        margin-bottom: 8px !important;
-    }
-
-    .feedback-box {
-        min-height: 42px !important;
-    }
-
-    .signature-row {
-        margin-top: 6px !important;
-        margin-bottom: 4px !important;
-        padding-top: 4px !important;
-        gap: 12px !important;
-    }
-
-    .signature-title {
-        font-size: 9px !important;
-        margin-bottom: 8px !important;
-        line-height: 1.15 !important;
-    }
-
-    .signature-line {
-        height: 10px !important;
-        border-bottom-width: 1.5px !important;
-    }
-
-    .bottom-block {
-        display: block !important;
-        width: 100% !important;
-        margin-top: auto !important;
-        margin-bottom: 0 !important;
-        page-break-inside: avoid !important;
+        background: #f5f8fd !important;
+        color: #172338 !important;
+        break-after: page !important;
+        page-break-after: always !important;
         break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
     }
 
-    .motto-strip {
-        display: block !important;
-        width: 100% !important;
-        margin: 2px 0 0 0 !important;
-        padding: 4px 8px !important;
-        font-size: 8px !important;
-        letter-spacing: 0.8px !important;
-        line-height: 1.2 !important;
-        border-top: 1.5px solid #c9d9ff !important;
-        background: linear-gradient(90deg, #eaf3ff, #f0ecff, #e6f9f5) !important;
-        color: #1d9bf0 !important;
-        text-align: center !important;
-        clear: both !important;
-        border-radius: 6px !important;
+    .a4-report:last-of-type {
+        break-after: auto !important;
+        page-break-after: auto !important;
     }
 
-    .footer {
-        display: block !important;
-        width: 100% !important;
-        margin: 4px 0 0 0 !important;
-        padding: 3px 0 0 0 !important;
-        text-align: center !important;
-        border-top: 1.5px solid #c9d9ff !important;
-        background: transparent !important;
-        font-size: 7.5px !important;
-        line-height: 1.35 !important;
-        color: #536471 !important;
-    }
-
-    .footer > div {
-        display: block !important;
-        width: 100% !important;
-        margin: 0 0 1px 0 !important;
-        padding: 0 !important;
-        line-height: 1.35 !important;
-        font-size: 7.5px !important;
-    }
-
-    .footer .property-notice {
-        display: block !important;
-        width: 100% !important;
-        margin: 2px 0 0 0 !important;
-        padding: 1px 0 0 0 !important;
-        font-size: 7.5px !important;
-        line-height: 1.35 !important;
-        color: #536471 !important;
-        font-style: italic !important;
-    }
-
-    /* Force colored light palette in print regardless of theme */
-    body, body[data-theme="dark"], [data-theme="dark"] {
-        --bg-page: #ffffff !important;
-        --surface: #ffffff !important;
-        --surface-secondary: #f7f9f9 !important;
-        --text-primary: #0f1419 !important;
-        --text-secondary: #536471 !important;
-        --border-light: #eff3f4 !important;
-        --report-paper: linear-gradient(135deg, #eaf3ff 0%, #f0ecff 35%, #e6f9f5 70%, #fff7e6 100%) !important;
-        --report-paper-solid: #eef4ff !important;
-        --report-paper-border: #c9d9ff !important;
-        --report-header-bg: linear-gradient(135deg, #1d9bf0 0%, #7c5cf0 50%, #00ba7c 100%) !important;
-        --report-header-text: #ffffff !important;
-        --report-accent: #1d9bf0 !important;
-        --report-accent-2: #7c5cf0 !important;
-        --report-accent-3: #00ba7c !important;
-        --report-accent-soft: #e8f5fe !important;
-        --report-motto-bg: linear-gradient(90deg, #eaf3ff, #f0ecff, #e6f9f5) !important;
-        --table-cell-bg: rgba(255, 255, 255, 0.75) !important;
-        --table-header-bg: linear-gradient(90deg, #0f1419, #1d9bf0 60%, #7c5cf0) !important;
-        --table-header-text: #ffffff !important;
-        --total-row-bg: rgba(232, 245, 254, 0.9) !important;
-        --avg-row-bg: rgba(214, 228, 255, 0.9) !important;
-        --mark-up-bg: rgba(0, 186, 124, 0.08) !important;
-        --mark-down-bg: rgba(244, 33, 46, 0.08) !important;
-        --mark-same-bg: rgba(255, 173, 31, 0.08) !important;
-        --feedback-bg: rgba(255, 255, 255, 0.75) !important;
+    .a4-report::before {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
     }
 
     .report-header,
@@ -1123,331 +1065,969 @@ body[data-theme="dark"] .average-row {
     .mark-down,
     .mark-same,
     .feedback-box,
-    .motto-strip {
+    .motto-strip,
+    .mark-rubric,
+    .points-badge,
+    .points-row td,
+    .total-row td,
+    .average-row td,
+    .grade-item,
+    .report-count,
+    .scale-notice {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
     }
 
-    .marks-table td,
-    .subject-cell,
-    .remark-cell,
-    .feedback-box {
-        background: rgba(255, 255, 255, 0.75) !important;
+    .report-header {
+        background: linear-gradient(120deg,#173b70,#2563eb 55%,#6554c0) !important;
+        color: #fff !important;
+        padding: 10px !important;
+        margin-bottom: 6px !important;
     }
 
-    .mark-score,
-    .remark-cell,
-    .total-row td,
-    .average-row td,
-    .total-row td strong,
-    .average-row td strong {
-        color: #0f1419 !important;
-        font-weight: 800 !important;
+    .report-header h4,
+    .report-header p,
+    .report-header strong,
+    .report-title,
+    .generated-info {
+        color: #fff !important;
     }
 
-    .marks-table th,
+    .report-header h4 {
+        font-size: 17px !important;
+    }
+
+    .school-logo {
+        height: 38px !important;
+        margin-bottom: 4px !important;
+    }
+
+    .marks-table th {
+        background: linear-gradient(90deg,#172338,#1769aa 65%,#6554c0) !important;
+        color: #fff !important;
+        padding: 5px 2px !important;
+        font-size: 8px !important;
+    }
+
+    .marks-table {
+        margin-top: 6px !important;
+    }
+
     .marks-table td {
-        border-color: #c9d9ff !important;
+        padding: 4px 2px !important;
     }
-}
 
-/* ============================================================
-   RESPONSIVE (screen only)
-   ============================================================ */
+    .student-header {
+        padding: 6px 0 !important;
+    }
 
-@media (max-width: 900px) {
-    .a4-report {
-        width: 100%;
-        min-height: auto;
-        padding: 16px;
+    .student-avatar,
+    .no-avatar {
+        flex: 0 0 46px !important;
+        width: 46px !important;
+        height: 46px !important;
+        font-size: 17px !important;
+    }
+
+    .student-name {
+        font-size: 14px !important;
+    }
+
+    .stats-row {
+        margin: 8px 0 5px !important;
+    }
+
+    .stat-card {
+        padding: 6px 4px !important;
+    }
+
+    .stat-value {
+        font-size: 15px !important;
+    }
+
+    .feedback-section {
+        margin-top: 8px !important;
+        margin-bottom: 55px !important;
+    }
+
+    .feedback-box {
+        min-height: 30px !important;
+        padding: 5px 8px !important;
+    }
+
+    .signature-row {
+        margin: 8px 0 5px !important;
+        padding-top: 3px !important;
+    }
+
+    .signature-line {
+        height: 10px !important;
+    }
+
+    .marks-table tr,
+    .feedback-section,
+    .signature-row {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    .bottom-block {
+        position: absolute !important;
+        left: 7mm !important;
+        right: 7mm !important;
+        bottom: 3mm !important;
+        margin-top: 0 !important;
+        width: auto !important;
+        z-index: 2 !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    .motto-strip {
+        padding: 4px !important;
+        font-size: 8px !important;
+    }
+
+    .footer {
+        padding: 3px 0 1px !important;
+        font-size: 6px !important;
     }
 }
 </style>
 
+<div class="reports-page">
 
-<!-- ============================================================
-     FILTER PANEL
-============================================================ -->
+<!-- PRINT LOADER -->
+
+<div id="printAutoLoader"
+     class="print-loading-overlay no-print"
+     style="display:none;">
+
+    <div class="print-loading-spinner"></div>
+
+    <div class="print-loading-title">
+        Preparing reports...
+    </div>
+
+    <div class="print-loading-subtitle">
+        {{ filtered_reports|length }} reports ready
+    </div>
+</div>
+
+<!-- FILTER PANEL -->
 
 <div class="filter-panel no-print">
 
-    <h4>
-        📊 Class Reports
-        <span>Analytics</span>
-    </h4>
+    <div class="filter-heading">
 
-    <form method="get" class="row g-3 align-items-end">
+        <div class="filter-title-group">
 
-        <div class="col-md-3">
-            <label for="id_year" class="visually-hidden">Academic Year</label>
-            <select name="year" id="id_year" class="form-select">
-                <option value="">Year</option>
+            <div class="filter-icon">
+                <i class="bi bi-bar-chart-line-fill"></i>
+            </div>
+
+            <div>
+                <h4>Class Academic Reports</h4>
+                <p class="filter-subtitle">
+                    View, filter and print student academic performance.
+                </p>
+            </div>
+
+        </div>
+
+        <span class="report-count">
+            <i class="bi bi-people-fill"></i>
+            {{ filtered_reports|length }} Students
+        </span>
+
+    </div>
+
+    <form method="get" class="filter-grid">
+
+        <div class="filter-field">
+
+            <label for="id_year">
+                <i class="bi bi-calendar3"></i>
+                Academic Year
+            </label>
+
+            <select name="year" id="id_year">
+
                 {% for y in years %}
-                    <option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>{{ y }}</option>
+                    <option value="{{ y }}"
+                        {% if selected_year == y %}selected{% endif %}>
+                        {{ y }}
+                    </option>
                 {% endfor %}
+
             </select>
+
         </div>
 
-        <div class="col-md-3">
-            <label for="id_term" class="visually-hidden">Academic Term</label>
-            <select name="term" id="id_term" class="form-select">
+        <div class="filter-field">
+
+            <label for="id_term">
+                <i class="bi bi-calendar-event"></i>
+                Academic Term
+            </label>
+
+            <select name="term" id="id_term">
+
                 <option value="">Select Term</option>
+
                 {% for term in terms %}
-                    <option value="{{ term.id }}" {% if selected_term_id == term.id %}selected{% endif %}>{{ term.term }}</option>
+                    <option value="{{ term.id }}"
+                        {% if selected_term_id == term.id %}selected{% endif %}>
+                        {{ term.term }}
+                    </option>
                 {% endfor %}
+
             </select>
+
         </div>
 
-        <div class="col-md-3">
-            <label for="id_class" class="visually-hidden">Class</label>
-            <select name="class" id="id_class" class="form-select">
+        <div class="filter-field">
+
+            <label for="id_class">
+                <i class="bi bi-mortarboard-fill"></i>
+                Class
+            </label>
+
+            <select name="class" id="id_class" required>
+
                 <option value="">Select Class</option>
+
                 {% for cls in classes %}
-                    <option value="{{ cls.id }}" {% if selected_class_id == cls.id %}selected{% endif %}>{{ cls.name }} {{ cls.stream }}</option>
+                    <option value="{{ cls.id }}"
+                        {% if selected_class_id == cls.id %}selected{% endif %}>
+                        {{ cls.name }} {{ cls.stream }}
+                    </option>
                 {% endfor %}
+
             </select>
+
         </div>
 
-        <div class="col-md-3">
+        <div>
             <button type="submit" class="btn-filter">
-                🔎 Filter Reports
+                <i class="bi bi-funnel-fill"></i>
+                Filter Reports
             </button>
         </div>
 
     </form>
 
-    <div class="mt-3 text-center">
-        <button type="button" onclick="printAllReports()" class="btn-print">
-            🖨️ Print All Reports
+    {% if grading_scale %}
+
+        <div class="scale-notice">
+            <i class="bi bi-check-circle-fill text-success"></i>
+            <strong>Active grading scale:</strong>
+            {{ grading_scale.name }} — {{ selected_year }}
+        </div>
+
+    {% else %}
+
+        <div class="scale-notice">
+            <i class="bi bi-exclamation-triangle-fill text-warning"></i>
+            No grading scale has been configured for {{ selected_year }}.
+        </div>
+
+    {% endif %}
+
+    <div class="print-actions">
+
+        <button type="button"
+                onclick="printAllReports()"
+                class="btn-print">
+
+            <i class="bi bi-printer-fill"></i>
+            Print All Reports
+
         </button>
+
     </div>
 
 </div>
 
+<!-- GRADING SCALE LEGEND -->
 
-<!-- ============================================================
-     REPORTS
-============================================================ -->
+{% if grade_bands %}
+
+<div class="grading-legend no-print">
+
+    <h6>
+        <i class="bi bi-award-fill text-primary"></i>
+        School Grading Scale
+    </h6>
+
+    <div class="grade-list">
+
+        {% for band in grade_bands %}
+
+            <div class="grade-item">
+
+                <span class="grade-code">
+                    {{ band.grade }}
+                </span>
+
+                <span class="grade-range">
+                    {{ band.minimum_score|floatformat:0 }}% –
+                    {{ band.maximum_score|floatformat:0 }}%
+                </span>
+
+                <span class="grade-points">
+                    {{ band.points }} pts
+                </span>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endif %}
+
+<!-- STUDENT REPORTS -->
 
 {% for report in filtered_reports %}
 
-<div class="a4-report">
+<article class="a4-report">
 
-    <!-- ================= HEADER ================= -->
+    <!-- SCHOOL HEADER -->
+
     <div class="report-header">
 
         {% if school.logo %}
-            <img src="{{ school.logo.url }}" class="school-logo" alt="School Logo">
+            <img
+                src="{{ school.logo.url }}"
+                class="school-logo"
+                alt="School Logo"
+                loading="eager"
+                decoding="async">
         {% endif %}
 
-        <h4>{{ school.name }}</h4>
-        <p><em>{{ school.motto }}</em></p>
+        <h4>
+            {{ school.name|default:"School Name" }}
+        </h4>
+
+        {% if school.motto %}
+            <p><em>{{ school.motto }}</em></p>
+        {% endif %}
+
         <p>
-            P.O BOX: {{ school.po_box|default:"N/A" }} &nbsp;|&nbsp;
-            Tel: {{ school.phone|default:"_________" }} &nbsp;|&nbsp;
-            Email: {{ school.email|default:"_________" }}
+            P.O BOX: {{ school.po_box|default:"N/A" }}
+            &nbsp;|&nbsp;
+            Tel: {{ school.phone|default:"N/A" }}
+            &nbsp;|&nbsp;
+            Email: {{ school.email|default:"N/A" }}
         </p>
 
-        <strong>ACADEMIC PROGRESS REPORT</strong>
+        <span class="report-title">
+            ACADEMIC PROGRESS REPORT
+        </span>
 
         <div class="generated-info">
-            <strong>Academic Year: {{ report.exam_year }}</strong> &nbsp;|&nbsp;
-            <strong>{{ report.exam_term }}</strong><br>
-            Generated on: {{ now|date:"D, d M Y" }} at {{ now|time:"H:i" }}
+
+            <strong>
+                Academic Year: {{ report.exam_year|default:"—" }}
+            </strong>
+
+            &nbsp;|&nbsp;
+
+            <strong>
+                {{ report.exam_term|default:"—" }}
+            </strong>
+
+            <br>
+
+            Generated:
+            {{ now|date:"D, d M Y" }}
+            at
+            {{ now|time:"H:i" }}
+
         </div>
 
     </div>
 
+    <!-- STUDENT DETAILS -->
 
-    <!-- ================= STUDENT ================= -->
     <div class="student-header">
 
         {% if report.student.photo %}
-            <img src="{{ report.student.photo.url }}" alt="{{ report.student.user.get_full_name }}" class="student-avatar">
+
+            <img
+                src="{{ report.student.photo.url }}"
+                alt="{{ report.student.user.get_full_name }}"
+                class="student-avatar"
+                loading="eager"
+                decoding="async">
+
         {% else %}
-            <div class="no-avatar">{{ report.student.user.get_full_name|first|upper }}</div>
+
+            <div class="no-avatar">
+                {{ report.student.user.get_full_name|first|upper|default:"S" }}
+            </div>
+
         {% endif %}
 
         <div class="student-info">
-            <div class="student-name">{{ report.student.user.get_full_name }}</div>
-            <p><strong>Grade:</strong> {{ school_class.name }}</p>
-            <p><strong>Facilitator:</strong> {{ report.facilitator.get_full_name|default:"—" }}</p>
+
+            <div class="student-name">
+                {{ report.student.user.get_full_name|default:report.student.user.username }}
+            </div>
+
+            <p>
+                <strong>Class:</strong>
+                {{ school_class.name }}
+                {{ school_class.stream }}
+            </p>
+
+            <p>
+                <strong>Facilitator:</strong>
+
+                {% if report.facilitator %}
+                    {{ report.facilitator.get_full_name|default:report.facilitator.username }}
+                {% else %}
+                    —
+                {% endif %}
+            </p>
+
         </div>
 
     </div>
 
+    <!-- SUMMARY CARDS -->
 
-    <!-- ================= STATS ================= -->
     <div class="stats-row">
 
         <div class="stat-card">
-            <div class="stat-value">{{ report.report_rows_with_trends|length }}</div>
+            <div class="stat-value">
+                {{ report.report_rows_with_trends|length }}
+            </div>
             Subjects
         </div>
 
         <div class="stat-card">
-            <div class="stat-value">{{ exams|length }}</div>
+            <div class="stat-value">
+                {{ exams|length }}
+            </div>
             Exams
         </div>
 
         <div class="stat-card">
-            <div class="stat-value">{{ report.overall_avg|floatformat:1 }}</div>
-            Average
+            <div class="stat-value">
+                {{ report.overall_avg|floatformat:1 }}%
+            </div>
+            Overall Average
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-value">
+
+                {% if exams %}
+
+                    {% widthratio report.total_points|default:0 exams|length 1 as mean_points %}
+                    {% widthratio report.total_max_points|default:0 exams|length 1 as mean_max %}
+
+                    {{ mean_points }}
+                    <small>/ {{ mean_max }}</small>
+
+                {% else %}
+
+                    0
+
+                {% endif %}
+
+            </div>
+
+            Mean Points / Exam
+
         </div>
 
     </div>
 
+    <!-- ACADEMIC MARKS TABLE -->
 
-    <!-- ================= MARKS TABLE ================= -->
-    <table class="marks-table">
+    {% with exam_count=exams|length %}
+
+    <table class="marks-table {% if exam_count >= 4 %}marks-table--dense{% elif exam_count == 3 %}marks-table--medium{% endif %}">
 
         <thead>
+
             <tr>
-                <th class="subject-col">Subject</th>
+
+                <th class="subject-col">
+                    Subject
+                </th>
+
                 {% for exam in exams %}
-                    <th class="exam-col">{{ exam.exam_type }}</th>
+
+                    <th class="exam-col"
+                        title="{{ exam.exam_type }} / {{ exam.max_mark }}">
+
+                        {{ exam.exam_type }}
+
+                        <br>
+
+                        <small>/ {{ exam.max_mark }}</small>
+
+                    </th>
+
                 {% endfor %}
-                <th class="remark-col">Remarks</th>
-                <th class="sign-col">Teacher Sign</th>
+
+                <th class="remark-col">
+                    Remarks
+                </th>
+
+                <th class="sign-col">
+                    Sign
+                </th>
+
             </tr>
+
         </thead>
 
         <tbody>
 
             {% for row in report.report_rows_with_trends %}
-            <tr>
-                <td class="subject-cell">{{ row.subject }}</td>
 
-                {% for mark in row.marks %}
-                <td class="{% if mark.trend == 'up' %}mark-up{% elif mark.trend == 'down' %}mark-down{% else %}mark-same{% endif %}">
-                    <span class="mark-display">
-                        <span class="mark-score">{{ mark.mark|default:"—" }}</span>
-                        <span class="mark-rubric {% if mark.mark >= 80 %}rb-ee{% elif mark.mark >= 60 %}rb-me{% elif mark.mark >= 40 %}rb-ae{% else %}rb-be{% endif %}">
-                            {% if mark.mark >= 80 %}E.E{% elif mark.mark >= 60 %}M.E{% elif mark.mark >= 40 %}A.E{% else %}B.E{% endif %}
-                        </span>
-                        <span class="mark-trend {% if mark.trend == 'up' %}trend-up{% elif mark.trend == 'down' %}trend-down{% else %}trend-stable{% endif %}">
-                            {% if mark.trend == 'up' %}↑{% elif mark.trend == 'down' %}↓{% else %}→{% endif %}
-                        </span>
-                    </span>
-                </td>
-                {% endfor %}
+                <tr>
 
-                <td class="remark-cell">{{ row.remarks }}</td>
-                <td></td>
-            </tr>
+                    <td class="subject-cell" title="{{ row.subject }}">
+                        {{ row.subject }}
+                    </td>
+
+                    {% for mark in row.marks %}
+
+                        <td class="
+                            {% if mark.trend == 'up' %}
+                                mark-up
+                            {% elif mark.trend == 'down' %}
+                                mark-down
+                            {% else %}
+                                mark-same
+                            {% endif %}
+                        ">
+
+                            <div class="mark-display">
+
+                                {% if mark.has_mark %}
+
+                                    <span class="mark-score">
+                                        {{ mark.percentage|floatformat:1 }}%
+                                    </span>
+
+                                    <span class="mark-rubric">
+                                        {{ mark.grade|default:"—" }}
+                                    </span>
+
+                                    {% if mark.points is not None %}
+
+                                        <span class="points-badge">
+                                            {{ mark.points }} pts
+                                        </span>
+
+                                    {% endif %}
+
+                                    {% if mark.trend == 'up' %}
+
+                                        <span class="mark-trend trend-up"
+                                              title="Improved">↑</span>
+
+                                    {% elif mark.trend == 'down' %}
+
+                                        <span class="mark-trend trend-down"
+                                              title="Declined">↓</span>
+
+                                    {% else %}
+
+                                        <span class="mark-trend trend-stable"
+                                              title="Maintained">→</span>
+
+                                    {% endif %}
+
+                                {% else %}
+
+                                    <span class="mark-score">—</span>
+
+                                {% endif %}
+
+                            </div>
+
+                            {% if mark.has_mark and mark.description %}
+
+                                <span class="mark-description">
+                                    {{ mark.description }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    {% endfor %}
+
+                    <td class="remark-cell">
+
+                        <div class="remark-text">
+                            {{ row.remarks|default:"—" }}
+                        </div>
+
+                    </td>
+
+                    <td></td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+                    <td colspan="{{ exams|length|add:3 }}">
+                        No subject records available.
+                    </td>
+                </tr>
+
             {% endfor %}
 
-            <!-- ================= TOTALS ================= -->
-            <tr class="total-row" style="background:rgba(232,245,254,0.9);">
+            <!-- TOTALS -->
+
+            <tr class="total-row">
+
                 <td>Totals</td>
+
                 {% for total in report.exam_totals %}
-                    <td><strong>{{ total }}</strong></td>
+
+                    <td>
+                        {{ total|floatformat:1 }}
+                    </td>
+
                 {% endfor %}
-                <td>—</td>
-                <td></td>
+
+                <td colspan="2">—</td>
+
             </tr>
 
-            <!-- ================= AVERAGES ================= -->
-            <tr class="average-row" style="background:rgba(214,228,255,0.9);">
-                <td>Averages</td>
+            <!-- PERCENTAGE AVERAGES -->
+
+            <tr class="average-row">
+
+                <td>Average (%)</td>
+
                 {% for avg in report.exam_averages %}
-                    <td><strong>{{ avg|floatformat:1 }}</strong></td>
+
+                    <td>
+                        {{ avg|floatformat:1 }}%
+                    </td>
+
                 {% endfor %}
-                <td>—</td>
-                <td></td>
+
+                <td colspan="2">—</td>
+
+            </tr>
+
+            <!-- TOTAL POINTS PER EXAM -->
+
+            <tr class="points-row">
+
+                <td>Total Points</td>
+
+                {% for pts, max_pts in report.exam_points_pairs %}
+
+                    <td>
+                        {{ pts }}
+                        <small>/ {{ max_pts }}</small>
+                    </td>
+
+                {% endfor %}
+
+                <td colspan="2">
+
+                    Grand Total:
+                    <strong>{{ report.total_points|default:0 }}</strong>
+                    / {{ report.total_max_points|default:0 }}
+
+                </td>
+
             </tr>
 
         </tbody>
 
     </table>
 
+    {% endwith %}
 
-    <!-- ================= FEEDBACK ================= -->
+    <!-- FEEDBACK -->
+
     <div class="feedback-section">
 
         <div>
+
             <strong>Overall Facilitator Remark</strong>
+
             <div class="feedback-box">
-                {{ report.overall_remark|default:"" }}
+                {{ report.overall_remark|default:"No overall remark available." }}
             </div>
+
         </div>
 
         <div>
+
             <strong>Headteacher Remarks</strong>
+
             <div class="feedback-box"></div>
+
         </div>
 
     </div>
 
+    <!-- SIGNATURES -->
 
-    <!-- ================= SIGNATURES ================= -->
     <div class="signature-row">
 
         <div class="signature-box">
-            <div class="signature-title">Class Teacher's Signature</div>
+
+            <div class="signature-title">
+                Class Teacher's Signature
+            </div>
+
             <div class="signature-line"></div>
+
         </div>
 
         <div class="signature-box">
-            <div class="signature-title">Headteacher's Signature</div>
+
+            <div class="signature-title">
+                Headteacher's Signature
+            </div>
+
             <div class="signature-line"></div>
+
         </div>
 
         <div class="signature-box">
-            <div class="signature-title">Parent's Signature</div>
+
+            <div class="signature-title">
+                Parent's Signature
+            </div>
+
             <div class="signature-line"></div>
+
         </div>
 
     </div>
 
+    <!-- FOOTER -->
 
-    <!-- ================= BOTTOM BLOCK (motto + footer) ================= -->
     <div class="bottom-block">
 
-        <!-- Motto strip — own row, above the footer -->
         {% if school.motto %}
-        <div class="motto-strip">
-            {{ school.motto }}
-        </div>
+
+            <div class="motto-strip">
+                {{ school.motto }}
+            </div>
+
         {% endif %}
 
-        <!-- Footer — each line on its own row -->
         <div class="footer">
 
-            <div>{{ school.name }} • {{ report.exam_year }}</div>
-            <div>Powered by SmartHub School Management System</div>
+            <div>
+                {{ school.name|default:"School" }}
+                •
+                {{ now|date:"Y" }}
+            </div>
+
+            <div>
+                Powered by SmartHub School Management System
+            </div>
+
             <div class="property-notice">
-                This document is the property of {{ school.name }}. If found, please return it to the school administration office or the class teacher.
+
+                This document is the property of
+                {{ school.name|default:"the school" }}.
+
+                If found, please return it to the school administration
+                office or the class teacher.
+
             </div>
 
         </div>
 
     </div>
 
-</div>
+</article>
 
 {% empty %}
 
 <div class="empty-state no-print">
-    <h5>📭 No reports found</h5>
-    <p style="color: var(--text-secondary); font-size: 14px; margin-top: 8px;">Adjust your filters and try again.</p>
+
+    <div class="empty-state-icon">
+        <i class="bi bi-file-earmark-bar-graph"></i>
+    </div>
+
+    <h5>No Reports Found</h5>
+
+    <p>
+        No student reports are available for the selected filters.
+        Please check the academic year, term and class.
+    </p>
+
 </div>
 
 {% endfor %}
 
+</div>
 
-<!-- ============================================================
-     JAVASCRIPT
-============================================================ -->
+<!-- PRINT JAVASCRIPT -->
 
 <script>
-function printAllReports() {
-    const reports = document.querySelectorAll('.a4-report');
-    reports.forEach(function(report) {
-        report.style.display = 'block';
-    });
-    window.print();
-}
+(function () {
+
+    "use strict";
+
+    let printing = false;
+
+    function waitForImage(img, timeout = 3500) {
+
+        if (img.complete) {
+            return Promise.resolve();
+        }
+
+        return new Promise(resolve => {
+
+            let completed = false;
+
+            const finish = () => {
+
+                if (completed) return;
+
+                completed = true;
+
+                clearTimeout(timer);
+
+                img.removeEventListener("load", finish);
+                img.removeEventListener("error", finish);
+
+                resolve();
+
+            };
+
+            const timer = setTimeout(finish, timeout);
+
+            img.addEventListener("load", finish, { once: true });
+            img.addEventListener("error", finish, { once: true });
+
+        });
+
+    }
+
+    async function printAllReports() {
+
+        if (printing) return;
+
+        const reports = document.querySelectorAll(".a4-report");
+
+        if (!reports.length) {
+            alert("There are no reports to print.");
+            return;
+        }
+
+        printing = true;
+
+        const overlay = document.createElement("div");
+
+        overlay.className = "print-loading-overlay no-print";
+
+        overlay.innerHTML = `
+            <div class="print-loading-spinner"></div>
+            <div class="print-loading-title">
+                Preparing reports for printing...
+            </div>
+            <div class="print-loading-subtitle">
+                ${reports.length} student reports
+            </div>
+        `;
+
+        document.body.appendChild(overlay);
+
+        try {
+
+            const images = Array.from(
+                document.querySelectorAll(".a4-report img")
+            );
+
+            images.forEach(img => {
+                img.loading = "eager";
+            });
+
+            await Promise.all([
+
+                ...images.map(img => waitForImage(img)),
+
+                document.fonts
+                    ? document.fonts.ready
+                    : Promise.resolve()
+
+            ]);
+
+            await new Promise(resolve => {
+
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(resolve);
+                });
+
+            });
+
+            overlay.remove();
+
+            window.print();
+
+        } catch (error) {
+
+            console.error("Print preparation error:", error);
+
+            overlay.remove();
+
+            window.print();
+
+        } finally {
+
+            printing = false;
+
+            if (overlay.isConnected) {
+                overlay.remove();
+            }
+
+        }
+
+    }
+
+    window.printAllReports = printAllReports;
+
+    function autoPrint() {
+
+        const params = new URLSearchParams(
+            window.location.search
+        );
+
+        if (params.get("print") === "1") {
+            printAllReports();
+        }
+
+    }
+
+    if (document.readyState === "complete") {
+
+        autoPrint();
+
+    } else {
+
+        window.addEventListener("load", autoPrint, { once: true });
+
+    }
+
+})();
 </script>
 
 {% endblock %}
+`

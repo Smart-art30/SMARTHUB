@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 {% load static %}
 
@@ -7,32 +8,23 @@
 
     <!-- HEADER -->
     <div class="print-header">
-
-        <!-- School Logo at the very top, fully centralized -->
         <div class="logo-wrapper">
             <img src="{% if school_logo_url %}{{ school_logo_url }}{% else %}{% static 'images/school_logo.png' %}{% endif %}"
-                 class="school-logo"
-                 alt="School Logo">
+                 class="school-logo" alt="School Logo">
         </div>
 
-        <!-- Header details row -->
         <div class="d-flex align-items-start flex-wrap header-details">
-
             <div class="flex-grow-1">
-
-                <h5 class="mb-1 exam-title">
-                    Marks Entry – {{ exam.name }}
-                </h5>
+                <h5 class="mb-1 exam-title">Marks Entry – {{ exam.name }}</h5>
 
                 <div class="exam-info">
                     <strong>{{ school_class }}</strong>
                 </div>
 
-                <!-- Term and Year side by side -->
-                <div class="exam-info d-flex gap-3">
+                <div class="exam-info d-flex gap-3 flex-wrap">
                     <span>Term: <strong>{{ exam.term|default:"—" }}</strong></span>
                     <span>Year: <strong>{{ exam.year|default:"—" }}</strong></span>
-                    <span>Max: <strong>{{ exam.max_mark }}</strong></span>
+                    <span>Maximum Mark: <strong>{{ exam.max_mark }}</strong></span>
                 </div>
 
                 <div class="exam-info">
@@ -49,2040 +41,1168 @@
                         {% endif %}
                     </strong>
                 </div>
-
             </div>
 
             <div class="ms-auto no-print d-flex align-items-center gap-2 flex-wrap">
-
-                <!-- BACK BUTTON -->
-                <button type="button"
-                        onclick="goBack()"
-                        class="btn btn-sm btn-outline-secondary me-1"
-                        title="Return to previous page">
+                <button type="button" onclick="goBack()" class="btn btn-sm btn-outline-secondary">
                     ← Back
                 </button>
 
-                <!-- ORIENTATION SELECTOR -->
                 <div class="orientation-selector">
                     <label for="orientationSelect">Orientation:</label>
-                    <select id="orientationSelect" aria-label="Print orientation">
+                    <select id="orientationSelect">
                         <option value="portrait">Portrait</option>
                         <option value="landscape" selected>Landscape</option>
                     </select>
                 </div>
 
-                <button onclick="printWithOrientation()"
-                        class="btn btn-sm btn-outline-dark me-1">
+                <button type="button" onclick="printWithOrientation()" class="btn btn-sm btn-outline-dark">
                     🖨 Print
                 </button>
 
-                <button onclick="printWithOrientation()"
-                        class="btn btn-sm btn-outline-primary">
+                <button type="button" onclick="printWithOrientation()" class="btn btn-sm btn-outline-primary">
                     ⬇ PDF
                 </button>
-
             </div>
-
         </div>
-
     </div>
 
     <!-- WATERMARKS -->
-    <img src="{% static 'images/school_logo.png' %}"
-         class="watermark diagonal-1">
+    <img src="{% static 'images/school_logo.png' %}" class="watermark diagonal-1" alt="">
+    <img src="{% static 'images/school_logo.png' %}" class="watermark diagonal-2" alt="">
+    <img src="{% static 'images/school_logo.png' %}" class="watermark horizontal-center" alt="">
 
-    <img src="{% static 'images/school_logo.png' %}"
-         class="watermark diagonal-2">
+    <!-- GRADING SCALE STATUS -->
+    {% if not grade_bands %}
+        <div class="alert alert-warning no-print">
+            <strong>No grading scale found.</strong>
+            No grading ranges have been configured for {{ exam.year }}.
+            Please configure the school's grading scale.
+        </div>
+    {% endif %}
 
-    <img src="{% static 'images/school_logo.png' %}"
-         class="watermark horizontal-center">
-
-    <!-- TABLE -->
+    <!-- MARKS TABLE -->
     <div class="table-responsive">
-
-        <table id="marks-table"
-               class="table table-bordered table-sm marks-table">
+        <table id="marks-table" class="table table-bordered table-sm marks-table">
 
             <thead>
-
-                <tr class="table-primary">
-
+                <tr>
                     <th style="width:2.5%">#</th>
-
-                    <th style="width:11%" class="text-start">
-                        Student
-                    </th>
+                    <th style="width:11%" class="text-start">Student</th>
 
                     {% for subject in subjects %}
-
                         <th style="width:{{ subject_col_width }}%"
                             class="subject-head"
                             title="{{ subject.short_name|default:subject.name }}">
                             {{ subject.short_name|default:subject.name|slice:":3" }}
                         </th>
-
                         <th style="width:2.5%">R</th>
-
                         <th style="width:3%">Pts</th>
-
                     {% endfor %}
 
                     <th style="width:4%">Total</th>
-
                     <th style="width:4%">Avg</th>
-
                     <th style="width:4%" class="total-pts-head">T-Pts</th>
-
                 </tr>
-
             </thead>
 
             <tbody>
-
                 {% for student in students %}
+                    <tr class="student-row">
+                        <td class="rank-cell enlarged-rank"></td>
 
-                <tr class="student-row">
+                        <td class="student-name" title="{{ student.user.get_full_name }}">
+                            {{ student.user.get_full_name }}
+                        </td>
 
-                    <td class="rank-cell enlarged-rank"></td>
+                        {% for item in student.marks_list %}
+                            <td class="mark-cell">
+                                <input type="number"
+                                       min="0"
+                                       max="{{ exam.max_mark }}"
+                                       step="any"
+                                       inputmode="decimal"
+                                       class="mark-input"
+                                       data-student-id="{{ student.id }}"
+                                       data-subject-id="{{ item.subject.id }}"
+                                       name="mark_{{ student.id }}_{{ item.subject.id }}"
+                                       value="{% if item.mark != None %}{{ item.mark }}{% endif %}"
+                                       aria-label="Mark for {{ student.user.get_full_name }} in {{ item.subject.name }}">
+                            </td>
 
-                    <td class="student-name">
-                        {{ student.user.get_full_name }}
-                    </td>
+                            <td class="rubric-cell">—</td>
+                            <td class="points-cell">—</td>
+                        {% endfor %}
 
-                    {% for item in student.marks_list %}
-
-                    <td class="mark-cell">
-
-                        <input type="number"
-                               min="0"
-                               max="{{ exam.max_mark }}"
-                               step="1"
-                               inputmode="numeric"
-                               class="mark-input"
-                               name="mark_{{ student.id }}_{{ item.subject.id }}"
-                               value="{% if item.mark %}{{ item.mark }}{% endif %}">
-
-                    </td>
-
-                    <td class="rubric-cell"></td>
-
-                    <td class="points-cell"></td>
-
-                    {% endfor %}
-
-                    <td class="total-cell"></td>
-
-                    <td class="avg-cell"></td>
-
-                    <td class="total-points-cell"></td>
-
-                </tr>
-
+                        <td class="total-cell"></td>
+                        <td class="avg-cell"></td>
+                        <td class="total-points-cell"></td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="100%" class="text-center py-4">
+                            No students found in this class.
+                        </td>
+                    </tr>
                 {% endfor %}
-
             </tbody>
 
             <tfoot>
-
-                <tr class="table-secondary">
-
-                    <th colspan="2">
-                        Class Total
-                    </th>
-
+                <tr>
+                    <th colspan="2">Class Total</th>
                     {% for subject in subjects %}
-
-                        <th class="subject-total"
-                            data-subject-id="{{ subject.id }}"></th>
-
+                        <th class="subject-total" data-subject-id="{{ subject.id }}"></th>
                         <th></th>
-
-                        <th class="subject-points-total"
-                            data-subject-id="{{ subject.id }}"></th>
-
+                        <th class="subject-points-total" data-subject-id="{{ subject.id }}"></th>
                     {% endfor %}
-
                     <th class="class-total"></th>
-
                     <th class="class-avg"></th>
-
                     <th class="class-total-points"></th>
-
                 </tr>
 
-                <tr class="table-secondary">
-
-                    <th colspan="2">
-                        Class Mean
-                    </th>
-
+                <tr>
+                    <th colspan="2">Class Mean</th>
                     {% for subject in subjects %}
-
-                        <th class="subject-mean"
-                            data-subject-id="{{ subject.id }}"></th>
-
+                        <th class="subject-mean" data-subject-id="{{ subject.id }}"></th>
                         <th></th>
-
-                        <th class="subject-points-mean"
-                            data-subject-id="{{ subject.id }}"></th>
-
+                        <th class="subject-points-mean" data-subject-id="{{ subject.id }}"></th>
                     {% endfor %}
-
                     <th class="class-total-mean"></th>
-
                     <th class="class-avg-mean"></th>
-
                     <th class="class-points-mean"></th>
-
                 </tr>
-
             </tfoot>
-
         </table>
-
     </div>
 
-    <!-- CBC/CBE LEGEND -->
+    <!-- DYNAMIC GRADING LEGEND -->
     <div class="rubric-legend mt-3">
-
         <h6 class="fw-bold mb-2">
-            CBC/CBE Performance Levels
+            School Grading Scale – {{ exam.year }}
         </h6>
 
-        <div class="legend-grid">
-
-            <div class="legend-item ee1">EE1 = 90–100 (8 pts)</div>
-            <div class="legend-item ee2">EE2 = 75–89 (7 pts)</div>
-            <div class="legend-item me1">ME1 = 58–74 (6 pts)</div>
-            <div class="legend-item me2">ME2 = 41–57 (5 pts)</div>
-            <div class="legend-item ae1">AE1 = 31–40 (4 pts)</div>
-            <div class="legend-item ae2">AE2 = 21–30 (3 pts)</div>
-            <div class="legend-item be1">BE1 = 11–20 (2 pts)</div>
-            <div class="legend-item be2">BE2 = 1–10 (1 pt)</div>
-
-        </div>
-
+        {% if grade_bands %}
+            <div class="legend-grid">
+                {% for band in grade_bands %}
+                    <div class="legend-item" title="{{ band.description|default:'' }}">
+                        <strong>{{ band.grade }}</strong>
+                        <span>{{ band.minimum_score }}–{{ band.maximum_score }}%</span>
+                        <span>{{ band.points|default:"—" }} pts</span>
+                        {% if band.description %}
+                            <small>{{ band.description }}</small>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-danger mb-0">
+                No grading bands are configured for this academic year.
+            </p>
+        {% endif %}
     </div>
 
     <!-- CHART -->
     <div class="chart-wrapper mt-4">
-
-        <h6 class="chart-title text-center fw-bold">
-            Subject Mean Scores
-        </h6>
-
+        <h6 class="chart-title text-center fw-bold">Subject Mean Scores</h6>
         <div class="chart-container">
             <canvas id="summaryChart"></canvas>
         </div>
-
     </div>
 
     <!-- FOOTER -->
-    <div class="mt-4 text-center">
-
+    <div class="mt-4 text-center page-footer">
         <p>
             <strong>School Motto:</strong>
             <strong class="school-motto">{{ school_motto|default:"—" }}</strong>
         </p>
-
-        <p>
-            Teacher Signature:
-            ____________________
-
-            Date:
-            ___________
-        </p>
-
+        <p>Teacher Signature: ____________________ &nbsp;&nbsp; Date: ___________</p>
     </div>
 
 </div>
 
+
 <style>
-
-/* ============================================================
-   THEME SYSTEM
-   ============================================================ */
-
 :root {
-    --brand-navy:    #1B2A4A;
-    --brand-steel:   #2E4A7D;
-    --brand-gold:    #B8860B;
-    --brand-ruby:    #8B1E3F;
-
-    --page-bg:       #F5F7FA;
-    --surface:       #FFFFFF;
-    --surface-alt:   #FAF7F0;
-    --table-head-bg: #1B2A4A;
-    --table-head-fg: #FFFFFF;
-    --table-foot-bg: #EEF1F6;
-
-    --text-primary:  #1B2A4A;
+    --brand-navy:#1B2A4A;
+    --brand-steel:#2E4A7D;
+    --brand-gold:#B8860B;
+    --page-bg:#F5F7FA;
+    --surface:#FFFFFF;
+    --surface-alt:#FAF7F0;
+    --table-head-bg:#1B2A4A;
+    --table-head-fg:#FFFFFF;
+    --table-foot-bg:#EEF1F6;
+    --text-primary:#1B2A4A;
     --text-secondary:#4A5568;
-    --text-muted:    #6B7280;
-
-    --border:        #8A93A6;
-    --border-soft:   #D6DCE5;
-    --shadow-sm:     0 1px 2px rgba(27,42,74,0.08);
-    --shadow-md:     0 2px 8px rgba(27,42,74,0.10);
-
-    --row-hover:     #D6E4F7;
-    --row-active:    #FFEFC2;
-    --input-focus:   #FFF8DC;
-    --input-invalid: #F8D7DA;
-
-    --wm-opacity:    0.05;
-    --wm-filter:     none;
-
-    color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-    html:not([data-theme="light"]):not([data-theme="dark"]) {
-        --brand-navy:    #C9D4E8;
-        --brand-steel:   #A9B8D4;
-        --brand-gold:    #E5C158;
-        --brand-ruby:    #E083A0;
-
-        --page-bg:       #0F1420;
-        --surface:       #161D2E;
-        --surface-alt:   #1B2337;
-        --table-head-bg: #0B1220;
-        --table-head-fg: #E6ECF6;
-        --table-foot-bg: #1B2337;
-
-        --text-primary:  #E6ECF6;
-        --text-secondary:#B4BFD3;
-        --text-muted:    #8A96AC;
-
-        --border:        #3A4560;
-        --border-soft:   #2A344A;
-        --shadow-sm:     0 1px 2px rgba(0,0,0,0.45);
-        --shadow-md:     0 2px 10px rgba(0,0,0,0.55);
-
-        --row-hover:     #2A3A5C;
-        --row-active:    #3A2E10;
-        --input-focus:   #2B2410;
-        --input-invalid: #4A1F27;
-
-        --wm-opacity:    0.06;
-        --wm-filter:     invert(1) brightness(1.6);
-
-        color-scheme: dark;
-    }
+    --border:#8A93A6;
+    --row-hover:#D6E4F7;
+    --row-active:#FFEFC2;
+    --input-focus:#FFF8DC;
+    --input-invalid:#F8D7DA;
+    --wm-opacity:.05;
 }
 
 html[data-theme="dark"],
-body[data-theme="dark"],
-html[data-theme="dark"] body {
-    --brand-navy:    #C9D4E8;
-    --brand-steel:   #A9B8D4;
-    --brand-gold:    #E5C158;
-    --brand-ruby:    #E083A0;
-
-    --page-bg:       #0F1420;
-    --surface:       #161D2E;
-    --surface-alt:   #1B2337;
-    --table-head-bg: #0B1220;
-    --table-head-fg: #E6ECF6;
-    --table-foot-bg: #1B2337;
-
-    --text-primary:  #E6ECF6;
+body[data-theme="dark"] {
+    --brand-navy:#C9D4E8;
+    --brand-steel:#A9B8D4;
+    --brand-gold:#E5C158;
+    --page-bg:#0F1420;
+    --surface:#161D2E;
+    --surface-alt:#1B2337;
+    --table-head-bg:#0B1220;
+    --table-head-fg:#E6ECF6;
+    --table-foot-bg:#1B2337;
+    --text-primary:#E6ECF6;
     --text-secondary:#B4BFD3;
-    --text-muted:    #8A96AC;
-
-    --border:        #3A4560;
-    --border-soft:   #2A344A;
-    --shadow-sm:     0 1px 2px rgba(0,0,0,0.45);
-    --shadow-md:     0 2px 10px rgba(0,0,0,0.55);
-
-    --row-hover:     #2A3A5C;
-    --row-active:    #3A2E10;
-    --input-focus:   #2B2410;
-    --input-invalid: #4A1F27;
-
-    --wm-opacity:    0.06;
-    --wm-filter:     invert(1) brightness(1.6);
-
-    color-scheme: dark;
+    --border:#3A4560;
+    --row-hover:#2A3A5C;
+    --row-active:#3A2E10;
+    --input-focus:#2B2410;
+    --input-invalid:#4A1F27;
+    --wm-opacity:.06;
 }
-
-html[data-theme="light"],
-body[data-theme="light"],
-html[data-theme="light"] body {
-    --brand-navy:    #1B2A4A;
-    --brand-steel:   #2E4A7D;
-    --brand-gold:    #B8860B;
-    --brand-ruby:    #8B1E3F;
-
-    --page-bg:       #F5F7FA;
-    --surface:       #FFFFFF;
-    --surface-alt:   #FAF7F0;
-    --table-head-bg: #1B2A4A;
-    --table-head-fg: #FFFFFF;
-    --table-foot-bg: #EEF1F6;
-
-    --text-primary:  #1B2A4A;
-    --text-secondary:#4A5568;
-    --text-muted:    #6B7280;
-
-    --border:        #8A93A6;
-    --border-soft:   #D6DCE5;
-    --shadow-sm:     0 1px 2px rgba(27,42,74,0.08);
-    --shadow-md:     0 2px 8px rgba(27,42,74,0.10);
-
-    --row-hover:     #D6E4F7;
-    --row-active:    #FFEFC2;
-    --input-focus:   #FFF8DC;
-    --input-invalid: #F8D7DA;
-
-    --wm-opacity:    0.05;
-    --wm-filter:     none;
-
-    color-scheme: light;
-}
-
-/* ===== BASE PAGE ===== */
 
 body {
-    background: var(--page-bg) !important;
-    color: var(--text-primary);
-    transition: background 0.25s ease, color 0.25s ease;
+    background:var(--page-bg)!important;
+    color:var(--text-primary);
 }
 
 .watermark-container {
-    position: relative;
-    min-height: 100vh;
-    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-    color: var(--text-primary);
+    position:relative;
+    min-height:100vh;
+    font-family:"Segoe UI",Arial,sans-serif;
+    color:var(--text-primary);
 }
 
-/* ===== SCHOOL LOGO (CENTRALIZED, TOP OF PAGE) ===== */
-
 .logo-wrapper {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    line-height: 0;
-    margin: 0 auto 12px auto;
-    padding-top: 4px;
-    width: 100%;
-    text-align: center;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    margin:0 auto 12px;
+    width:100%;
 }
 
 .school-logo {
-    display: block;
-    margin: 0 auto;
-    width: 100%;
-    max-width: 720px;
-    height: auto;
-    max-height: 110px;
-    object-fit: contain;
+    display:block;
+    width:100%;
+    max-width:720px;
+    max-height:110px;
+    height:auto;
+    object-fit:contain;
 }
-
-/* ===== WATERMARK ===== */
-
-.watermark {
-    position: fixed !important;
-    pointer-events: none;
-    z-index: 1;
-    filter: var(--wm-filter);
-}
-
-.diagonal-1 {
-    top: 15%;
-    left: 10%;
-    width: 280px;
-    opacity: var(--wm-opacity);
-    transform: rotate(-25deg);
-}
-
-.diagonal-2 {
-    top: 65%;
-    right: 10%;
-    width: 280px;
-    opacity: var(--wm-opacity);
-    transform: rotate(25deg);
-}
-
-.horizontal-center {
-    top: 45%;
-    left: 50%;
-    width: 320px;
-    opacity: calc(var(--wm-opacity) * 0.8);
-    transform: translateX(-50%);
-}
-
-/* ===== HEADER ===== */
 
 .print-header {
-    border-bottom: 2px solid var(--brand-navy);
-    padding-bottom: 8px;
-    margin-bottom: 12px;
-    transition: border-color 0.25s ease;
+    border-bottom:2px solid var(--brand-navy);
+    padding-bottom:8px;
+    margin-bottom:12px;
 }
 
 .exam-title {
-    font-weight: 700;
-    color: var(--brand-navy);
-    letter-spacing: 0.3px;
-    text-transform: uppercase;
-    font-size: 15px;
+    font-weight:900;
+    color:var(--brand-navy);
+    text-transform:uppercase;
+    font-size:15px;
 }
 
 .exam-info {
-    font-size: 11px;
-    color: var(--text-secondary);
-    line-height: 1.5;
+    font-size:11px;
+    color:var(--text-secondary);
+    line-height:1.5;
 }
 
-.exam-info strong {
-    font-weight: 700;
-    color: var(--text-primary);
+.exam-info strong {color:var(--text-primary);}
+
+.watermark {
+    position:fixed!important;
+    pointer-events:none;
+    z-index:0;
+    opacity:var(--wm-opacity);
 }
 
-/* ===== ORIENTATION SELECTOR ===== */
+.diagonal-1 {
+    top:15%;
+    left:10%;
+    width:280px;
+    transform:rotate(-25deg);
+}
+
+.diagonal-2 {
+    top:65%;
+    right:10%;
+    width:280px;
+    transform:rotate(25deg);
+}
+
+.horizontal-center {
+    top:45%;
+    left:50%;
+    width:320px;
+    transform:translateX(-50%);
+}
 
 .orientation-selector {
-    background: var(--surface-alt);
-    padding: 4px 10px;
-    border-radius: 4px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    border: 1px solid var(--border);
+    background:var(--surface-alt);
+    padding:4px 10px;
+    border-radius:4px;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    border:1px solid var(--border);
 }
 
 .orientation-selector label {
-    font-size: 12px;
-    font-weight: 600;
-    margin-right: 4px;
-    white-space: nowrap;
-    color: var(--brand-navy);
+    font-size:12px;
+    font-weight:700;
+    color:var(--brand-navy);
 }
 
 .orientation-selector select {
-    border-radius: 4px;
-    padding: 2px 8px;
-    font-size: 12px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text-primary);
-    cursor: pointer;
+    border-radius:4px;
+    padding:2px 8px;
+    font-size:12px;
+    border:1px solid var(--border);
+    background:var(--surface);
+    color:var(--text-primary);
 }
 
-/* ===== TABLE ===== */
-
 .marks-table {
-    font-size: 10px;
-    border-collapse: collapse;
-    background: var(--surface);
-    box-shadow: var(--shadow-sm);
-    color: var(--text-primary);
-    transition: background 0.25s ease, color 0.25s ease;
-    table-layout: fixed;
-    width: 100%;
+    width:100%;
+    table-layout:fixed;
+    border-collapse:collapse;
+    background:var(--surface);
+    color:var(--text-primary);
+    font-size:10px;
 }
 
 .marks-table th,
 .marks-table td {
-    border: 1px solid var(--border) !important;
-    vertical-align: middle;
-    padding: 3px 4px;
-    height: 30px;
-    background: var(--surface);
-    color: var(--text-primary);
+    border:1px solid var(--border)!important;
+    vertical-align:middle;
+    padding:3px 4px;
+    height:30px;
+    background:var(--surface);
+    color:var(--text-primary);
 }
 
-.marks-table thead tr {
-    background: var(--table-head-bg) !important;
-    color: var(--table-head-fg) !important;
-    font-weight: 600;
-    letter-spacing: 0.2px;
-    text-transform: uppercase;
-    font-size: 10px;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
+.marks-table thead th {
+    background:var(--table-head-bg)!important;
+    color:var(--table-head-fg)!important;
+    text-align:center;
+    font-size:10px;
+    font-weight:900;
+    text-transform:uppercase;
 }
 
-.marks-table thead tr th {
-    border: 1px solid var(--border) !important;
-    color: var(--table-head-fg) !important;
-    background: var(--table-head-bg) !important;
-    text-align: center;
+.marks-table thead th.subject-head {
+    white-space:normal;
+    overflow-wrap:anywhere;
+    line-height:1.1;
+    padding:2px 1px!important;
+    font-size:9px;
 }
 
-.marks-table thead tr th.subject-head {
-    white-space: normal;
-    word-break: break-word;
-    overflow-wrap: anywhere;
-    line-height: 1.1;
-    padding: 2px 1px !important;
-    font-size: 9px;
-    hyphens: auto;
-}
-
-.marks-table tfoot tr {
-    background: var(--table-foot-bg) !important;
-    color: var(--brand-navy) !important;
-    font-weight: 700;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-}
-
-.marks-table tfoot tr th {
-    background: var(--table-foot-bg) !important;
-    color: var(--brand-navy) !important;
-    border: 1px solid var(--border) !important;
+.marks-table tfoot th {
+    background:var(--table-foot-bg)!important;
+    color:var(--brand-navy)!important;
+    font-weight:900;
 }
 
 .student-name {
-    font-size: 11px;
-    font-weight: 600;
-    padding-left: 4px !important;
-    color: var(--brand-navy);
-    transition: color 0.15s ease;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size:11px;
+    font-weight:700;
+    padding-left:4px!important;
+    color:var(--brand-navy);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
 }
 
 .enlarged-rank {
-    font-size: 11px;
-    font-weight: 900 !important;
-    text-align: center;
-    color: var(--brand-steel);
-    transition: color 0.15s ease;
+    font-size:11px;
+    font-weight:900;
+    text-align:center;
+    color:var(--brand-steel);
 }
 
-.total-pts-head,
-.total-points-cell {
-    white-space: nowrap;
-    padding: 1px 2px !important;
-    font-size: 11px !important;
-    text-align: center;
-}
-
-/* ===== INPUT ===== */
+.student-row:hover td {background:var(--row-hover)!important;}
+.student-row.active-row td {background:var(--row-active)!important;}
 
 .mark-input {
-    width: 100%;
-    height: 26px;
-    border: none;
-    background: transparent;
-    text-align: center;
-    font-weight: 900 !important;
-    font-size: 13px;
-    color: var(--text-primary);
-    margin: 0 auto;
-    display: block;
-    transition: color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    width:100%;
+    height:26px;
+    border:none;
+    background:transparent;
+    text-align:center;
+    font-weight:900;
+    font-size:13px;
+    color:var(--text-primary);
+    display:block;
+    margin:0 auto;
+    appearance:textfield;
+    -moz-appearance:textfield;
 }
 
 .mark-input::-webkit-outer-spin-button,
 .mark-input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-}
-
-.mark-input {
-    -moz-appearance: textfield;
-    appearance: textfield;
+    -webkit-appearance:none;
+    margin:0;
 }
 
 .mark-input:focus {
-    background: var(--input-focus) !important;
-    outline: 2px solid var(--brand-gold);
+    background:var(--input-focus)!important;
+    outline:2px solid var(--brand-gold);
 }
 
-.mark-input.invalid {
-    background: var(--input-invalid) !important;
-}
+.mark-input.invalid {background:var(--input-invalid)!important;}
 
-/* ===== ROW HOVER ===== */
-
-.student-row {
-    transition: box-shadow 0.15s ease;
-}
-
-.student-row:hover td {
-    background: var(--row-hover) !important;
-}
-
-.student-row:hover {
-    box-shadow: inset 4px 0 0 0 var(--brand-gold),
-                0 2px 6px rgba(27, 42, 74, 0.12);
-    position: relative;
-    z-index: 2;
-}
-
-.student-row:hover .student-name,
-.student-row:hover .enlarged-rank,
-.student-row:hover .mark-input {
-    color: var(--brand-gold);
-}
-
-.student-row:hover .mark-input {
-    background: var(--input-focus);
-    border-radius: 2px;
-}
-
-.student-row:hover .mark-input:not(:focus) {
-    box-shadow: 0 0 0 1px var(--brand-gold) inset;
-}
-
-/* ===== ACTIVE ROW ===== */
-
-.student-row.active-row td {
-    background: var(--row-active) !important;
-    transition: background 0.3s ease;
-    position: relative;
-    overflow: hidden;
-}
-
-.student-row.active-row td::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: rgba(184, 134, 11, 0.18);
-    animation: rowSweep 0.35s forwards;
-    pointer-events: none;
-}
-
-@keyframes rowSweep {
-    from { left: -100%; }
-    to   { left: 0; }
-}
-
-/* ===== TOTALS ===== */
-
-.total-cell,
-.avg-cell,
-.points-cell,
-.total-points-cell,
-.subject-total,
-.subject-mean,
-.subject-points-total,
-.subject-points-mean,
-.class-total,
-.class-avg,
-.class-total-mean,
-.class-avg-mean,
-.class-total-points,
-.class-points-mean {
-    font-weight: 900 !important;
-    text-align: center;
-    font-size: 12px;
-    color: var(--brand-navy);
-}
-
-/* ===== RUBRIC CELLS ===== */
-
-.rubric-cell {
-    font-size: 10px;
-    font-weight: 900 !important;
-    text-align: center;
-    padding: 2px !important;
-    border: 1px solid var(--border) !important;
-    letter-spacing: 0.3px;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-}
-
-.rubric-cell.EE1 { background-color: #1E5631 !important; color: #ffffff !important; }
-.rubric-cell.EE2 { background-color: #4C9A2A !important; color: #ffffff !important; }
-.rubric-cell.ME1 { background-color: #1F4E79 !important; color: #ffffff !important; }
-.rubric-cell.ME2 { background-color: #A9C9E8 !important; color: #1B2A4A !important; }
-.rubric-cell.AE1 { background-color: #C99A2E !important; color: #ffffff !important; }
-.rubric-cell.AE2 { background-color: #F2E1B5 !important; color: #4A3B10 !important; }
-.rubric-cell.BE1 { background-color: #8B1E3F !important; color: #ffffff !important; }
-.rubric-cell.BE2 { background-color: #E3B7C4 !important; color: #5A0F27 !important; }
-
-@media (prefers-color-scheme: dark) {
-    html:not([data-theme="light"]):not([data-theme="dark"]) .rubric-cell.EE1 { background-color: #2A7043 !important; }
-    html:not([data-theme="light"]):not([data-theme="dark"]) .rubric-cell.EE2 { background-color: #5FB33C !important; }
-    html:not([data-theme="light"]):not([data-theme="dark"]) .rubric-cell.ME1 { background-color: #2A6094 !important; }
-    html:not([data-theme="light"]):not([data-theme="dark"]) .rubric-cell.ME2 { background-color: #7FA6C9 !important; color: #0F1420 !important; }
-    html:not([data-theme="light"]):not([data-theme="dark"]) .rubric-cell.AE1 { background-color: #D9AE45 !important; color: #0F1420 !important; }
-    html:not([data-theme="light"]):not([data-theme="dark"]) .rubric-cell.AE2 { background-color: #C8B487 !important; color: #2B2410 !important; }
-    html:not([data-theme="light"]):not([data-theme="dark"]) .rubric-cell.BE1 { background-color: #A62E52 !important; }
-    html:not([data-theme="light"]):not([data-theme="dark"]) .rubric-cell.BE2 { background-color: #C68A9A !important; color: #2B0A14 !important; }
-}
-
-html[data-theme="dark"] .rubric-cell.EE1 { background-color: #2A7043 !important; }
-html[data-theme="dark"] .rubric-cell.EE2 { background-color: #5FB33C !important; }
-html[data-theme="dark"] .rubric-cell.ME1 { background-color: #2A6094 !important; }
-html[data-theme="dark"] .rubric-cell.ME2 { background-color: #7FA6C9 !important; color: #0F1420 !important; }
-html[data-theme="dark"] .rubric-cell.AE1 { background-color: #D9AE45 !important; color: #0F1420 !important; }
-html[data-theme="dark"] .rubric-cell.AE2 { background-color: #C8B487 !important; color: #2B2410 !important; }
-html[data-theme="dark"] .rubric-cell.BE1 { background-color: #A62E52 !important; }
-html[data-theme="dark"] .rubric-cell.BE2 { background-color: #C68A9A !important; color: #2B0A14 !important; }
-
-body[data-theme="dark"] .rubric-cell.EE1 { background-color: #2A7043 !important; }
-body[data-theme="dark"] .rubric-cell.EE2 { background-color: #5FB33C !important; }
-body[data-theme="dark"] .rubric-cell.ME1 { background-color: #2A6094 !important; }
-body[data-theme="dark"] .rubric-cell.ME2 { background-color: #7FA6C9 !important; color: #0F1420 !important; }
-body[data-theme="dark"] .rubric-cell.AE1 { background-color: #D9AE45 !important; color: #0F1420 !important; }
-body[data-theme="dark"] .rubric-cell.AE2 { background-color: #C8B487 !important; color: #2B2410 !important; }
-body[data-theme="dark"] .rubric-cell.BE1 { background-color: #A62E52 !important; }
-body[data-theme="dark"] .rubric-cell.BE2 { background-color: #C68A9A !important; color: #2B0A14 !important; }
-
-/* ===== POINTS CELL ===== */
-
+.rubric-cell,
 .points-cell {
-    font-weight: 900 !important;
-    font-size: 12px;
-    letter-spacing: 0.3px;
-    border: 1px solid var(--border) !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
+    text-align:center;
+    font-size:10px;
+    font-weight:900;
+    padding:2px!important;
+    border:1px solid var(--border)!important;
+    -webkit-print-color-adjust:exact!important;
+    print-color-adjust:exact!important;
+    min-width:24px;
 }
 
-.points-cell.p-EE1 { background-color: #1E5631 !important; color: #ffffff !important; }
-.points-cell.p-EE2 { background-color: #4C9A2A !important; color: #ffffff !important; }
-.points-cell.p-ME1 { background-color: #1F4E79 !important; color: #ffffff !important; }
-.points-cell.p-ME2 { background-color: #A9C9E8 !important; color: #1B2A4A !important; }
-.points-cell.p-AE1 { background-color: #C99A2E !important; color: #ffffff !important; }
-.points-cell.p-AE2 { background-color: #F2E1B5 !important; color: #4A3B10 !important; }
-.points-cell.p-BE1 { background-color: #8B1E3F !important; color: #ffffff !important; }
-.points-cell.p-BE2 { background-color: #E3B7C4 !important; color: #5A0F27 !important; }
+/* Configured grade colours */
+.rubric-cell.EE1,.points-cell.p-EE1 {background:#1E5631!important;color:#fff!important;}
+.rubric-cell.EE2,.points-cell.p-EE2 {background:#4C9A2A!important;color:#fff!important;}
+.rubric-cell.ME1,.points-cell.p-ME1 {background:#1F4E79!important;color:#fff!important;}
+.rubric-cell.ME2,.points-cell.p-ME2 {background:#A9C9E8!important;color:#1B2A4A!important;}
+.rubric-cell.AE1,.points-cell.p-AE1 {background:#C99A2E!important;color:#fff!important;}
+.rubric-cell.AE2,.points-cell.p-AE2 {background:#F2E1B5!important;color:#4A3B10!important;}
+.rubric-cell.BE1,.points-cell.p-BE1 {background:#8B1E3F!important;color:#fff!important;}
+.rubric-cell.BE2,.points-cell.p-BE2 {background:#E3B7C4!important;color:#5A0F27!important;}
 
-@media (prefers-color-scheme: dark) {
-    html:not([data-theme="light"]):not([data-theme="dark"]) .points-cell.p-EE1 { background-color: #2A7043 !important; }
-    html:not([data-theme="light"]):not([data-theme="dark"]) .points-cell.p-EE2 { background-color: #5FB33C !important; }
-    html:not([data-theme="light"]):not([data-theme="dark"]) .points-cell.p-ME1 { background-color: #2A6094 !important; }
-    html:not([data-theme="light"]):not([data-theme="dark"]) .points-cell.p-ME2 { background-color: #7FA6C9 !important; color: #0F1420 !important; }
-    html:not([data-theme="light"]):not([data-theme="dark"]) .points-cell.p-AE1 { background-color: #D9AE45 !important; color: #0F1420 !important; }
-    html:not([data-theme="light"]):not([data-theme="dark"]) .points-cell.p-AE2 { background-color: #C8B487 !important; color: #2B2410 !important; }
-    html:not([data-theme="light"]):not([data-theme="dark"]) .points-cell.p-BE1 { background-color: #A62E52 !important; }
-    html:not([data-theme="light"]):not([data-theme="dark"]) .points-cell.p-BE2 { background-color: #C68A9A !important; color: #2B0A14 !important; }
+.rubric-cell.custom-grade,
+.points-cell.custom-grade {
+    background:#E8EDF5!important;
+    color:#1B2A4A!important;
 }
 
-html[data-theme="dark"] .points-cell.p-EE1 { background-color: #2A7043 !important; }
-html[data-theme="dark"] .points-cell.p-EE2 { background-color: #5FB33C !important; }
-html[data-theme="dark"] .points-cell.p-ME1 { background-color: #2A6094 !important; }
-html[data-theme="dark"] .points-cell.p-ME2 { background-color: #7FA6C9 !important; color: #0F1420 !important; }
-html[data-theme="dark"] .points-cell.p-AE1 { background-color: #D9AE45 !important; color: #0F1420 !important; }
-html[data-theme="dark"] .points-cell.p-AE2 { background-color: #C8B487 !important; color: #2B2410 !important; }
-html[data-theme="dark"] .points-cell.p-BE1 { background-color: #A62E52 !important; }
-html[data-theme="dark"] .points-cell.p-BE2 { background-color: #C68A9A !important; color: #2B0A14 !important; }
-
-body[data-theme="dark"] .points-cell.p-EE1 { background-color: #2A7043 !important; }
-body[data-theme="dark"] .points-cell.p-EE2 { background-color: #5FB33C !important; }
-body[data-theme="dark"] .points-cell.p-ME1 { background-color: #2A6094 !important; }
-body[data-theme="dark"] .points-cell.p-ME2 { background-color: #7FA6C9 !important; color: #0F1420 !important; }
-body[data-theme="dark"] .points-cell.p-AE1 { background-color: #D9AE45 !important; color: #0F1420 !important; }
-body[data-theme="dark"] .points-cell.p-AE2 { background-color: #C8B487 !important; color: #2B2410 !important; }
-body[data-theme="dark"] .points-cell.p-BE1 { background-color: #A62E52 !important; }
-body[data-theme="dark"] .points-cell.p-BE2 { background-color: #C68A9A !important; color: #2B0A14 !important; }
-
-/* ===== TOTAL PTS ===== */
-
-.total-points-cell {
-    font-weight: 900 !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-}
-.total-points-cell.tp-high     { background-color: #1E5631 !important; color: #ffffff !important; }
-.total-points-cell.tp-mid-high { background-color: #4C9A2A !important; color: #ffffff !important; }
-.total-points-cell.tp-mid      { background-color: #1F4E79 !important; color: #ffffff !important; }
-.total-points-cell.tp-mid-low  { background-color: #C99A2E !important; color: #ffffff !important; }
-.total-points-cell.tp-low      { background-color: #8B1E3F !important; color: #ffffff !important; }
-
-@media (prefers-color-scheme: dark) {
-    html:not([data-theme="light"]):not([data-theme="dark"]) .total-points-cell.tp-high     { background-color: #2A7043 !important; }
-    html:not([data-theme="light"]):not([data-theme="dark"]) .total-points-cell.tp-mid-high { background-color: #5FB33C !important; }
-    html:not([data-theme="light"]):not([data-theme="dark"]) .total-points-cell.tp-mid      { background-color: #2A6094 !important; }
-    html:not([data-theme="light"]):not([data-theme="dark"]) .total-points-cell.tp-mid-low  { background-color: #D9AE45 !important; color: #0F1420 !important; }
-    html:not([data-theme="light"]):not([data-theme="dark"]) .total-points-cell.tp-low      { background-color: #A62E52 !important; }
+.total-cell,.avg-cell,.total-points-cell,
+.subject-total,.subject-mean,
+.subject-points-total,.subject-points-mean,
+.class-total,.class-avg,.class-total-mean,
+.class-avg-mean,.class-total-points,.class-points-mean {
+    text-align:center;
+    font-weight:900!important;
+    font-size:11px;
 }
 
-html[data-theme="dark"] .total-points-cell.tp-high     { background-color: #2A7043 !important; }
-html[data-theme="dark"] .total-points-cell.tp-mid-high { background-color: #5FB33C !important; }
-html[data-theme="dark"] .total-points-cell.tp-mid      { background-color: #2A6094 !important; }
-html[data-theme="dark"] .total-points-cell.tp-mid-low  { background-color: #D9AE45 !important; color: #0F1420 !important; }
-html[data-theme="dark"] .total-points-cell.tp-low      { background-color: #A62E52 !important; }
-
-body[data-theme="dark"] .total-points-cell.tp-high     { background-color: #2A7043 !important; }
-body[data-theme="dark"] .total-points-cell.tp-mid-high { background-color: #5FB33C !important; }
-body[data-theme="dark"] .total-points-cell.tp-mid      { background-color: #2A6094 !important; }
-body[data-theme="dark"] .total-points-cell.tp-mid-low  { background-color: #D9AE45 !important; color: #0F1420 !important; }
-body[data-theme="dark"] .total-points-cell.tp-low      { background-color: #A62E52 !important; }
-
-/* ===== LEGEND ===== */
+.total-points-cell.tp-high {background:#1E5631!important;color:#fff!important;}
+.total-points-cell.tp-mid-high {background:#4C9A2A!important;color:#fff!important;}
+.total-points-cell.tp-mid {background:#1F4E79!important;color:#fff!important;}
+.total-points-cell.tp-mid-low {background:#C99A2E!important;color:#fff!important;}
+.total-points-cell.tp-low {background:#8B1E3F!important;color:#fff!important;}
 
 .rubric-legend {
-    border: 1px solid var(--border);
-    background: var(--surface-alt);
-    border-radius: 4px;
-    padding: 10px 12px;
-    margin-top: 15px;
-    color: var(--text-primary);
-    transition: background 0.25s ease, border-color 0.25s ease;
+    border:1px solid var(--border);
+    background:var(--surface-alt);
+    border-radius:4px;
+    padding:10px 12px;
+    color:var(--text-primary);
 }
 
 .rubric-legend h6 {
-    color: var(--brand-navy);
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    font-size: 11px;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 4px;
+    color:var(--brand-navy);
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    font-size:11px;
+    border-bottom:1px solid var(--border);
+    padding-bottom:5px;
 }
 
 .legend-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    margin-top: 8px;
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+    margin-top:8px;
 }
 
 .legend-item {
-    padding: 7px 8px;
-    text-align: center;
-    border-radius: 3px;
-    font-size: 11px;
-    font-weight: 700;
-    border: 1px solid var(--border);
-    letter-spacing: 0.2px;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
+    padding:8px;
+    text-align:center;
+    border-radius:4px;
+    font-size:11px;
+    font-weight:700;
+    border:1px solid var(--border);
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+    overflow-wrap:anywhere;
 }
 
-.legend-item.ee1 { background-color: #1E5631 !important; color: #ffffff !important; }
-.legend-item.ee2 { background-color: #4C9A2A !important; color: #ffffff !important; }
-.legend-item.me1 { background-color: #1F4E79 !important; color: #ffffff !important; }
-.legend-item.me2 { background-color: #A9C9E8 !important; color: #1B2A4A !important; }
-.legend-item.ae1 { background-color: #C99A2E !important; color: #ffffff !important; }
-.legend-item.ae2 { background-color: #F2E1B5 !important; color: #4A3B10 !important; }
-.legend-item.be1 { background-color: #8B1E3F !important; color: #ffffff !important; }
-.legend-item.be2 { background-color: #E3B7C4 !important; color: #5A0F27 !important; }
-
-/* ===== CHART ===== */
+.legend-item small {font-size:9px;font-weight:500;}
 
 .chart-wrapper {
-    width: 100%;
-    overflow-x: auto;
-    page-break-inside: avoid;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 12px 8px 8px 8px;
-    background: var(--surface);
-    transition: background 0.25s ease, border-color 0.25s ease;
+    width:100%;
+    overflow-x:auto;
+    page-break-inside:avoid;
+    border:1px solid var(--border);
+    border-radius:4px;
+    padding:12px 8px;
+    background:var(--surface);
 }
 
 .chart-title {
-    color: var(--brand-navy);
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    font-size: 12px;
-    margin-bottom: 6px;
+    color:var(--brand-navy);
+    text-transform:uppercase;
+    font-size:12px;
 }
 
 .chart-container {
-    position: relative;
-    width: 100%;
-    min-width: 900px;
-    height: 340px;
-    margin: auto;
+    position:relative;
+    width:100%;
+    min-width:900px;
+    height:340px;
+    margin:auto;
 }
 
 .chart-container canvas {
-    width: 100% !important;
-    height: 100% !important;
+    width:100%!important;
+    height:100%!important;
 }
 
-/* ===== FOOTER ===== */
-
-.container-fluid > .mt-4.text-center {
-    border-top: 1px solid var(--border);
-    padding-top: 12px;
-    color: var(--text-secondary);
-    font-size: 12px;
+.page-footer {
+    border-top:1px solid var(--border);
+    padding-top:12px;
+    color:var(--text-secondary);
+    font-size:12px;
 }
-
-/* ===== SCHOOL MOTTO (BOLD) ===== */
 
 .school-motto {
-    font-weight: 900 !important;
-    color: var(--brand-navy);
-    letter-spacing: 0.3px;
+    font-weight:900!important;
+    color:var(--brand-navy);
 }
 
-/* ===== BOOTSTRAP BUTTON OVERRIDES ===== */
-
-.btn-outline-dark {
-    color: var(--brand-navy);
-    border-color: var(--brand-navy);
+@media(max-width:768px) {
+    .school-logo {max-width:100%;max-height:80px;}
+    .legend-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
 }
-.btn-outline-dark:hover {
-    background: var(--brand-navy);
-    color: var(--surface);
-}
-.btn-outline-primary {
-    color: var(--brand-steel);
-    border-color: var(--brand-steel);
-}
-.btn-outline-primary:hover {
-    background: var(--brand-steel);
-    color: var(--surface);
-}
-.btn-outline-secondary {
-    color: var(--text-secondary);
-    border-color: var(--border);
-}
-.btn-outline-secondary:hover {
-    background: var(--text-secondary);
-    color: var(--surface);
-}
-
-/* ============================================================
-   FORCE BOLD NUMBERS EVERYWHERE
-   ============================================================ */
-
-.marks-table td,
-.marks-table th,
-.marks-table tfoot th,
-.mark-input,
-.rubric-cell,
-.points-cell,
-.total-cell,
-.avg-cell,
-.total-points-cell,
-.enlarged-rank,
-.subject-total,
-.subject-mean,
-.subject-points-total,
-.subject-points-mean,
-.class-total,
-.class-avg,
-.class-total-mean,
-.class-avg-mean,
-.class-total-points,
-.class-points-mean {
-    font-weight: 900 !important;
-}
-
-/* ===== RESPONSIVE LOGO (SCREEN) ===== */
-
-@media (max-width: 992px) {
-    .school-logo {
-        max-width: 600px;
-        max-height: 95px;
-    }
-}
-
-@media (max-width: 768px) {
-    .school-logo {
-        max-width: 100%;
-        max-height: 80px;
-    }
-    .legend-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media (max-width: 480px) {
-    .school-logo {
-        max-height: 60px;
-    }
-}
-
-/* ============================================================
-   PRINT — ORIENTATION IS INJECTED DYNAMICALLY BY JS
-   ============================================================ */
 
 @media print {
+    @page {margin:8mm;}
 
-    :root,
-    html,
-    body,
-    html[data-theme="dark"],
-    body[data-theme="dark"],
-    html[data-theme="dark"] body,
-    html[data-theme="light"],
-    body[data-theme="light"],
-    html[data-theme="light"] body {
-        --brand-navy:    #1B2A4A !important;
-        --brand-steel:   #2E4A7D !important;
-        --brand-gold:    #B8860B !important;
-        --brand-ruby:    #8B1E3F !important;
-
-        --page-bg:       #ffffff !important;
-        --surface:       #ffffff !important;
-        --surface-alt:   #f8f9fa !important;
-        --table-head-bg: #1B2A4A !important;
-        --table-head-fg: #ffffff !important;
-        --table-foot-bg: #EEF1F6 !important;
-
-        --text-primary:  #000000 !important;
-        --text-secondary:#333333 !important;
-        --text-muted:    #555555 !important;
-
-        --border:        #666666 !important;
-        --border-soft:   #CCCCCC !important;
-        --shadow-sm:     none !important;
-        --shadow-md:     none !important;
-
-        --row-hover:     transparent !important;
-        --row-active:    #FFF6D6 !important;
-        --input-focus:   #FFF8DC !important;
-        --input-invalid: #F8D7DA !important;
-
-        --wm-opacity:    0.04 !important;
-        --wm-filter:     none !important;
-
-        color-scheme: light !important;
+    html,body,.watermark-container,.container-fluid,
+    .table-responsive,.chart-wrapper,.rubric-legend {
+        background:#fff!important;
+        color:#000!important;
     }
 
-    html,
-    body,
-    .watermark-container,
-    .container-fluid,
-    .table-responsive,
-    .chart-wrapper,
-    .rubric-legend {
-        background: #ffffff !important;
-        color: #000000 !important;
+    .no-print,nav,.navbar,.sidebar,.topbar,.header,
+    .main-header,.orientation-selector {
+        display:none!important;
     }
 
-    .marks-table,
-    .marks-table th,
-    .marks-table td,
-    .marks-table tbody tr,
-    .marks-table tbody td {
-        background: #ffffff !important;
-        color: #000000 !important;
+    body,.container-fluid {
+        margin:0!important;
+        padding:0!important;
+        width:100%!important;
+        max-width:100%!important;
     }
 
-    .marks-table thead tr,
-    .marks-table thead tr th {
-        background: var(--table-head-bg) !important;
-        color: var(--table-head-fg) !important;
-    }
-    .marks-table tfoot tr,
-    .marks-table tfoot tr th {
-        background: var(--table-foot-bg) !important;
-        color: var(--brand-navy) !important;
+    .table-responsive {overflow:visible!important;width:100%!important;}
+    .marks-table {width:100%!important;max-width:100%!important;}
+    .marks-table thead {display:table-header-group;}
+    .marks-table tfoot {display:table-footer-group;}
+    .marks-table tr {page-break-inside:avoid;}
+
+    .marks-table th,.marks-table td,
+    .rubric-cell,.points-cell,.total-points-cell,
+    .legend-item {
+        -webkit-print-color-adjust:exact!important;
+        print-color-adjust:exact!important;
     }
 
-    .mark-input,
-    .mark-input:focus,
-    .mark-input.invalid,
-    .student-row:hover .mark-input,
-    .student-row:hover .mark-input:not(:focus) {
-        background: transparent !important;
-        color: #000000 !important;
-        box-shadow: none !important;
-        outline: none !important;
-    }
-
-    .student-row,
-    .student-row td,
-    .student-row:hover,
-    .student-row:hover td,
-    .student-row.active-row td {
-        background: #ffffff !important;
-        box-shadow: none !important;
-    }
-    .student-row.active-row td::after { display: none !important; }
-
-    .watermark {
-        opacity: 0.04 !important;
-        filter: none !important;
-    }
-
-    @page {
-        margin: 8mm;
-    }
-
-    .no-print,
-    nav,
-    .navbar,
-    .sidebar,
-    .topbar,
-    .header,
-    .main-header,
-    .brand-logo,
-    .logo,
-    .navbar-brand,
-    .smart-hub-logo,
-    .smart-header,
-    .orientation-selector {
-        display: none !important;
-    }
-
-    body,
-    .container-fluid {
-        margin: 0 !important;
-        padding: 0 !important;
-        width: 100% !important;
-        max-width: 100% !important;
-    }
-
-    .table-responsive {
-        overflow: visible !important;
-        width: 100% !important;
-    }
-
-    .marks-table {
-        width: 100% !important;
-        max-width: 100% !important;
-    }
-
-    .marks-table thead { display: table-header-group; }
-    .marks-table tfoot { display: table-footer-group; }
-    .marks-table tr    { page-break-inside: avoid; }
-
-    .mark-input:focus {
-        background: transparent !important;
-        outline: none !important;
-        box-shadow: none !important;
-    }
-
-    .watermark {
-        position: fixed !important;
-        opacity: 0.04 !important;
-        z-index: 1;
-    }
+    .watermark {opacity:.04!important;}
 
     .chart-wrapper {
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-        margin-top: 8px !important;
-        border: 1px solid #999 !important;
-        padding: 6px 4px !important;
-    }
-
-    .chart-title {
-        font-size: 10px !important;
+        page-break-inside:avoid!important;
+        break-inside:avoid!important;
     }
 
     .chart-container {
-        position: relative !important;
-        min-width: 0 !important;
-        width: 100% !important;
-        height: 220px !important;
+        min-width:0!important;
+        width:100%!important;
+        height:220px!important;
     }
 
-    .chart-container canvas {
-        display: block !important;
-        width: 100% !important;
-        height: 100% !important;
-        max-width: 100% !important;
-    }
-
-    .legend-item,
-    .rubric-cell,
-    .points-cell,
-    .total-points-cell,
-    .marks-table thead tr,
-    .marks-table thead tr th,
-    .marks-table tfoot tr,
-    .marks-table tfoot th {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-    }
-
-    .school-motto {
-        font-weight: 900 !important;
-        color: #000000 !important;
-    }
-
-    .logo-wrapper {
-        display: flex !important;
-        justify-content: center !important;
-        align-items: center !important;
-        width: 100% !important;
-        margin: 0 auto 10px auto !important;
-        text-align: center !important;
-    }
-
-    .school-logo {
-        margin: 0 auto !important;
-        display: block !important;
-    }
+    .chart-container canvas {max-width:100%!important;}
+    .school-logo {max-width:70%!important;max-height:70px!important;}
 }
 
-@media print and (orientation: portrait) {
-
-    .logo-wrapper {
-        margin-bottom: 6px !important;
+@media print and (orientation:portrait) {
+    .marks-table {font-size:8px!important;table-layout:fixed!important;}
+    .marks-table th,.marks-table td {
+        padding:1px 2px!important;
+        font-size:8px!important;
+        height:auto!important;
     }
-
-    .school-logo {
-        width: 100% !important;
-        max-width: 70% !important;
-        height: auto !important;
-        max-height: 70px !important;
-        object-fit: contain !important;
+    .marks-table thead th {
+        font-size:7px!important;
+        word-break:break-word!important;
     }
-
-    .marks-table {
-        font-size: 8px !important;
-        table-layout: fixed !important;
-    }
-
-    .marks-table thead tr th {
-        font-size: 7.5px !important;
-        padding: 1px 1px !important;
-        line-height: 1.05 !important;
-        white-space: normal !important;
-        word-break: break-word !important;
-        overflow-wrap: anywhere !important;
-        letter-spacing: 0 !important;
-        height: auto !important;
-        min-height: 24px !important;
-        vertical-align: middle !important;
-    }
-
-    .marks-table thead tr th.subject-head {
-        font-size: 7px !important;
-        padding: 1px 0 !important;
-        hyphens: auto !important;
-    }
-
-    .marks-table thead tr th.total-pts-head {
-        font-size: 7px !important;
-        white-space: normal !important;
-        word-break: break-word !important;
-    }
-
-    .marks-table th,
-    .marks-table td {
-        padding: 1px 2px !important;
-        height: auto !important;
-        font-size: 9px !important;
-    }
-
-    .mark-input {
-        height: 20px !important;
-        font-size: 11px !important;
-    }
-
-    .rubric-cell {
-        font-size: 8px !important;
-        padding: 1px !important;
-    }
-
-    .points-cell {
-        font-size: 9px !important;
-    }
-
-    .student-name {
-        font-size: 9px !important;
-    }
-
-    .enlarged-rank {
-        font-size: 9px !important;
-    }
-
-    .total-cell,
-    .avg-cell,
-    .total-points-cell,
-    .subject-total,
-    .subject-mean,
-    .subject-points-total,
-    .subject-points-mean,
-    .class-total,
-    .class-avg,
-    .class-total-mean,
-    .class-avg-mean,
-    .class-total-points,
-    .class-points-mean {
-        font-size: 9px !important;
-    }
-
-    .marks-table tfoot tr th {
-        font-size: 8px !important;
-        padding: 1px 2px !important;
-    }
+    .mark-input {height:20px!important;font-size:10px!important;}
+    .student-name {font-size:8px!important;}
+    .legend-grid {grid-template-columns:repeat(4,minmax(0,1fr));}
 }
 
-@media print and (orientation: landscape) {
-
-    .logo-wrapper {
-        margin-bottom: 8px !important;
+@media print and (orientation:landscape) {
+    .marks-table {table-layout:auto!important;font-size:10px!important;}
+    .marks-table th,.marks-table td {
+        padding:3px 4px!important;
+        font-size:10px!important;
+        white-space:normal!important;
+        word-break:break-word!important;
     }
-
-    .school-logo {
-        width: 100% !important;
-        max-width: 85% !important;
-        height: auto !important;
-        max-height: 95px !important;
-        object-fit: contain !important;
-    }
-
-    .marks-table {
-        table-layout: auto !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        font-size: 11px !important;
-    }
-
-    .marks-table th,
-    .marks-table td {
-        padding: 4px 6px !important;
-        height: auto !important;
-        font-size: 11px !important;
-        line-height: 1.25 !important;
-        overflow: visible !important;
-        text-overflow: clip !important;
-        white-space: normal !important;
-        word-break: break-word !important;
-    }
-
-    .marks-table thead tr th {
-        font-size: 11px !important;
-        font-weight: 900 !important;
-        padding: 6px 4px !important;
-        line-height: 1.2 !important;
-        white-space: normal !important;
-        word-break: break-word !important;
-        overflow-wrap: anywhere !important;
-        letter-spacing: 0.2px !important;
-        vertical-align: middle !important;
-        height: auto !important;
-    }
-
-    .marks-table thead tr th.subject-head {
-        font-size: 11px !important;
-        font-weight: 900 !important;
-        padding: 6px 3px !important;
-        line-height: 1.15 !important;
-    }
-
-    .marks-table thead tr th.total-pts-head {
-        font-size: 11px !important;
-        font-weight: 900 !important;
-        white-space: normal !important;
-    }
-
-    .student-name {
-        font-size: 12px !important;
-        font-weight: 900 !important;
-        white-space: normal !important;
-        overflow: visible !important;
-        text-overflow: clip !important;
-        word-break: break-word !important;
-        padding: 4px 6px !important;
-    }
-
-    .enlarged-rank {
-        font-size: 12px !important;
-        font-weight: 900 !important;
-    }
-
-    .mark-input {
-        height: 24px !important;
-        font-size: 14px !important;
-        font-weight: 900 !important;
-        color: #000000 !important;
-    }
-
-    .rubric-cell {
-        font-size: 11px !important;
-        font-weight: 900 !important;
-        padding: 4px 4px !important;
-        white-space: nowrap !important;
-    }
-
-    .points-cell {
-        font-size: 12px !important;
-        font-weight: 900 !important;
-        padding: 4px 4px !important;
-    }
-
-    .total-cell,
-    .avg-cell,
-    .total-points-cell,
-    .subject-total,
-    .subject-mean,
-    .subject-points-total,
-    .subject-points-mean,
-    .class-total,
-    .class-avg,
-    .class-total-mean,
-    .class-avg-mean,
-    .class-total-points,
-    .class-points-mean {
-        font-size: 12px !important;
-        font-weight: 900 !important;
-        white-space: nowrap !important;
-        overflow: visible !important;
-    }
-
-    .marks-table tfoot tr th {
-        font-size: 11px !important;
-        font-weight: 900 !important;
-        padding: 5px 6px !important;
-        white-space: nowrap !important;
-    }
-
-    .watermark {
-        opacity: 0.04 !important;
-    }
+    .student-name {font-size:10px!important;}
+    .mark-input {height:24px!important;font-size:12px!important;}
 }
-
 </style>
 
+
+<!-- CHART LIBRARIES -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
 
-<script>
 
-Chart.register(ChartDataLabels);
-
-// ============================================================
-// BACK BUTTON
-// ============================================================
-function goBack() {
-    if (window.history.length > 1 &&
-        document.referrer &&
-        document.referrer.indexOf(window.location.host) !== -1) {
-        window.history.back();
-    } else {
-        window.location.href = "{% url 'academics:exam_list' %}";
-    }
-}
-
-// ============================================================
-// PRINT WITH ORIENTATION
-// ============================================================
-function printWithOrientation() {
-    const orientation = document.getElementById('orientationSelect').value;
-
-    let styleEl = document.getElementById('print-orientation-style');
-    if (!styleEl) {
-        styleEl = document.createElement('style');
-        styleEl.id = 'print-orientation-style';
-        document.head.appendChild(styleEl);
-    }
-
-    styleEl.textContent =
-        '@page { size: A4 ' + orientation + '; margin: 8mm; }';
-
-    const htmlThemeBefore = document.documentElement.getAttribute('data-theme');
-    const bodyThemeBefore = document.body.getAttribute('data-theme');
-
-    const wasDark =
-        htmlThemeBefore === 'dark' ||
-        bodyThemeBefore === 'dark' ||
-        (!htmlThemeBefore && !bodyThemeBefore &&
-         window.matchMedia('(prefers-color-scheme: dark)').matches);
-
-    if (wasDark) {
-        document.documentElement.setAttribute('data-theme', 'light');
-        document.body.setAttribute('data-theme', 'light');
-        if (typeof drawChart === 'function') {
-            try { drawChart(); } catch (e) {}
-        }
-    }
-
-    void document.body.offsetHeight;
-    void document.documentElement.offsetHeight;
-
-    requestAnimationFrame(() => {
-        redrawForPrint();
-
-        requestAnimationFrame(() => {
-            setTimeout(() => {
-                window.print();
-
-                setTimeout(() => {
-                    if (wasDark) {
-                        if (htmlThemeBefore) {
-                            document.documentElement.setAttribute('data-theme', htmlThemeBefore);
-                        } else {
-                            document.documentElement.removeAttribute('data-theme');
-                        }
-                        if (bodyThemeBefore) {
-                            document.body.setAttribute('data-theme', bodyThemeBefore);
-                        } else {
-                            document.body.removeAttribute('data-theme');
-                        }
-                        if (typeof drawChart === 'function') {
-                            try { drawChart(); } catch (e) {}
-                        }
-                    }
-                }, 500);
-            }, 80);
-        });
-    });
-}
-
-// ===== THEME HELPERS =====
-
-function getExplicitTheme() {
-    const bodyAttr = document.body.getAttribute('data-theme');
-    if (bodyAttr === 'dark' || bodyAttr === 'light') return bodyAttr;
-
-    const htmlAttr = document.documentElement.getAttribute('data-theme');
-    if (htmlAttr === 'dark' || htmlAttr === 'light') return htmlAttr;
-
-    return null;
-}
-
-function isDarkMode() {
-    const explicit = getExplicitTheme();
-    if (explicit === 'dark')  return true;
-    if (explicit === 'light') return false;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-}
-
-function redrawForPrint() {
-    const canvas = document.getElementById('summaryChart');
-    if (!canvas || !window.summaryChartObj) return;
-
-    const wrapper = canvas.closest('.chart-container');
-    if (wrapper) {
-        wrapper.style.minWidth = '100%';
-        wrapper.style.width = '100%';
-        wrapper.style.height = '220px';
-    }
-
-    try {
-        window.summaryChartObj.resize();
-        window.summaryChartObj.update('none');
-    } catch (e) {}
-}
-
-window.addEventListener('beforeprint', redrawForPrint);
-
-document.addEventListener('DOMContentLoaded', () => {
-
-    const table = document.getElementById('marks-table');
-    if (!table) return;
-
-    const inputs = [...document.querySelectorAll('.mark-input')];
-
-    function highlightRow(input) {
-        document
-            .querySelectorAll('.student-row')
-            .forEach(row => row.classList.remove('active-row'));
-
-        const row = input.closest('.student-row');
-        if (row) {
-            row.classList.add('active-row');
-        }
-    }
-
-    const maxMark = {{ exam.max_mark|default:100 }};
-
-    const subjectTotals = {};
-
-    {% for subject in subjects %}
-    subjectTotals['{{ subject.id }}'] = 0;
+<!--
+    IMPORTANT:
+    Do not use json_script directly on model instances.
+    Explicitly serialize the configured GradeBand fields.
+-->
+<script id="grading-bands-data" type="application/json">
+[
+    {% for band in grade_bands %}
+    {
+        "minimum_score": "{{ band.minimum_score|default_if_none:0|escapejs }}",
+        "maximum_score": "{{ band.maximum_score|default_if_none:100|escapejs }}",
+        "grade": "{{ band.grade|default:''|escapejs }}",
+        "points": "{{ band.points|default_if_none:0|escapejs }}",
+        "description": "{{ band.description|default:''|escapejs }}"
+    }{% if not forloop.last %},{% endif %}
     {% endfor %}
+]
+</script>
 
-    function rubric(mark) {
-        if (mark >= 90) return 'EE1';
-        if (mark >= 75) return 'EE2';
-        if (mark >= 58) return 'ME1';
-        if (mark >= 41) return 'ME2';
-        if (mark >= 31) return 'AE1';
-        if (mark >= 21) return 'AE2';
-        if (mark >= 11) return 'BE1';
-        return 'BE2';
-    }
 
-    function rubricPoints(grade) {
-        switch (grade) {
-            case 'EE1': return 8;
-            case 'EE2': return 7;
-            case 'ME1': return 6;
-            case 'ME2': return 5;
-            case 'AE1': return 4;
-            case 'AE2': return 3;
-            case 'BE1': return 2;
-            case 'BE2': return 1;
-            default:    return 0;
+<script>
+(function () {
+    "use strict";
+
+    function goBack() {
+        if (
+            window.history.length > 1 &&
+            document.referrer &&
+            document.referrer.indexOf(window.location.host) !== -1
+        ) {
+            window.history.back();
+        } else {
+            window.location.href = "{% url 'academics:exam_list' %}";
         }
     }
 
-    function calculate() {
+    window.goBack = goBack;
 
-        let classTotal = 0;
-        let classTotalPoints = 0;
 
-        Object.keys(subjectTotals).forEach(
-            key => subjectTotals[key] = 0
-        );
+    function printWithOrientation() {
+        const selector = document.getElementById("orientationSelect");
+        const orientation = selector ? selector.value : "landscape";
 
-        const subjectCounts = {};
-        const subjectPointsTotals = {};
+        let styleEl = document.getElementById("print-orientation-style");
 
-        [...table.tBodies[0].rows].forEach(row => {
+        if (!styleEl) {
+            styleEl = document.createElement("style");
+            styleEl.id = "print-orientation-style";
+            document.head.appendChild(styleEl);
+        }
 
-            let total = 0;
-            let rowPointsTotal = 0;
-            let filledCount = 0;
+        styleEl.textContent =
+            "@page { size: A4 " + orientation + "; margin: 8mm; }";
 
-            const rowInputs = row.querySelectorAll('.mark-input');
+        const oldHtmlTheme =
+            document.documentElement.getAttribute("data-theme");
 
-            rowInputs.forEach(input => {
+        const oldBodyTheme =
+            document.body.getAttribute("data-theme");
 
-                const raw = (input.value ?? '').toString().trim();
+        const wasDark =
+            oldHtmlTheme === "dark" || oldBodyTheme === "dark";
 
-                const hasValue =
-                    raw !== '' &&
-                    !isNaN(parseFloat(raw));
+        if (wasDark) {
+            document.documentElement.setAttribute("data-theme", "light");
+            document.body.setAttribute("data-theme", "light");
+        }
 
-                const val = hasValue
-                    ? Math.round(parseFloat(raw))
-                    : 0;
-
-                if (hasValue) {
-                    total += val;
-                    filledCount++;
-                }
-
-                const rubricEl =
-                    input.parentElement.nextElementSibling;
-
-                const pointsEl =
-                    rubricEl.nextElementSibling;
-
-                const subject =
-                    input.name.split('_').pop();
-
-                if (hasValue) {
-
-                    const grade = rubric(val);
-
-                    rubricEl.textContent = grade;
-                    rubricEl.className = `rubric-cell ${grade}`;
-
-                    const pts = rubricPoints(grade);
-
-                    pointsEl.textContent = pts;
-                    pointsEl.className = `points-cell p-${grade}`;
-
-                    rowPointsTotal += pts;
-
-                    subjectTotals[subject] =
-                        (subjectTotals[subject] || 0) + val;
-
-                    subjectPointsTotals[subject] =
-                        (subjectPointsTotals[subject] || 0) + pts;
-
-                    subjectCounts[subject] =
-                        (subjectCounts[subject] || 0) + 1;
-
-                } else {
-
-                    rubricEl.textContent = '';
-                    rubricEl.className = 'rubric-cell';
-
-                    pointsEl.textContent = '';
-                    pointsEl.className = 'points-cell';
-                }
-
-                if (hasValue && val > maxMark) {
-                    input.classList.add('invalid');
-                } else {
-                    input.classList.remove('invalid');
-                }
-
-            });
-
-            row.querySelector('.total-cell')
-                .textContent = filledCount ? total : '';
-
-            row.querySelector('.total-points-cell')
-                .textContent = filledCount ? rowPointsTotal : '';
-
-            const totalPtsEl = row.querySelector('.total-points-cell');
-
-            if (filledCount > 0) {
-
-                const maxPossiblePts = filledCount * 8;
-                const ratio = rowPointsTotal / maxPossiblePts;
-
-                let cls = 'total-points-cell ';
-
-                if (ratio >= 0.85)      cls += 'tp-high';
-                else if (ratio >= 0.65) cls += 'tp-mid-high';
-                else if (ratio >= 0.45) cls += 'tp-mid';
-                else if (ratio >= 0.25) cls += 'tp-mid-low';
-                else                    cls += 'tp-low';
-
-                totalPtsEl.className = cls;
-
-            } else {
-                totalPtsEl.className = 'total-points-cell';
+        setTimeout(function () {
+            if (window.summaryChartObj) {
+                window.summaryChartObj.resize();
+                window.summaryChartObj.update("none");
             }
 
-            row.querySelector('.avg-cell')
-                .textContent = filledCount
-                    ? (total / filledCount).toFixed(2)
-                    : '';
+            window.print();
 
-            row.dataset.total = total;
-            row.dataset.totalPoints = rowPointsTotal;
-            row.dataset.filled = filledCount;
+            setTimeout(function () {
+                if (wasDark) {
+                    if (oldHtmlTheme) {
+                        document.documentElement.setAttribute("data-theme", oldHtmlTheme);
+                    } else {
+                        document.documentElement.removeAttribute("data-theme");
+                    }
 
-            classTotal += total;
-            classTotalPoints += rowPointsTotal;
-
-        });
-
-        table.querySelectorAll('.subject-total')
-        .forEach(th => {
-            const subjId = th.dataset.subjectId;
-            th.textContent = subjectTotals[subjId] || '';
-        });
-
-        table.querySelectorAll('.subject-points-total')
-        .forEach(th => {
-            const subjId = th.dataset.subjectId;
-            th.textContent = subjectPointsTotals[subjId] || '';
-        });
-
-        table.querySelectorAll('.subject-mean')
-        .forEach(th => {
-            const subjId = th.dataset.subjectId;
-            const cnt = subjectCounts[subjId] || 0;
-
-            th.textContent = cnt
-                ? (subjectTotals[subjId] / cnt).toFixed(2)
-                : '';
-        });
-
-        table.querySelectorAll('.subject-points-mean')
-        .forEach(th => {
-            const subjId = th.dataset.subjectId;
-            const cnt = subjectCounts[subjId] || 0;
-
-            th.textContent = cnt
-                ? (subjectPointsTotals[subjId] / cnt).toFixed(2)
-                : '';
-        });
-
-        const totalFilled = [...table.tBodies[0].rows]
-            .reduce((s, r) => s + (parseInt(r.dataset.filled) || 0), 0);
-
-        const rowCount = table.tBodies[0].rows.length;
-
-        table.querySelector('.class-total')
-            .textContent = classTotal;
-
-        table.querySelector('.class-total-points')
-            .textContent = classTotalPoints;
-
-        table.querySelector('.class-avg')
-            .textContent = totalFilled
-                ? (classTotal / totalFilled).toFixed(2)
-                : '';
-
-        table.querySelector('.class-total-mean')
-            .textContent = rowCount
-                ? (classTotal / rowCount).toFixed(2)
-                : '';
-
-        table.querySelector('.class-avg-mean')
-            .textContent = rowCount
-                ? (classTotal / rowCount).toFixed(2)
-                : '';
-
-        table.querySelector('.class-points-mean')
-            .textContent = rowCount
-                ? (classTotalPoints / rowCount).toFixed(2)
-                : '';
-    }
-
-    function rankStudents() {
-
-        const rows = [...table.tBodies[0].querySelectorAll('.student-row')]
-            .map(row => ({
-                row,
-                pts: parseFloat(row.dataset.totalPoints) || 0,
-                total: parseFloat(row.dataset.total) || 0
-            }))
-            .sort((a, b) => b.pts - a.pts || b.total - a.total);
-
-        rows.forEach(({ row }, i) => {
-            row.querySelector('.rank-cell').textContent = i + 1;
-            table.tBodies[0].appendChild(row);
-        });
-    }
-
-    function drawChart() {
-
-        const labels = [
-            {% for subject in subjects %}
-            '{{ subject.short_name|default:subject.name }}',
-            {% endfor %}
-        ];
-
-        const counts = {};
-
-        [...table.tBodies[0].rows].forEach(row => {
-            row.querySelectorAll('.mark-input').forEach(input => {
-                if (input.value !== '') {
-                    const subj = input.name.split('_').pop();
-                    counts[subj] = (counts[subj] || 0) + 1;
+                    if (oldBodyTheme) {
+                        document.body.setAttribute("data-theme", oldBodyTheme);
+                    } else {
+                        document.body.removeAttribute("data-theme");
+                    }
                 }
-            });
-        });
+            }, 500);
+        }, 150);
+    }
 
-        const data = [
-            {% for subject in subjects %}
-            (function() {
-                const id = '{{ subject.id }}';
-                const total = subjectTotals[id] || 0;
-                const cnt = counts[id] || 0;
-                return cnt ? Math.round(total / cnt) : 0;
-            })(),
-            {% endfor %}
-        ];
+    window.printWithOrientation = printWithOrientation;
 
-        const dark = isDarkMode();
 
-        const barColor   = dark ? '#7FA6C9' : '#2E4A7D';
-        const barBorder  = dark ? '#C9D4E8' : '#1B2A4A';
-        const labelColor = dark ? '#E6ECF6' : '#1B2A4A';
-        const gridColor  = dark ? '#2A344A' : '#E2E6EC';
-        const tickColor  = dark ? '#B4BFD3' : '#4A5568';
+    document.addEventListener("DOMContentLoaded", function () {
+        const table = document.getElementById("marks-table");
+        if (!table) return;
 
-        if (window.summaryChartObj) {
-            window.summaryChartObj.destroy();
+        const tbody = table.tBodies[0];
+        if (!tbody) return;
+
+        const inputs = Array.from(table.querySelectorAll(".mark-input"));
+        const maxMark = Number("{{ exam.max_mark|default:100 }}");
+
+        /* Read and normalize the actual configured grade bands. */
+        let gradingBands = [];
+
+        try {
+            const jsonElement = document.getElementById("grading-bands-data");
+            gradingBands = JSON.parse(jsonElement ? jsonElement.textContent : "[]");
+        } catch (error) {
+            console.error("Could not parse grading bands:", error);
         }
 
-        const canvas = document.getElementById('summaryChart');
-        if (!canvas) return;
+        gradingBands = gradingBands.map(function (band) {
+            return {
+                minimum_score: Number(band.minimum_score),
+                maximum_score: Number(band.maximum_score),
+                grade: String(band.grade || "").trim(),
+                points: Number(band.points) || 0,
+                description: String(band.description || "")
+            };
+        }).filter(function (band) {
+            return Number.isFinite(band.minimum_score) &&
+                   Number.isFinite(band.maximum_score) &&
+                   band.grade !== "";
+        }).sort(function (a, b) {
+            return a.minimum_score - b.minimum_score;
+        });
 
-        window.summaryChartObj =
-            new Chart(canvas, {
-                type: 'bar',
+        console.log("SmartHub grading bands:", gradingBands);
+        console.log("Exam maximum mark:", maxMark);
+
+
+        /* Match an entered mark against the configured percentage ranges. */
+        function getGradeBand(mark) {
+            if (
+                mark === null ||
+                mark === undefined ||
+                String(mark).trim() === "" ||
+                !Number.isFinite(Number(mark)) ||
+                !Number.isFinite(maxMark) ||
+                maxMark <= 0
+            ) {
+                return null;
+            }
+
+            const percentage = Number(
+                ((Number(mark) / maxMark) * 100).toFixed(2)
+            );
+
+            return gradingBands.find(function (band) {
+                return percentage >= band.minimum_score &&
+                       percentage <= band.maximum_score;
+            }) || null;
+        }
+
+
+        function gradeClass(grade) {
+            const safeGrade = String(grade || "")
+                .trim()
+                .toUpperCase()
+                .replace(/[^A-Z0-9_-]/g, "-");
+
+            const knownGrades = [
+                "EE1", "EE2", "ME1", "ME2",
+                "AE1", "AE2", "BE1", "BE2"
+            ];
+
+            return knownGrades.includes(safeGrade)
+                ? safeGrade
+                : "custom-grade";
+        }
+
+
+        const subjectTotals = {};
+        const subjectPointsTotals = {};
+        const subjectCounts = {};
+
+        {% for subject in subjects %}
+            subjectTotals["{{ subject.id }}"] = 0;
+            subjectPointsTotals["{{ subject.id }}"] = 0;
+            subjectCounts["{{ subject.id }}"] = 0;
+        {% endfor %}
+
+
+        function highlightRow(input) {
+            table.querySelectorAll(".student-row").forEach(function (row) {
+                row.classList.remove("active-row");
+            });
+
+            const row = input.closest(".student-row");
+            if (row) row.classList.add("active-row");
+        }
+
+
+        function calculate() {
+            let classTotal = 0;
+            let classTotalPoints = 0;
+            let totalFilled = 0;
+            let studentCount = 0;
+
+            Object.keys(subjectTotals).forEach(function (id) {
+                subjectTotals[id] = 0;
+                subjectPointsTotals[id] = 0;
+                subjectCounts[id] = 0;
+            });
+
+            Array.from(tbody.querySelectorAll(".student-row")).forEach(function (row) {
+                let studentTotal = 0;
+                let studentPoints = 0;
+                let filledCount = 0;
+
+                row.querySelectorAll(".mark-input").forEach(function (input) {
+                    const raw = String(input.value || "").trim();
+                    const hasValue = raw !== "" && Number.isFinite(Number(raw));
+                    const mark = hasValue ? Number(raw) : null;
+
+                    const markCell = input.closest("td");
+                    const rubricCell = markCell ? markCell.nextElementSibling : null;
+                    const pointsCell = rubricCell ? rubricCell.nextElementSibling : null;
+
+                    if (!rubricCell || !pointsCell) {
+                        console.error("Rubric or points cell missing for:", input.name);
+                        return;
+                    }
+
+                    rubricCell.className = "rubric-cell";
+                    pointsCell.className = "points-cell";
+                    rubricCell.title = "";
+                    pointsCell.title = "";
+
+                    if (!hasValue) {
+                        rubricCell.textContent = "";
+                        pointsCell.textContent = "";
+                        input.classList.remove("invalid");
+                        return;
+                    }
+
+                    if (mark < 0 || mark > maxMark) {
+                        input.classList.add("invalid");
+                    } else {
+                        input.classList.remove("invalid");
+                    }
+
+                    studentTotal += mark;
+                    filledCount++;
+
+                    const subjectId = input.dataset.subjectId;
+                    const band = getGradeBand(mark);
+
+                    if (!band) {
+                        rubricCell.textContent = "—";
+                        pointsCell.textContent = "—";
+                        rubricCell.title =
+                            "No configured grade band covers " +
+                            ((mark / maxMark) * 100).toFixed(2) + "%.";
+                        pointsCell.title = rubricCell.title;
+                        return;
+                    }
+
+                    const grade = band.grade;
+                    const points = band.points;
+                    const cssGrade = gradeClass(grade);
+
+                    rubricCell.textContent = grade;
+                    rubricCell.classList.add(cssGrade);
+                    rubricCell.title = band.description ||
+                        grade + " (" + ((mark / maxMark) * 100).toFixed(2) + "%)";
+
+                    pointsCell.textContent = Number.isInteger(points)
+                        ? points
+                        : points.toFixed(2);
+
+                    pointsCell.classList.add("p-" + cssGrade);
+                    pointsCell.title = band.description || (points + " points");
+
+                    studentPoints += points;
+
+                    if (subjectId && Object.prototype.hasOwnProperty.call(subjectTotals, subjectId)) {
+                        subjectTotals[subjectId] += mark;
+                        subjectPointsTotals[subjectId] += points;
+                        subjectCounts[subjectId]++;
+                    }
+                });
+
+
+                const totalCell = row.querySelector(".total-cell");
+                const avgCell = row.querySelector(".avg-cell");
+                const totalPointsCell = row.querySelector(".total-points-cell");
+
+                if (totalCell) {
+                    totalCell.textContent = filledCount ? studentTotal.toFixed(2) : "";
+                }
+
+                if (avgCell) {
+                    avgCell.textContent = filledCount
+                        ? (studentTotal / filledCount).toFixed(2)
+                        : "";
+                }
+
+                if (totalPointsCell) {
+                    totalPointsCell.textContent = filledCount ? studentPoints : "";
+                    totalPointsCell.className = "total-points-cell";
+
+                    if (filledCount) {
+                        const maxPoints = gradingBands.length
+                            ? Math.max.apply(null, gradingBands.map(function (b) {
+                                return b.points;
+                            }))
+                            : 0;
+
+                        const possiblePoints = filledCount * maxPoints;
+                        const ratio = possiblePoints > 0
+                            ? studentPoints / possiblePoints
+                            : 0;
+
+                        if (ratio >= 0.85) {
+                            totalPointsCell.classList.add("tp-high");
+                        } else if (ratio >= 0.65) {
+                            totalPointsCell.classList.add("tp-mid-high");
+                        } else if (ratio >= 0.45) {
+                            totalPointsCell.classList.add("tp-mid");
+                        } else if (ratio >= 0.25) {
+                            totalPointsCell.classList.add("tp-mid-low");
+                        } else {
+                            totalPointsCell.classList.add("tp-low");
+                        }
+                    }
+                }
+
+                row.dataset.total = studentTotal;
+                row.dataset.totalPoints = studentPoints;
+                row.dataset.filled = filledCount;
+
+                classTotal += studentTotal;
+                classTotalPoints += studentPoints;
+                totalFilled += filledCount;
+
+                if (filledCount) studentCount++;
+            });
+
+
+            /* Subject totals and means */
+            table.querySelectorAll(".subject-total").forEach(function (cell) {
+                const id = cell.dataset.subjectId;
+                cell.textContent = subjectCounts[id]
+                    ? subjectTotals[id].toFixed(2)
+                    : "";
+            });
+
+            table.querySelectorAll(".subject-points-total").forEach(function (cell) {
+                const id = cell.dataset.subjectId;
+                cell.textContent = subjectCounts[id]
+                    ? subjectPointsTotals[id]
+                    : "";
+            });
+
+            table.querySelectorAll(".subject-mean").forEach(function (cell) {
+                const id = cell.dataset.subjectId;
+                const count = subjectCounts[id] || 0;
+                cell.textContent = count
+                    ? (subjectTotals[id] / count).toFixed(2)
+                    : "";
+            });
+
+            table.querySelectorAll(".subject-points-mean").forEach(function (cell) {
+                const id = cell.dataset.subjectId;
+                const count = subjectCounts[id] || 0;
+                cell.textContent = count
+                    ? (subjectPointsTotals[id] / count).toFixed(2)
+                    : "";
+            });
+
+
+            /* Class totals */
+            const classTotalCell = table.querySelector(".class-total");
+            const classAvgCell = table.querySelector(".class-avg");
+            const classPointsCell = table.querySelector(".class-total-points");
+            const classTotalMeanCell = table.querySelector(".class-total-mean");
+            const classAvgMeanCell = table.querySelector(".class-avg-mean");
+            const classPointsMeanCell = table.querySelector(".class-points-mean");
+
+            if (classTotalCell) {
+                classTotalCell.textContent = classTotal.toFixed(2);
+            }
+
+            if (classPointsCell) {
+                classPointsCell.textContent = classTotalPoints;
+            }
+
+            if (classAvgCell) {
+                classAvgCell.textContent = totalFilled
+                    ? (classTotal / totalFilled).toFixed(2)
+                    : "";
+            }
+
+            if (classTotalMeanCell) {
+                classTotalMeanCell.textContent = studentCount
+                    ? (classTotal / studentCount).toFixed(2)
+                    : "";
+            }
+
+            if (classAvgMeanCell) {
+                classAvgMeanCell.textContent = studentCount
+                    ? (classTotal / studentCount).toFixed(2)
+                    : "";
+            }
+
+            if (classPointsMeanCell) {
+                classPointsMeanCell.textContent = studentCount
+                    ? (classTotalPoints / studentCount).toFixed(2)
+                    : "";
+            }
+        }
+
+
+        function rankStudents() {
+            const rows = Array.from(
+                tbody.querySelectorAll(".student-row")
+            ).map(function (row) {
+                return {
+                    row: row,
+                    points: Number(row.dataset.totalPoints) || 0,
+                    total: Number(row.dataset.total) || 0
+                };
+            });
+
+            rows.sort(function (a, b) {
+                return b.points - a.points || b.total - a.total;
+            });
+
+            rows.forEach(function (item, index) {
+                const rankCell = item.row.querySelector(".rank-cell");
+                if (rankCell) rankCell.textContent = index + 1;
+                tbody.appendChild(item.row);
+            });
+        }
+
+
+        function drawChart() {
+            if (typeof Chart === "undefined") return;
+
+            const canvas = document.getElementById("summaryChart");
+            if (!canvas) return;
+
+            const labels = [
+                {% for subject in subjects %}
+                    "{{ subject.short_name|default:subject.name|escapejs }}",
+                {% endfor %}
+            ];
+
+            const data = [
+                {% for subject in subjects %}
+                    (subjectCounts["{{ subject.id }}"]
+                        ? Number((
+                            subjectTotals["{{ subject.id }}"] /
+                            subjectCounts["{{ subject.id }}"]
+                        ).toFixed(2))
+                        : 0),
+                {% endfor %}
+            ];
+
+            if (window.summaryChartObj) {
+                window.summaryChartObj.destroy();
+            }
+
+            if (typeof ChartDataLabels !== "undefined") {
+                Chart.register(ChartDataLabels);
+            }
+
+            const dark =
+                document.documentElement.getAttribute("data-theme") === "dark" ||
+                document.body.getAttribute("data-theme") === "dark";
+
+            const labelColor = dark ? "#E6ECF6" : "#1B2A4A";
+            const gridColor = dark ? "#2A344A" : "#E2E6EC";
+
+            window.summaryChartObj = new Chart(canvas, {
+                type: "bar",
                 data: {
-                    labels,
+                    labels: labels,
                     datasets: [{
-                        data,
-                        backgroundColor: barColor,
-                        borderColor: barBorder,
+                        data: data,
+                        backgroundColor: dark ? "#7FA6C9" : "#2E4A7D",
+                        borderColor: dark ? "#C9D4E8" : "#1B2A4A",
                         borderWidth: 1,
-                        borderRadius: 2
+                        borderRadius: 3
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
                     animation: false,
-                    devicePixelRatio: 2,
-                    layout: {
-                        padding: {
-                            top: 20,
-                            bottom: 10,
-                            left: 10,
-                            right: 10
-                        }
-                    },
                     plugins: {
-                        legend: { display: false },
+                        legend: {display: false},
                         datalabels: {
-                            anchor: 'end',
-                            align: 'top',
+                            anchor: "end",
+                            align: "top",
                             color: labelColor,
-                            font: {
-                                weight: '900',
-                                size: 11,
-                                family: '"Segoe UI", "Helvetica Neue", Arial, sans-serif'
-                            },
-                            formatter: value => value || ''
+                            font: {weight: "bold", size: 11},
+                            formatter: function (value) {
+                                return value || "";
+                            }
                         }
                     },
                     scales: {
                         y: {
                             beginAtZero: true,
                             max: maxMark,
-                            grid: { color: gridColor },
-                            ticks: {
-                                color: tickColor,
-                                font: { weight: '900' }
-                            }
+                            grid: {color: gridColor},
+                            ticks: {color: labelColor}
                         },
                         x: {
-                            grid: { display: false },
-                            ticks: {
-                                color: tickColor,
-                                font: { weight: '900' }
-                            }
+                            grid: {display: false},
+                            ticks: {color: labelColor}
                         }
                     }
-                },
-                plugins: [ChartDataLabels]
+                }
             });
-    }
+        }
 
-    window.drawChart = drawChart;
+        window.drawChart = drawChart;
 
-    inputs.forEach((input) => {
 
-        input.addEventListener('input', () => {
-            highlightRow(input);
-            calculate();
-            drawChart();
-        });
-
-        input.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-
-                input.dispatchEvent(new Event('change'));
-
-                const currentCell = input.closest('td');
-                const currentRow = input.closest('tr');
-                const cellIndex = currentCell.cellIndex;
-
-                let nextRow = currentRow.nextElementSibling;
-
-                while (nextRow) {
-                    if (nextRow.classList.contains('student-row')) {
-                        const nextInput =
-                            nextRow.cells[cellIndex]
-                                ?.querySelector('.mark-input');
-
-                        if (nextInput && nextInput.value.trim() === '') {
-                            nextInput.focus();
-                            highlightRow(nextInput);
-                            nextInput.select();
-                            return;
-                        }
-                    }
-                    nextRow = nextRow.nextElementSibling;
-                }
-
-                const rows = document.querySelectorAll('.student-row');
-
-                for (const row of rows) {
-                    if (row === currentRow) break;
-
-                    const nextInput =
-                        row.cells[cellIndex]
-                            ?.querySelector('.mark-input');
-
-                    if (nextInput && nextInput.value.trim() === '') {
-                        nextInput.focus();
-                        highlightRow(nextInput);
-                        nextInput.select();
-                        return;
-                    }
-                }
-            }
-        });
-
-        input.addEventListener('change', () => {
-
-            calculate();
-            rankStudents();
-            drawChart();
-
-            const parts = input.name.split('_');
-            const studentId = parts[1];
-            const subjectId = parts[2];
+        /* Save marks */
+        function saveMark(input) {
+            const studentId = input.dataset.studentId;
+            const subjectId = input.dataset.subjectId;
 
             fetch("{% url 'academics:save_mark_ajax' %}", {
                 method: "POST",
@@ -2097,44 +1217,92 @@ document.addEventListener('DOMContentLoaded', () => {
                     mark: input.value
                 })
             })
-            .then(res => res.json())
-            .then(data => {
-                if (data.status !== 'ok') {
-                    console.error('Save failed', data);
+            .then(function (response) {
+                if (!response.ok) {
+                    throw new Error("The server could not save the mark.");
+                }
+                return response.json();
+            })
+            .then(function (data) {
+                if (data.status !== "ok") {
+                    console.error("Mark save failed:", data);
                 }
             })
-            .catch(error => console.error(error));
+            .catch(function (error) {
+                console.error("Mark save error:", error);
+            });
+        }
+
+
+        /* Input events */
+        inputs.forEach(function (input) {
+            input.addEventListener("input", function () {
+                highlightRow(input);
+                calculate();
+                drawChart();
+            });
+
+            input.addEventListener("change", function () {
+                calculate();
+                rankStudents();
+                drawChart();
+                saveMark(input);
+            });
+
+            input.addEventListener("keydown", function (event) {
+                if (event.key !== "Enter") return;
+
+                event.preventDefault();
+
+                input.dispatchEvent(new Event("change"));
+
+                const currentCell = input.closest("td");
+                const currentRow = input.closest("tr");
+                const cellIndex = currentCell.cellIndex;
+
+                let nextRow = currentRow.nextElementSibling;
+
+                while (nextRow) {
+                    if (nextRow.classList.contains("student-row")) {
+                        const nextInput = nextRow.cells[cellIndex]
+                            ? nextRow.cells[cellIndex].querySelector(".mark-input")
+                            : null;
+
+                        if (nextInput && nextInput.value.trim() === "") {
+                            nextInput.focus();
+                            highlightRow(nextInput);
+                            nextInput.select();
+                            return;
+                        }
+                    }
+                    nextRow = nextRow.nextElementSibling;
+                }
+            });
         });
-    });
 
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
 
-    function handleThemeChange() {
+        /* Refresh chart when theme changes */
+        const observer = new MutationObserver(function () {
+            drawChart();
+        });
+
+        observer.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ["data-theme"]
+        });
+
+        observer.observe(document.body, {
+            attributes: true,
+            attributeFilter: ["data-theme"]
+        });
+
+
+        /* Initial calculations: important for existing saved marks */
+        calculate();
+        rankStudents();
         drawChart();
-    }
-
-    if (mq.addEventListener) {
-        mq.addEventListener('change', handleThemeChange);
-    } else if (mq.addListener) {
-        mq.addListener(handleThemeChange);
-    }
-
-    const observer = new MutationObserver(handleThemeChange);
-
-    observer.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['data-theme']
     });
-    observer.observe(document.body, {
-        attributes: true,
-        attributeFilter: ['data-theme']
-    });
-
-    calculate();
-    rankStudents();
-    drawChart();
-});
-
+})();
 </script>
 
 {% endblock %}

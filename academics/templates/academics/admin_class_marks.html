@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 {% load static %}
 
@@ -8,709 +7,638 @@
 
 <style>
 :root {
-    --primary: #6366f1;
-    --primary-dark: #4338ca;
-    --success: #22c55e;
-    --warning: #facc15;
-    --danger: #ef4444;
-    --border: #e2e8f0;
+    --navy: #172b50;
+    --navy-dark: #10213f;
+    --navy-soft: #263d63;
+    --border: #9aa9bd;
+    --border-soft: #cbd5e1;
     --text: #0f172a;
+    --muted: #64748b;
+    --accent: #4338ca;
+    --accent-2: #6366f1;
+    --surface: #ffffff;
+    --surface-alt: #f8fafc;
 }
-
-/* ===============================
-   GENERAL PAGE DESIGN
-================================ */
 
 .cm-page {
     color: var(--text);
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    --mark-col-w: 48px;
+    --rubric-col-w: 48px;
+    --points-col-w: 48px;
 }
 
+/* =========================================
+   PAGE HEADER
+========================================= */
+
 .cm-page .page-header {
-    background: linear-gradient(135deg,#6366f1,#4338ca);
-    color: white;
-    padding: 1.5rem;
+    background: linear-gradient(135deg, var(--accent-2), var(--accent));
+    color: #fff;
+    padding: 1.6rem 1.9rem;
     border-radius: 16px;
     margin-bottom: 1.5rem;
-    box-shadow: 0 8px 24px rgba(79,70,229,.16);
+    box-shadow: 0 8px 24px rgba(79, 70, 229, .16);
 }
 
 .cm-page .page-header h2 {
-    font-size: 1.4rem;
+    font-size: 1.5rem;
+    font-weight: 800;
     margin: 0;
+    letter-spacing: -.01em;
 }
 
+.cm-page .page-header p {
+    margin: .3rem 0 0;
+    opacity: .92;
+    font-size: 1rem;
+}
+
+/* =========================================
+   FILTER CARD
+========================================= */
+
 .cm-page .filter-card {
-    background: white;
-    border: 1px solid var(--border);
+    background: var(--surface);
+    border: 1px solid #e2e8f0;
     border-radius: 14px;
     margin-bottom: 1.5rem;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, .04);
 }
 
 .cm-page .filter-card .card-header {
     background: transparent;
-    border-bottom: 1px solid var(--border);
-    padding: 1rem;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 1.05rem 1.3rem;
     font-weight: 700;
+    font-size: .98rem;
+    color: var(--navy);
 }
 
 .cm-page .filter-card .card-body {
-    padding: 1.2rem;
+    padding: 1.3rem;
 }
 
 .cm-page .form-label {
     font-size: .78rem;
     font-weight: 700;
-    color: #64748b;
+    color: var(--muted);
     text-transform: uppercase;
+    letter-spacing: .04em;
+    margin-bottom: .35rem;
 }
 
 .cm-page .form-select {
     border-radius: 9px;
-    padding: .65rem;
+    padding: .65rem .8rem;
+    border-color: var(--border-soft);
+    font-size: .96rem;
+}
+
+.cm-page .form-select:focus {
+    border-color: var(--accent-2);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, .15);
 }
 
 .cm-page .btn {
     border-radius: 9px;
     font-weight: 600;
+    font-size: .96rem;
 }
 
 .cm-page .alert {
     border-radius: 12px;
+    border: none;
+    font-size: .96rem;
 }
 
-/* ===============================
-   CENTRED SCHOOL MASTHEAD
-================================ */
+/* =========================================
+   EXAM CARD
+========================================= */
+
+.cm-page .exam-card {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 1.3rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, .05);
+}
+
+.cm-page .exam-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: .8rem;
+}
+
+/* =========================================
+   SCHOOL MASTHEAD
+========================================= */
 
 .cm-page .masthead {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     text-align: center;
-    gap: .6rem;
-    background: linear-gradient(180deg,#f8fafc,#ffffff);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 1.4rem;
-    margin-bottom: 1.2rem;
+    gap: .8rem;
+    background: linear-gradient(180deg, var(--surface-alt), var(--surface));
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 1.35rem 1rem;
+    margin-bottom: 1.3rem;
 }
 
 .cm-page .school-logo-wrap,
 .cm-page .school-logo-fallback {
-    width: 48px;
-    height: 48px;
-    min-width: 48px;
-    max-width: 48px;
-    min-height: 48px;
-    max-height: 48px;
-    flex: 0 0 48px;
+    width: 60px;
+    height: 60px;
+    min-width: 60px;
+    min-height: 60px;
+    flex: 0 0 60px;
     border-radius: 50%;
     overflow: hidden;
     display: grid;
     place-items: center;
-    background: white;
+    background: #fff;
     border: 2px solid #e2e8f0;
-    box-shadow: 0 3px 8px rgba(0,0,0,.08);
-    box-sizing: border-box;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, .08);
 }
 
 .cm-page .school-logo-wrap img {
     width: 100% !important;
     height: 100% !important;
-    max-width: 100% !important;
-    max-height: 100% !important;
     object-fit: cover !important;
     display: block !important;
-    border: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
 }
 
 .cm-page .school-logo-fallback {
-    background: linear-gradient(135deg,#6366f1,#4338ca);
-    color: white;
-    font-size: 1.2rem;
+    background: linear-gradient(135deg, var(--accent-2), var(--accent));
+    color: #fff;
+    font-size: 1.5rem;
     font-weight: 800;
 }
 
 .cm-page .masthead-body {
     width: 100%;
     min-width: 0;
-    text-align: center;
 }
 
 .cm-page .masthead-school {
-    font-size: clamp(1.05rem,2.5vw,1.45rem);
+    font-size: clamp(1.25rem, 2.6vw, 1.65rem);
     font-weight: 800;
-    letter-spacing: -.02em;
     margin: 0;
-    color: #0f172a;
-    text-align: center;
+    color: var(--text);
+    letter-spacing: -.01em;
 }
 
 .cm-page .masthead-motto {
-    font-size: .85rem;
-    color: #64748b;
+    font-size: .95rem;
+    color: var(--muted);
     font-style: italic;
-    margin: .25rem 0;
-    text-align: center;
+    margin: .3rem 0 0;
 }
 
 .cm-page .masthead-meta {
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    gap: .5rem;
-    margin-top: .75rem;
+    gap: .55rem;
+    margin-top: .9rem;
 }
 
 .cm-page .stat-badge {
     display: inline-flex;
     align-items: center;
-    gap: .35rem;
-    padding: .35rem .8rem;
-    border: 1px solid #e2e8f0;
-    border-radius: 30px;
-    background: white;
-    font-size: .76rem;
+    gap: .45rem;
+    padding: .4rem .85rem;
+    border: 1px solid var(--border-soft);
+    border-radius: 999px;
+    background: #fff;
+    font-size: .84rem;
     font-weight: 600;
     color: #475569;
 }
 
 .cm-page .stat-badge i {
-    color: #6366f1;
+    color: var(--accent-2);
 }
 
 .cm-page .masthead-stats {
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 1rem 2.5rem;
-    margin-top: 1rem;
+    gap: .8rem 2.6rem;
+    margin-top: 1.05rem;
     padding-top: .9rem;
-    border-top: 1px dashed #cbd5e1;
-    text-align: center;
+    border-top: 1px dashed var(--border-soft);
+}
+
+.cm-page .masthead-stat {
+    min-width: 95px;
 }
 
 .cm-page .masthead-stat strong {
     display: block;
-    font-size: .7rem;
-    color: #64748b;
+    font-size: .74rem;
+    color: var(--muted);
     text-transform: uppercase;
     letter-spacing: .05em;
+    margin-bottom: .15rem;
 }
 
 .cm-page .masthead-stat span {
     display: block;
-    font-size: 1rem;
+    font-size: 14px !important;
     font-weight: 800;
-    color: #0f172a;
-}
-
-/* ===============================
-   EXAM CARD
-================================ */
-
-.cm-page .exam-card {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 1rem;
-    margin-bottom: 1.7rem;
-    box-shadow: 0 3px 12px rgba(15,23,42,.04);
-}
-
-.cm-page .exam-toolbar {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: .7rem;
-}
-
-/* ===============================
-   MARKS TABLE
-================================ */
-
-.cm-page .table-responsive {
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-}
-
-.cm-page .table {
-    width: 100%;
-    min-width: 100%;
-    margin-bottom: 0;
-    border-collapse: separate;
-    border-spacing: 0;
-    background: white;
-    color: #0f172a;
-    font-size: 12px;
-}
-
-.cm-page .table thead th {
-    background: #1e293b;
-    color: white;
-    font-size: 11px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: .04em;
-    padding: .6rem .4rem;
-    text-align: center;
-    white-space: nowrap;
-    border: 1px solid #475569;
-    position: sticky;
-    top: 0;
-    z-index: 5;
-}
-
-.cm-page .table tbody td {
-    padding: .5rem .4rem;
-    vertical-align: middle;
-    text-align: center;
-    border-bottom: 1px solid #e2e8f0;
-    border-right: 1px solid #e2e8f0;
-    background: white;
-    color: #0f172a;
-}
-
-.cm-page .table tbody tr:nth-child(even) td {
-    background: #f1f5f9;
-}
-
-.cm-page .table tbody tr:hover td {
-    background: #e0e7ff !important;
-    color: #1e1b4b !important;
-}
-
-.cm-page .table tbody td.num {
-    font-weight: 800;
-    font-size: 13px;
+    color: var(--text);
     font-variant-numeric: tabular-nums;
 }
 
-.cm-page .table tbody td.sticky-col-student {
-    font-size: 13px;
+/* =========================================
+   LEGENDS
+========================================= */
+
+.cm-page .table-legends {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-bottom: .9rem;
+    font-size: .8rem;
     font-weight: 700;
+    color: var(--muted);
+}
+
+.cm-page .rubric-legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+
+.cm-page .legend-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: .3rem .55rem;
+    border-radius: 5px;
+    font-size: .76rem;
+    font-weight: 800;
+    border: 1px solid rgba(0, 0, 0, .12);
+}
+
+.cm-page .legend-ee1 { background: #17623b; color: #fff; }
+.cm-page .legend-ee2 { background: #4b982d; color: #fff; }
+.cm-page .legend-me1 { background: #24577f; color: #fff; }
+.cm-page .legend-me2 { background: #a9c9e5; color: #10213f; }
+.cm-page .legend-ae1 { background: #c99b2d; color: #172033; }
+.cm-page .legend-ae2 { background: #f2e2b9; color: #172033; }
+.cm-page .legend-be1 { background: #d99caf; color: #172033; }
+.cm-page .legend-be2 { background: #c77d98; color: #172033; }
+
+.cm-page .gradient-legend {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+}
+
+.cm-page .gradient-legend-bar {
+    width: 115px;
+    height: 10px;
+    border-radius: 999px;
+    background: linear-gradient(to right,
+        hsl(0, 75%, 75%),
+        hsl(30, 75%, 75%),
+        hsl(60, 75%, 75%),
+        hsl(90, 75%, 75%),
+        hsl(120, 75%, 75%)
+    );
+    border: 1px solid rgba(0, 0, 0, .12);
+}
+
+/* =========================================
+   TABLE
+========================================= */
+
+.cm-page .table-responsive {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--surface);
+}
+
+.cm-page .marks-table {
+    width: 100%;
+    min-width: 880px;
+    margin: 0;
+    border-collapse: collapse;
+    border-spacing: 0;
+    table-layout: auto;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+}
+
+/* ---------- Header ---------- */
+
+.cm-page .marks-table thead th {
+    background: var(--navy);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    padding: 10px 7px;
+    text-align: center;
+    white-space: nowrap;
+    border: 1px solid #60718d;
+    vertical-align: middle;
+    line-height: 1.25;
+}
+
+.cm-page .marks-table thead th.subject-heading {
+    background: var(--navy-dark);
+    font-size: 12px;
+    padding: 11px 7px;
+    letter-spacing: .03em;
+}
+
+.cm-page .marks-table thead th.sub-heading {
+    background: var(--navy-soft);
+    font-size: 11px;
+    padding: 7px 5px;
+    font-weight: 700;
+}
+
+/* ---------- Body ---------- */
+
+.cm-page .marks-table tbody td {
+    padding: 8px 7px;
+    vertical-align: middle;
+    text-align: center;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    white-space: nowrap;
+    line-height: 1.3;
+    font-size: 14px;
+}
+
+.cm-page .marks-table tbody tr:nth-child(even) td:not(.mark-cell):not(.rubric-cell):not(.points-cell) {
+    background: #f1f6fd;
+}
+
+.cm-page .marks-table tbody tr:hover td:not(.mark-cell):not(.rubric-cell):not(.points-cell) {
+    background: #e3eefb !important;
+}
+
+/* =========================================
+   ALL NUMERICAL VALUES: 14PX
+========================================= */
+
+.cm-page .marks-table .rank-cell,
+.cm-page .marks-table .mark-cell,
+.cm-page .marks-table .rubric-cell,
+.cm-page .marks-table .points-cell,
+.cm-page .marks-table .summary-cell,
+.cm-page .marks-table .total-points-cell,
+.cm-page .marks-table tfoot td:not(.footer-label) {
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Rank ---------- */
+
+.cm-page .marks-table .rank-cell {
+    width: 42px;
+    min-width: 42px;
+    color: var(--muted);
+}
+
+/* ---------- Student ---------- */
+
+.cm-page .marks-table .student-cell {
+    min-width: 190px;
     text-align: left;
+    font-size: 14px !important;
+    font-weight: 700;
+    padding-left: 12px;
+    padding-right: 12px;
+    border-right: 2px solid #71839d;
 }
 
-.cm-page .sticky-col-rank {
-    position: sticky;
-    left: 0;
-    z-index: 3;
+/* ---------- Summary numbers ---------- */
+
+.cm-page .marks-table .summary-cell {
+    min-width: 62px;
 }
 
-.cm-page .sticky-col-student {
-    position: sticky;
-    left: 42px;
-    z-index: 3;
-    min-width: 140px;
-    border-right: 2px solid #94a3b8 !important;
+.cm-page .marks-table .total-points-cell {
+    background: #eef4fb;
+    color: var(--text);
+    min-width: 62px;
 }
 
-.cm-page .table thead .sticky-col-rank,
-.cm-page .table thead .sticky-col-student {
-    background: #1e293b !important;
-    color: white !important;
-    z-index: 6;
+/* ---------- Subject columns ---------- */
+
+.cm-page .marks-table .mark-cell {
+    min-width: var(--mark-col-w);
+}
+
+.cm-page .marks-table .rubric-cell {
+    min-width: var(--rubric-col-w);
+}
+
+.cm-page .marks-table .points-cell {
+    min-width: var(--points-col-w);
 }
 
 .cm-page .subject-start {
-    border-left: 2px solid #6366f1 !important;
+    border-left: 2px solid #71839d !important;
 }
 
 .cm-page .subject-end {
-    border-right: 2px solid #94a3b8 !important;
+    border-right: 2px solid #71839d !important;
 }
 
-/* ===============================
-   FULL-CELL RUBRIC COLOURS
-================================ */
+/* ---------- Marks ---------- */
 
-.cm-page .table tbody td.rubric-cell {
+.cm-page .marks-table tbody td.mark-cell {
+    font-size: 14px !important;
+    font-weight: 800;
+    padding: 8px 5px;
+    border: 1px solid var(--border);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+}
+
+.cm-page .marks-table tbody td.mark-cell.no-mark {
+    background: #e2e8f0 !important;
+    color: var(--muted) !important;
+}
+
+/* ---------- Rubric and points ---------- */
+
+.cm-page .marks-table tbody td.rubric-cell,
+.cm-page .marks-table tbody td.points-cell {
     padding: 0 !important;
     text-align: center;
-    font-weight: 800;
-    min-width: 48px;
-    background-clip: border-box !important;
-    border: 1px solid rgba(0,0,0,.12);
+    border: 1px solid rgba(0, 0, 0, .14);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
 }
 
-.cm-page .rubric-label {
+.cm-page .rubric-label,
+.cm-page .points-label {
     display: flex;
     width: 100%;
-    min-height: 34px;
-    height: 100%;
+    min-height: 40px;
     align-items: center;
     justify-content: center;
-    padding: .35rem .2rem;
     box-sizing: border-box;
-    font-size: 11px;
-    font-weight: 900;
-    color: #111827;
-}
-
-.cm-page .table tbody td.rubric-ee {
-    background: #86efac !important;
-}
-
-.cm-page .table tbody td.rubric-me {
-    background: #93c5fd !important;
-}
-
-.cm-page .table tbody td.rubric-ae {
-    background: #fde68a !important;
-}
-
-.cm-page .table tbody td.rubric-be {
-    background: #fca5a5 !important;
-}
-
-.cm-page .table tbody td.rubric-cell .rubric-label {
-    color: #111827 !important;
-}
-
-/* Keep rubric colours visible on hover */
-.cm-page .table tbody tr:hover td.rubric-cell {
-    filter: brightness(.96);
-}
-
-/* ===============================
-   TABLE FOOTER
-================================ */
-
-.cm-page .table tfoot td {
-    padding: .65rem .4rem;
+    padding: 5px 4px;
+    font-size: 14px !important;
     font-weight: 800;
+    color: #10213f !important;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Rubric colours ---------- */
+
+.cm-page .rubric-ee1, .cm-page .points-ee1 {
+    background: #17623b !important;
+    color: #fff !important;
+}
+
+.cm-page .rubric-ee2, .cm-page .points-ee2 {
+    background: #4b982d !important;
+    color: #fff !important;
+}
+
+.cm-page .rubric-me1, .cm-page .points-me1 {
+    background: #24577f !important;
+    color: #fff !important;
+}
+
+.cm-page .rubric-me2, .cm-page .points-me2 {
+    background: #a9c9e5 !important;
+    color: #10213f !important;
+}
+
+.cm-page .rubric-ae1, .cm-page .points-ae1 {
+    background: #c99b2d !important;
+    color: #172033 !important;
+}
+
+.cm-page .rubric-ae2, .cm-page .points-ae2 {
+    background: #f2e2b9 !important;
+    color: #172033 !important;
+}
+
+.cm-page .rubric-be1, .cm-page .points-be1 {
+    background: #d99caf !important;
+    color: #172033 !important;
+}
+
+.cm-page .rubric-be2, .cm-page .points-be2 {
+    background: #c77d98 !important;
+    color: #172033 !important;
+}
+
+.cm-page .rubric-empty,
+.cm-page .points-empty {
+    background: #e2e8f0 !important;
+    color: var(--muted) !important;
+}
+
+/* ---------- Footer ---------- */
+
+.cm-page .marks-table tfoot td {
+    padding: 10px 7px;
+    font-weight: 800;
+    font-size: 14px !important;
+    background: #e8eef6;
+    color: var(--text);
+    border: 1px solid var(--border);
+    font-variant-numeric: tabular-nums;
+}
+
+.cm-page .marks-table tfoot .footer-label {
+    text-align: left;
+    white-space: nowrap;
+    color: var(--navy);
     font-size: 12px;
-    background: #e2e8f0;
-    color: #0f172a;
-    border-top: 2px solid #94a3b8;
-    border-right: 1px solid #cbd5e1;
+    text-transform: uppercase;
+    letter-spacing: .04em;
 }
 
-/* ===============================
+/* =========================================
    RESPONSIVE
-================================ */
+========================================= */
 
-@media(max-width:768px) {
-    .cm-page .sticky-col-student {
-        min-width: 130px;
-        max-width: 145px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-}
-
-@media(max-width:576px) {
+@media (max-width: 768px) {
     .cm-page .exam-card {
-        padding: .5rem;
+        padding: .8rem;
     }
 
     .cm-page .masthead {
-        padding: .9rem;
+        padding: 1rem .8rem;
     }
 
-    .cm-page .masthead-stats {
-        gap: .7rem 1rem;
-    }
-
-    .cm-page .masthead-stat {
-        min-width: 90px;
-    }
-
-    .cm-page .table tbody td {
-        padding: .4rem .25rem;
-    }
-
-    .cm-page .table tbody td.sticky-col-student {
-        font-size: 11px;
+    .cm-page .marks-table {
+        min-width: 880px;
     }
 }
 
-/* ===============================
-   PRINT STYLES
-================================ */
+/* =========================================
+   NORMAL PRINT
+========================================= */
 
 @media print {
 
-    @page {
-        size: A4 portrait;
-        margin: .25in;
-    }
-
-    html, body {
-        background: white !important;
-        color: black !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-    }
-
-    .cm-page .d-print-none,
-    .cm-page .exam-toolbar,
-    .cm-page .filter-card,
-    .cm-page .page-header,
-    .cm-page .btn,
-    .cm-page .alert {
-        display: none !important;
-    }
-
-    .cm-page #print-area {
-        display: block !important;
-        position: static !important;
-        left: auto !important;
-        top: auto !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-
-    .cm-page .exam-card {
-        border: 0 !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        background: white !important;
-    }
-
-    /* Each generated print page */
-    .cm-page .print-page {
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: space-between !important;
-        width: 100% !important;
-        height: 11.19in !important;
-        max-height: 11.19in !important;
-        box-sizing: border-box !important;
-        overflow: hidden !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        break-after: page;
-        page-break-after: always;
-    }
-
-    .cm-page .print-page:last-child {
-        break-after: auto !important;
-        page-break-after: auto !important;
-    }
-
-    /* School heading on every page */
-    .cm-page .print-page .masthead {
-        flex: 0 0 auto !important;
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: center !important;
-        justify-content: center !important;
-        text-align: center !important;
-        background: #f8fafc !important;
-        border: 1px solid #94a3b8 !important;
-        border-radius: 0 !important;
-        box-shadow: none !important;
-        padding: .08in !important;
-        margin-bottom: .08in !important;
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
-    }
-
-    .cm-page .print-page .school-logo-wrap,
-    .cm-page .print-page .school-logo-fallback {
-        width: .36in !important;
-        height: .36in !important;
-        min-width: .36in !important;
-        max-width: .36in !important;
-        min-height: .36in !important;
-        max-height: .36in !important;
-        flex: 0 0 .36in !important;
-    }
-
-    .cm-page .print-page .masthead-body,
-    .cm-page .print-page .masthead-school,
-    .cm-page .print-page .masthead-motto {
-        width: 100% !important;
-        text-align: center !important;
-    }
-
-    .cm-page .print-page .masthead-school {
-        font-size: 12pt !important;
-        color: black !important;
-        line-height: 1.2 !important;
-    }
-
-    .cm-page .print-page .masthead-motto {
-        font-size: 7.5pt !important;
-        color: #334155 !important;
-    }
-
-    .cm-page .print-page .masthead-meta {
-        justify-content: center !important;
-        gap: .04in !important;
-        margin-top: .05in !important;
-    }
-
-    .cm-page .print-page .stat-badge {
-        font-size: 6.5pt !important;
-        padding: .01in .05in !important;
-        background: white !important;
-        color: black !important;
-        border: 1px solid #94a3b8 !important;
-    }
-
-    .cm-page .print-page .masthead-stats {
-        justify-content: center !important;
-        gap: .08in .3in !important;
-        margin-top: .05in !important;
-        padding-top: .04in !important;
-    }
-
-    .cm-page .print-page .masthead-stat strong {
-        font-size: 6pt !important;
-        color: #334155 !important;
-    }
-
-    .cm-page .print-page .masthead-stat span {
-        font-size: 7pt !important;
-        color: black !important;
-    }
-
-    /* Table area expands to use page space */
-    .cm-page .print-page .table-responsive {
-        flex: 1 1 auto !important;
-        min-height: 0 !important;
+    .cm-page .table-responsive {
         overflow: visible !important;
-        display: block !important;
-        border: 1px solid #94a3b8 !important;
-        border-radius: 0 !important;
     }
 
-    .cm-page .print-page table {
-        width: 100% !important;
-        height: 100% !important;
-        max-width: 100% !important;
-        table-layout: auto !important;
-        border-collapse: collapse !important;
-        font-size: 8pt !important;
-    }
-
-    .cm-page .print-page table thead {
-        display: table-header-group !important;
-    }
-
-    .cm-page .print-page table tfoot {
-        display: table-footer-group !important;
-    }
-
-    .cm-page .print-page table thead th {
-        background: #1e293b !important;
-        color: white !important;
-        font-size: 7pt !important;
-        font-weight: 800 !important;
-        padding: .035in !important;
-        white-space: normal !important;
-        word-break: break-word !important;
-    }
-
-    .cm-page .print-page table tbody tr {
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
-    }
-
-    .cm-page .print-page table tbody td {
-        padding: .025in !important;
-        color: black !important;
-        font-size: 8pt !important;
-        vertical-align: middle !important;
-        white-space: normal !important;
-    }
-
-    .cm-page .print-page table tbody td.num,
-    .cm-page .print-page table tfoot td {
-        font-size: 9pt !important;
-        font-weight: 800 !important;
-    }
-
-    .cm-page .print-page table tbody td.sticky-col-student {
-        font-size: 8.5pt !important;
-        font-weight: 700 !important;
-    }
-
-    .cm-page .print-page .sticky-col-rank,
-    .cm-page .print-page .sticky-col-student {
-        position: static !important;
-    }
-
-    .cm-page .print-page table .subject-start {
-        border-left: 1.5pt solid black !important;
-    }
-
-    .cm-page .print-page table .subject-end {
-        border-right: 1pt solid black !important;
-    }
-
-    /* Full-cell rubric printing */
-    .cm-page .print-page table tbody td.rubric-cell {
-        padding: 0 !important;
-        background-clip: border-box !important;
-    }
-
-    .cm-page .print-page table tbody td.rubric-ee {
-        background: #86efac !important;
-    }
-
-    .cm-page .print-page table tbody td.rubric-me {
-        background: #93c5fd !important;
-    }
-
-    .cm-page .print-page table tbody td.rubric-ae {
-        background: #fde68a !important;
-    }
-
-    .cm-page .print-page table tbody td.rubric-be {
-        background: #fca5a5 !important;
-    }
-
-    .cm-page .print-page .rubric-label {
-        min-height: 20px !important;
-        background: transparent !important;
-        color: #111827 !important;
-        font-size: 7pt !important;
-        font-weight: 900 !important;
-        border: 0 !important;
-    }
-
-    /* Landscape dimensions */
-    .cm-page .print-page.landscape-page {
-        height: 7.77in !important;
-        max-height: 7.77in !important;
-    }
-
-    .cm-page .print-page.landscape-page .masthead {
-        padding: .035in !important;
-        margin-bottom: .04in !important;
-    }
-
-    .cm-page .print-page.landscape-page .table tbody td {
-        padding: .015in !important;
+    .cm-page .marks-table .rank-cell,
+    .cm-page .marks-table .mark-cell,
+    .cm-page .marks-table .rubric-cell,
+    .cm-page .marks-table .points-cell,
+    .cm-page .marks-table .summary-cell,
+    .cm-page .marks-table .total-points-cell,
+    .cm-page .marks-table tfoot td:not(.footer-label),
+    .cm-page .rubric-label,
+    .cm-page .points-label,
+    .cm-page .masthead-stat span {
+        font-size: 14px !important;
     }
 }
 </style>
 
-<div class="cm-page container-fluid py-2 py-md-3">
+
+<div class="cm-page container-fluid py-3">
+
+    <!-- PAGE HEADER -->
 
     <div class="page-header d-print-none">
-        <h2 class="fw-bold">
-            <i class="bi bi-bar-chart-fill me-2"></i>Class Marks
+        <h2>
+            <i class="bi bi-bar-chart-fill me-2"></i>
+            Class Marks
         </h2>
-        <p class="mb-0 mt-1">{{ school_class.name }}</p>
+        <p>{{ school_class.name }}</p>
     </div>
 
     <!-- FILTERS -->
+
     <div class="filter-card d-print-none">
 
         <div class="card-header">
-            <i class="bi bi-funnel-fill me-2"></i>Filter Results
+            <i class="bi bi-funnel-fill me-2"></i>
+            Filter Results
         </div>
 
         <div class="card-body">
@@ -718,45 +646,58 @@
             <form method="get" class="row g-3 align-items-end">
 
                 <div class="col-md-4 col-12">
+
                     <label for="year-filter" class="form-label">
                         Academic Year
                     </label>
 
                     <select name="year" id="year-filter" class="form-select">
+
                         <option value="">All Years</option>
 
                         {% for year in years %}
+
                         <option value="{{ year }}"
                             {% if selected_year|stringformat:"s" == year|stringformat:"s" %}selected{% endif %}>
                             {{ year }}
                         </option>
+
                         {% endfor %}
 
                     </select>
+
                 </div>
 
                 <div class="col-md-4 col-12">
+
                     <label for="term-filter" class="form-label">
                         Term
                     </label>
 
                     <select name="term" id="term-filter" class="form-select">
+
                         <option value="">All Terms</option>
 
                         {% for t in terms %}
-                        <option value="{{ t.term }}"
-                            {% if selected_term_name == t.term %}selected{% endif %}>
+
+                        <option value="{{ t.id }}"
+                            {% if selected_term|stringformat:"s" == t.id|stringformat:"s" %}selected{% endif %}>
                             {{ t.term }}
                         </option>
+
                         {% endfor %}
 
                     </select>
+
                 </div>
 
                 <div class="col-md-2 col-6">
+
                     <button type="submit" class="btn btn-primary w-100">
-                        <i class="bi bi-search me-1"></i>Load
+                        <i class="bi bi-search me-1"></i>
+                        Load
                     </button>
+
                 </div>
 
             </form>
@@ -764,51 +705,94 @@
         </div>
     </div>
 
+    <!-- SELECTED TERM -->
+
     {% if term %}
-    <div class="alert alert-info d-flex align-items-center mb-4">
+
+    <div class="alert alert-info d-flex align-items-center mb-4 d-print-none">
+
         <i class="bi bi-info-circle-fill me-2"></i>
+
         <div>
-            <strong>Showing:</strong> {{ term.term }} — {{ term.year }}
+            <strong>Showing:</strong>
+            {{ term.term }}
+
+            {% if selected_year %}
+                — {{ selected_year }}
+            {% endif %}
         </div>
+
     </div>
+
     {% endif %}
 
+    <!-- NO RESULTS -->
+
     {% if not exam_tables %}
+
     <div class="alert alert-warning">
+
         {% if term %}
-            No exams found for {{ term.term }} — {{ term.year }}.
+            No exams found for {{ term.term }}.
         {% else %}
-            Please select a term and year to view results.
+            No exam results are available for the selected filters.
         {% endif %}
+
     </div>
+
     {% endif %}
+
+    <!-- PRINT ALL -->
+
+    {% if exam_tables %}
+
+    <div class="d-flex justify-content-end mb-3 d-print-none">
+
+        <button type="button"
+                class="btn btn-primary btn-lg"
+                onclick="openAllExamsPrintModal()">
+
+            <i class="bi bi-file-earmark-pdf-fill me-2"></i>
+            Download All Exams (PDF)
+
+        </button>
+
+    </div>
+
+    {% endif %}
+
+    <!-- EXAM TABLES -->
 
     {% for table in exam_tables %}
 
     <div class="exam-toolbar d-print-none">
+
         <button type="button"
-            onclick="openPrintModal('exam-{{ table.exam.id }}', '{{ table.exam.name|escapejs }}')"
-            class="btn btn-success">
+                onclick="openPrintModal('exam-{{ table.exam.id }}','{{ table.exam.name|escapejs }}')"
+                class="btn btn-success">
 
             <i class="bi bi-printer-fill me-1"></i>
             Print {{ table.exam.name }}
 
         </button>
+
     </div>
 
     <div id="exam-{{ table.exam.id }}" class="exam-printable">
 
         <div class="exam-card">
 
-            <!-- SCHOOL MASTHEAD -->
+            <!-- MASTHEAD -->
 
             <div class="masthead">
 
                 {% if table.school.logo %}
 
                 <div class="school-logo-wrap">
+
                     <img src="{{ table.school.logo.url }}"
-                        alt="{{ table.school.name }} logo">
+                         alt="{{ table.school.name }} logo">
+
                 </div>
 
                 {% else %}
@@ -826,9 +810,11 @@
                     </h3>
 
                     {% if table.school.motto %}
+
                     <p class="masthead-motto">
                         {{ table.school.motto }}
                     </p>
+
                     {% endif %}
 
                     <div class="masthead-meta">
@@ -840,7 +826,15 @@
 
                         <span class="stat-badge">
                             <i class="bi bi-calendar-event"></i>
-                            {{ term.term }} — {{ term.year }}
+
+                            {% if term %}
+                                {{ term.term }}
+                            {% endif %}
+
+                            {% if selected_year %}
+                                — {{ selected_year }}
+                            {% endif %}
+
                         </span>
 
                         <span class="stat-badge">
@@ -850,73 +844,120 @@
 
                     </div>
 
+                    <!-- SUMMARY STATISTICS -->
+
                     <div class="masthead-stats">
 
                         <div class="masthead-stat">
+
                             <strong>Students</strong>
+
                             <span>{{ table.student_count }}</span>
+
                         </div>
 
                         <div class="masthead-stat">
+
                             <strong>Class Mean</strong>
+
                             <span>{{ table.class_mean }}</span>
+
                         </div>
 
                         <div class="masthead-stat">
+
                             <strong>Facilitator</strong>
+
                             <span>
+
                                 {% if table.teachers %}
+
                                     {% for t in table.teachers %}
+
                                         {{ t.user.get_full_name }}{% if not forloop.last %}, {% endif %}
+
                                     {% endfor %}
+
                                 {% else %}
+
                                     N/A
+
                                 {% endif %}
+
                             </span>
+
                         </div>
 
                     </div>
+
                 </div>
+
             </div>
 
-            <!-- STUDENT MARKS TABLE -->
+            <!-- LEGENDS -->
+
+            <div class="table-legends">
+
+                <div class="gradient-legend">
+
+                    <span>Low</span>
+
+                    <div class="gradient-legend-bar"></div>
+
+                    <span>High</span>
+
+                </div>
+
+                <div class="rubric-legend">
+
+                    <span>Rubric:</span>
+
+                    <span class="legend-item legend-ee1">EE1</span>
+                    <span class="legend-item legend-ee2">EE2</span>
+                    <span class="legend-item legend-me1">ME1</span>
+                    <span class="legend-item legend-me2">ME2</span>
+                    <span class="legend-item legend-ae1">AE1</span>
+                    <span class="legend-item legend-ae2">AE2</span>
+                    <span class="legend-item legend-be1">BE1</span>
+                    <span class="legend-item legend-be2">BE2</span>
+
+                </div>
+
+            </div>
+
+            <!-- TABLE -->
 
             <div class="table-responsive">
 
-                <table class="table" aria-label="Student marks">
+                <table class="table marks-table"
+                       aria-label="Student marks">
 
                     <thead>
 
                         <tr>
 
-                            <th rowspan="2"
-                                class="sticky-col-rank"
-                                style="width:42px;">
-                                Rank
+                            <th rowspan="2" class="rank-cell">
+                                #
                             </th>
 
-                            <th rowspan="2"
-                                class="sticky-col-student text-start"
-                                style="min-width:140px;">
+                            <th rowspan="2" class="student-cell">
                                 Student
                             </th>
 
                             {% for subject in table.subjects %}
 
-                            <th colspan="2"
-                                class="text-center subject-start subject-end">
+                            <th colspan="3"
+                                class="subject-heading subject-start subject-end">
+
                                 {{ subject.short_name|default:subject.name }}
+
                             </th>
 
                             {% endfor %}
 
-                            <th rowspan="2" style="width:50px;">
-                                Total
-                            </th>
-
-                            <th rowspan="2" style="width:50px;">
-                                Avg
-                            </th>
+                            <th rowspan="2">Total</th>
+                            <th rowspan="2">Avg</th>
+                            <th rowspan="2">T-Pts</th>
 
                         </tr>
 
@@ -924,15 +965,9 @@
 
                             {% for subject in table.subjects %}
 
-                            <th class="text-center subject-start"
-                                style="min-width:36px;">
-                                M
-                            </th>
-
-                            <th class="text-center subject-end"
-                                style="min-width:36px;">
-                                R
-                            </th>
+                            <th class="sub-heading subject-start">M</th>
+                            <th class="sub-heading">R</th>
+                            <th class="sub-heading subject-end">Pts</th>
 
                             {% endfor %}
 
@@ -946,50 +981,90 @@
 
                         <tr>
 
-                            <td class="text-center sticky-col-rank num">
+                            <!-- RANK -->
+
+                            <td class="rank-cell">
                                 {{ row.rank }}
                             </td>
 
-                            <td class="text-start sticky-col-student">
+                            <!-- STUDENT -->
+
+                            <td class="student-cell">
                                 {{ row.student.user.get_full_name }}
                             </td>
 
                             {% for mark in row.marks %}
 
-                            <td class="text-center num subject-start">
-                                {{ mark.mark }}
+                            <!-- MARK -->
+
+                            <td class="mark-cell subject-start"
+                                data-mark="{{ mark.mark|default_if_none:'' }}"
+                                data-max="{{ table.exam.max_mark|default:100 }}">
+
+                                {% if mark.mark != None %}
+                                    {{ mark.mark }}
+                                {% else %}
+                                    -
+                                {% endif %}
+
                             </td>
 
-                            <td class="text-center subject-end rubric-cell
-                                {% if mark.rubric == 'EE' %}rubric-ee
-                                {% elif mark.rubric == 'M.E' or mark.rubric == 'ME' %}rubric-me
-                                {% elif mark.rubric == 'A.E' or mark.rubric == 'AE' %}rubric-ae
-                                {% elif mark.rubric %}rubric-be
-                                {% endif %}">
+                            <!-- RUBRIC -->
 
-                                {% if mark.rubric %}
+                            <td class="rubric-cell rubric-dynamic"
+                                data-rubric="{{ mark.rubric|default:''|escape }}"
+                                title="Rubric: {{ mark.rubric|default:'Not graded' }}">
 
-                                <span class="rubric-label"
-                                    title="Rubric: {{ mark.rubric }}">
-                                    {{ mark.rubric }}
+                                <span class="rubric-label">
+                                    {{ mark.rubric|default:"-" }}
                                 </span>
 
-                                {% else %}
+                            </td>
 
-                                <span class="rubric-label">-</span>
+                            <!-- POINTS -->
 
-                                {% endif %}
+                            <td class="points-cell points-dynamic subject-end"
+                                data-rubric="{{ mark.rubric|default:''|escape }}"
+                                data-points="{{ mark.points|default_if_none:'' }}"
+                                title="Points: {{ mark.points|default:'Not available' }}">
+
+                                <span class="points-label">
+
+                                    {% if mark.points != None %}
+                                        {{ mark.points }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+
+                                </span>
 
                             </td>
 
                             {% endfor %}
 
-                            <td class="text-center num">
+                            <!-- TOTAL -->
+
+                            <td class="summary-cell">
                                 {{ row.total }}
                             </td>
 
-                            <td class="text-center num">
+                            <!-- AVERAGE -->
+
+                            <td class="summary-cell">
                                 {{ row.average }}
+                            </td>
+
+                            <!-- TOTAL POINTS -->
+
+                            <td class="total-points-cell"
+                                data-row-points="{{ row.total_points|default_if_none:'' }}">
+
+                                {% if row.total_points != None %}
+                                    {{ row.total_points }}
+                                {% else %}
+                                    -
+                                {% endif %}
+
                             </td>
 
                         </tr>
@@ -998,45 +1073,51 @@
 
                     </tbody>
 
+                    <!-- FOOTER -->
+
                     <tfoot>
 
                         <tr>
 
-                            <td colspan="2" class="text-start">
+                            <td colspan="2" class="footer-label">
                                 Subject Totals
                             </td>
 
                             {% for subj_total in table.subject_totals %}
 
-                            <td class="text-center num subject-start">
+                            <td class="text-center subject-start">
                                 {{ subj_total.total }}
                             </td>
+
+                            <td></td>
 
                             <td class="subject-end"></td>
 
                             {% endfor %}
 
-                            <td colspan="2"></td>
+                            <td colspan="3"></td>
 
                         </tr>
 
                         <tr>
 
-                            <td colspan="2" class="text-start">
+                            <td colspan="2" class="footer-label">
                                 Subject Means
                             </td>
 
                             {% for subj_total in table.subject_totals %}
 
-                            <td class="text-center num subject-start">
+                            <td class="text-center subject-start">
                                 {{ subj_total.mean }}
                             </td>
+
+                            <td></td>
 
                             <td class="subject-end"></td>
 
                             {% endfor %}
 
-                            <td colspan="2"></td>
+                            <td colspan="3"></td>
 
                         </tr>
 
@@ -1047,22 +1128,22 @@
             </div>
 
         </div>
+
     </div>
 
     {% endfor %}
 
-    <div id="print-area"
-        style="position:absolute;left:-9999px;top:0;">
-    </div>
-
 </div>
 
-<!-- PRINT ORIENTATION MODAL -->
 
-<div class="modal fade print-modal"
-    id="printOrientationModal"
-    tabindex="-1"
-    aria-hidden="true">
+<!-- =========================================
+     PRINT ORIENTATION MODAL
+========================================= -->
+
+<div class="modal fade"
+     id="printOrientationModal"
+     tabindex="-1"
+     aria-hidden="true">
 
     <div class="modal-dialog modal-dialog-centered">
 
@@ -1076,8 +1157,8 @@
                 </h5>
 
                 <button type="button"
-                    class="btn-close"
-                    data-bs-dismiss="modal">
+                        class="btn-close"
+                        data-bs-dismiss="modal">
                 </button>
 
             </div>
@@ -1085,22 +1166,24 @@
             <div class="modal-body">
 
                 <p>
-                    Choose the page orientation for printing
-                    <strong id="printExamName"></strong>.
+                    Choose the page orientation for
+                    <strong id="printExamName">the exam</strong>.
                 </p>
 
-                <div class="d-flex gap-3 justify-content-center">
+                <div class="d-flex gap-3 justify-content-center flex-wrap">
 
-                    <button class="btn btn-outline-primary p-3"
-                        onclick="printWithOrientation('portrait')">
+                    <button type="button"
+                            class="btn btn-outline-primary p-3"
+                            onclick="printWithOrientation('portrait')">
 
                         <i class="bi bi-file-earmark fs-1 d-block"></i>
                         Portrait
 
                     </button>
 
-                    <button class="btn btn-outline-primary p-3"
-                        onclick="printWithOrientation('landscape')">
+                    <button type="button"
+                            class="btn btn-outline-primary p-3"
+                            onclick="printWithOrientation('landscape')">
 
                         <i class="bi bi-file-earmark-landscape fs-1 d-block"></i>
                         Landscape
@@ -1114,231 +1197,1115 @@
             <div class="modal-footer">
 
                 <button type="button"
-                    class="btn btn-secondary"
-                    data-bs-dismiss="modal">
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
                     Cancel
                 </button>
 
             </div>
 
         </div>
+
     </div>
+
 </div>
+
 
 <script>
 
-let printTargetId = null;
-let printModalInstance = null;
+/* =========================================
+   RUBRIC → POINTS FALLBACK
+========================================= */
 
-/* ===============================
-   OPEN PRINT MODAL
-================================ */
+const RUBRIC_POINTS = {
+    'EE1': 4,
+    'EE2': 4,
+    'ME1': 3,
+    'ME2': 3,
+    'AE1': 2,
+    'AE2': 2,
+    'BE1': 1,
+    'BE2': 1
+};
+
+function normalizeRubric(value) {
+
+    return (value || '')
+        .toString()
+        .trim()
+        .toUpperCase()
+        .replace(/\s+/g, '')
+        .replace(/\./g, '');
+
+}
+
+function rubricToPoints(value) {
+
+    const key = normalizeRubric(value);
+
+    if (RUBRIC_POINTS[key] !== undefined) {
+        return RUBRIC_POINTS[key];
+    }
+
+    const short = key.replace(/[12]$/, '');
+
+    return RUBRIC_POINTS[short];
+
+}
+
+
+/* =========================================
+   RUBRIC COLOURS
+========================================= */
+
+function getRubricClass(value) {
+
+    const rubric = normalizeRubric(value);
+
+    const aliases = {
+
+        'EE': 'rubric-ee1',
+        'EE1': 'rubric-ee1',
+        'EE2': 'rubric-ee2',
+
+        'ME': 'rubric-me1',
+        'ME1': 'rubric-me1',
+        'ME2': 'rubric-me2',
+
+        'AE': 'rubric-ae1',
+        'AE1': 'rubric-ae1',
+        'AE2': 'rubric-ae2',
+
+        'BE': 'rubric-be1',
+        'BE1': 'rubric-be1',
+        'BE2': 'rubric-be2'
+
+    };
+
+    return aliases[rubric] || 'rubric-empty';
+
+}
+
+function applyRubricColours(root = document) {
+
+    root.querySelectorAll('.rubric-dynamic').forEach(function (cell) {
+
+        cell.classList.remove(
+            'rubric-ee1',
+            'rubric-ee2',
+            'rubric-me1',
+            'rubric-me2',
+            'rubric-ae1',
+            'rubric-ae2',
+            'rubric-be1',
+            'rubric-be2',
+            'rubric-empty'
+        );
+
+        cell.classList.add(getRubricClass(cell.dataset.rubric));
+
+    });
+
+    root.querySelectorAll('.points-dynamic').forEach(function (cell) {
+
+        const rubricClass = getRubricClass(cell.dataset.rubric)
+            .replace('rubric-', 'points-');
+
+        cell.classList.remove(
+            'points-ee1',
+            'points-ee2',
+            'points-me1',
+            'points-me2',
+            'points-ae1',
+            'points-ae2',
+            'points-be1',
+            'points-be2',
+            'points-empty'
+        );
+
+        cell.classList.add(rubricClass);
+
+    });
+
+}
+
+
+/* =========================================
+   MARKS GRADIENT
+========================================= */
+
+function applyMarksGradient(root = document) {
+
+    root.querySelectorAll('.mark-cell').forEach(function (cell) {
+
+        const rawMark = cell.dataset.mark;
+        const maxMark = parseFloat(cell.dataset.max);
+        const mark = parseFloat(rawMark);
+
+        if (
+            rawMark === '' ||
+            rawMark == null ||
+            !Number.isFinite(mark) ||
+            !Number.isFinite(maxMark) ||
+            maxMark <= 0
+        ) {
+
+            cell.classList.add('no-mark');
+            return;
+
+        }
+
+        const pct = Math.max(
+            0,
+            Math.min(100, (mark / maxMark) * 100)
+        );
+
+        const hue = pct * 1.2;
+        const lightness = 82 - pct * 0.04;
+
+        cell.style.backgroundColor =
+            `hsl(${hue}, 75%, ${lightness}%)`;
+
+        cell.style.color =
+            pct < 40 ? '#7f1d1d' :
+            pct < 70 ? '#713f12' :
+            '#14532d';
+
+        cell.title =
+            `${mark} / ${maxMark} (${pct.toFixed(1)}%)`;
+
+        cell.classList.remove('no-mark');
+
+    });
+
+}
+
+
+/* =========================================
+   TOTAL POINTS FALLBACK
+========================================= */
+
+function applyTotalPointsFallback(root = document) {
+
+    root.querySelectorAll('tbody tr').forEach(function (row) {
+
+        let sum = 0;
+        let any = false;
+
+        row.querySelectorAll('.points-cell').forEach(function (cell) {
+
+            let pts = cell.dataset.points;
+
+            if (pts === '' || pts == null) {
+
+                const derived = rubricToPoints(cell.dataset.rubric);
+
+                if (derived !== undefined) {
+
+                    pts = derived;
+
+                    const label = cell.querySelector('.points-label');
+
+                    if (
+                        label &&
+                        (
+                            label.textContent.trim() === '-' ||
+                            label.textContent.trim() === ''
+                        )
+                    ) {
+
+                        label.textContent = derived;
+
+                    }
+
+                }
+
+            }
+
+            const n = parseInt(pts, 10);
+
+            if (!isNaN(n)) {
+
+                sum += n;
+                any = true;
+
+            }
+
+        });
+
+        const totalCell = row.querySelector('.total-points-cell');
+
+        if (
+            totalCell &&
+            !totalCell.dataset.rowPoints &&
+            any
+        ) {
+
+            totalCell.textContent = sum;
+
+        }
+
+    });
+
+}
+
+
+/* =========================================
+   INITIALIZATION
+========================================= */
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    applyMarksGradient();
+    applyRubricColours();
+    applyTotalPointsFallback();
+
+});
+
+
+/* =========================================
+   PRINT SYSTEM
+========================================= */
+
+let printTargetId = null;
+let printAllMode = false;
+let printModalInstance = null;
+let printInProgress = false;
+
+function getPrintModal() {
+
+    const modalElement =
+        document.getElementById('printOrientationModal');
+
+    if (!modalElement || typeof bootstrap === 'undefined') {
+        return null;
+    }
+
+    if (!printModalInstance) {
+        printModalInstance = new bootstrap.Modal(modalElement);
+    }
+
+    return printModalInstance;
+
+}
 
 function openPrintModal(divId, examName) {
 
     printTargetId = divId;
+    printAllMode = false;
 
     document.getElementById('printExamName').textContent =
         examName || 'Exam Sheet';
 
-    if (!printModalInstance) {
+    const modal = getPrintModal();
 
-        printModalInstance = new bootstrap.Modal(
-            document.getElementById('printOrientationModal')
-        );
+    if (modal) modal.show();
 
-    }
-
-    printModalInstance.show();
 }
 
-/* ===============================
-   CREATE BALANCED PRINT PAGES
-================================ */
+function openAllExamsPrintModal() {
+
+    const exams = document.querySelectorAll('.exam-printable');
+
+    if (!exams.length) {
+        alert('There are no exams available to print.');
+        return;
+    }
+
+    printTargetId = null;
+    printAllMode = true;
+
+    document.getElementById('printExamName').textContent =
+        'All Exams';
+
+    const modal = getPrintModal();
+
+    if (modal) modal.show();
+
+}
+
+
+/* =========================================
+   COPY PAGE STYLES
+========================================= */
+
+function copyPageStyles(printDocument) {
+
+    document.querySelectorAll('link[rel="stylesheet"]').forEach(link => {
+
+        const copied = printDocument.createElement('link');
+
+        copied.rel = 'stylesheet';
+        copied.href = link.href;
+
+        if (link.media) copied.media = link.media;
+
+        printDocument.head.appendChild(copied);
+
+    });
+
+    document.querySelectorAll('style').forEach(style => {
+
+        const copied = printDocument.createElement('style');
+
+        copied.textContent = style.textContent;
+
+        printDocument.head.appendChild(copied);
+
+    });
+
+}
+
+
+/* =========================================
+   PRINTABLE WIDTH CALCULATOR
+   Returns the exact printable width in
+   CSS pixels for the chosen orientation,
+   accounting for the 8mm side margins.
+========================================= */
+
+function getPrintableWidthPx(orientation) {
+
+    const A4_SHORT = 210;
+    const A4_LONG  = 297;
+
+    const widthMm = (orientation === 'landscape')
+        ? A4_LONG
+        : A4_SHORT;
+
+    const MARGIN_MM = 8;
+    const CONTENT_MM = widthMm - (MARGIN_MM * 2);
+
+    const PX_PER_MM = 96 / 25.4;
+
+    return Math.floor(CONTENT_MM * PX_PER_MM);
+
+}
+
+
+/* =========================================
+   FIT TABLES TO PRINTABLE WIDTH
+   - Forces single-line cells (nowrap).
+   - Measures each table's natural width.
+   - Uses the exact printable width for the
+     chosen orientation as the scale target
+     so the table fits in BOTH portrait and
+     landscape, with every column visible.
+========================================= */
+
+function fitTablesToPrintWidth(printDocument, printWindow, orientation) {
+
+    const targetWidth = getPrintableWidthPx(orientation);
+
+    printDocument.querySelectorAll('.table-responsive').forEach(wrapper => {
+
+        const table = wrapper.querySelector('table.marks-table');
+
+        if (!table) return;
+
+        const existingScaler = wrapper.parentNode &&
+            wrapper.parentNode.classList &&
+            wrapper.parentNode.classList.contains('print-table-scaler')
+            ? wrapper.parentNode
+            : null;
+
+        if (existingScaler) {
+            existingScaler.parentNode.insertBefore(wrapper, existingScaler);
+            existingScaler.remove();
+        }
+
+        wrapper.style.transform = '';
+        wrapper.style.transformOrigin = '';
+        wrapper.style.width = '';
+        wrapper.style.height = '';
+        wrapper.style.overflow = 'visible';
+        wrapper.style.maxWidth = 'none';
+
+        table.style.width = 'auto';
+        table.style.minWidth = '0';
+        table.style.maxWidth = 'none';
+        table.style.transform = '';
+        table.style.transformOrigin = '';
+
+        const naturalWidth = Math.ceil(table.scrollWidth || table.getBoundingClientRect().width);
+        const naturalHeight = Math.ceil(table.scrollHeight || table.getBoundingClientRect().height);
+
+        if (!naturalWidth || naturalWidth <= targetWidth) {
+            wrapper.style.overflow = 'visible';
+            return;
+        }
+
+        const scale = targetWidth / naturalWidth;
+        const scaledHeight = Math.ceil(naturalHeight * scale);
+
+        const scaler = printDocument.createElement('div');
+        scaler.className = 'print-table-scaler';
+        scaler.style.display = 'block';
+        scaler.style.width = `${targetWidth}px`;
+        scaler.style.height = `${scaledHeight}px`;
+        scaler.style.overflow = 'visible';
+        scaler.style.transformOrigin = 'top left';
+
+        wrapper.parentNode.insertBefore(scaler, wrapper);
+        scaler.appendChild(wrapper);
+
+        wrapper.style.transformOrigin = 'top left';
+        wrapper.style.transform = `scale(${scale})`;
+        wrapper.style.width = `${naturalWidth}px`;
+        wrapper.style.height = `${naturalHeight}px`;
+        wrapper.style.overflow = 'visible';
+        wrapper.style.maxWidth = 'none';
+
+    });
+
+}
+
+
+/* =========================================
+   PRINT WITH ORIENTATION
+========================================= */
 
 function printWithOrientation(orientation) {
 
-    const content = document.getElementById(printTargetId);
+    if (printInProgress) return;
 
-    if (!content) return;
+    let examElements = [];
 
-    const printArea = document.getElementById('print-area');
+    if (printAllMode) {
 
-    printArea.innerHTML = '';
-
-    /*
-       PORTRAIT: 30 learners per page.
-       LANDSCAPE: 20 learners per page.
-    */
-
-    const learnersPerPage =
-        orientation === 'portrait' ? 30 : 20;
-
-    const originalMasthead =
-        content.querySelector('.masthead');
-
-    const originalTable =
-        content.querySelector('table');
-
-    if (!originalMasthead || !originalTable) return;
-
-    const originalRows = Array.from(
-        originalTable.querySelectorAll('tbody tr')
-    );
-
-    const totalLearners = originalRows.length;
-
-    const totalPages = Math.max(
-        1,
-        Math.ceil(totalLearners / learnersPerPage)
-    );
-
-    /* Create each page */
-
-    for (let page = 0; page < totalPages; page++) {
-
-        const start = page * learnersPerPage;
-
-        const end = Math.min(
-            start + learnersPerPage,
-            totalLearners
+        examElements = Array.from(
+            document.querySelectorAll('.exam-printable')
         );
 
-        const pageRows = originalRows.slice(start, end);
+    } else {
 
-        /* Page container */
+        const selected = document.getElementById(printTargetId);
 
-        const pageContainer = document.createElement('div');
+        if (selected) examElements = [selected];
 
-        pageContainer.className =
-            'print-page ' +
-            (orientation === 'landscape'
-                ? 'landscape-page'
-                : 'portrait-page');
+    }
 
-        /* Repeat school heading */
+    if (!examElements.length) {
+        alert('No exam was selected for printing.');
+        return;
+    }
 
-        const masthead = originalMasthead.cloneNode(true);
+    const printWindow = window.open('', '_blank');
 
-        pageContainer.appendChild(masthead);
+    if (!printWindow) {
 
-        /* Clone original table */
+        alert(
+            'The print window was blocked. Please allow popups and try again.'
+        );
 
-        const table = originalTable.cloneNode(true);
+        return;
 
-        const tbody = table.querySelector('tbody');
+    }
 
-        tbody.innerHTML = '';
+    printInProgress = true;
 
-        /* Add learners for this page */
+    const printDocument = printWindow.document;
 
-        pageRows.forEach(row => {
+    printDocument.open();
 
-            tbody.appendChild(row.cloneNode(true));
+    printDocument.write(`<!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Class Marks</title>
+        </head>
+        <body>
+            <div id="print-content" class="cm-page container-fluid"></div>
+        </body>
+        </html>
+    `);
 
-        });
+    printDocument.close();
 
-        /*
-           Keep subject totals and means
-           on the final page only.
-        */
+    copyPageStyles(printDocument);
 
-        if (page !== totalPages - 1) {
+    /* =====================================
+       PRINT STYLING
+       - bottom margin: 0.5mm
+       - compact rows so max learners fit
+       - repeating header/footer
+       - single-line cells, JS scales to fit
+       - light/medium font weights so the
+         printed data is not overly bold
+    ===================================== */
 
-            const tfoot = table.querySelector('tfoot');
+    const printStyle = printDocument.createElement('style');
 
-            if (tfoot) {
-                tfoot.remove();
-            }
+    printStyle.textContent = `
 
+        @page {
+            size: A4 ${orientation};
+            margin: 8mm 8mm 0.5mm 8mm;
         }
 
-        /* Create table wrapper */
+        html, body {
+            background: #fff !important;
+            color: #000 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
 
-        const wrapper = document.createElement('div');
+        body {
+            font-family: 'Inter', Arial, sans-serif !important;
+            font-weight: 400 !important;
+        }
 
-        wrapper.className = 'table-responsive';
+        #print-content {
+            display: block !important;
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
 
-        wrapper.appendChild(table);
+        .print-exam {
+            display: block !important;
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
 
-        pageContainer.appendChild(wrapper);
+        .print-exam + .print-exam {
+            break-before: page !important;
+            page-break-before: always !important;
+        }
 
-        printArea.appendChild(pageContainer);
+        .exam-card {
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            background: #fff !important;
+        }
 
-    }
+        /* ---- Masthead: compact + lighter weights ---- */
 
-    /* Set paper orientation */
+        .masthead {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            text-align: center !important;
+            background: linear-gradient(180deg, #f8fafc, #ffffff) !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 12px !important;
+            padding: .6rem .6rem !important;
+            margin: 0 0 .5rem 0 !important;
+            break-inside: avoid !important;
+        }
 
-    const oldStyle = document.getElementById(
-        'print-orientation-style'
-    );
+        .school-logo-wrap,
+        .school-logo-fallback {
+            width: 40px !important;
+            height: 40px !important;
+            min-width: 40px !important;
+            min-height: 40px !important;
+            flex: 0 0 40px !important;
+        }
 
-    if (oldStyle) {
-        oldStyle.remove();
-    }
+        .school-logo-wrap img {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+        }
 
-    const style = document.createElement('style');
+        .masthead-school {
+            font-size: 13pt !important;
+            font-weight: 600 !important;
+            color: #0f172a !important;
+            margin: 0 !important;
+        }
 
-    style.id = 'print-orientation-style';
+        .masthead-motto {
+            font-size: 8pt !important;
+            font-weight: 400 !important;
+            color: #64748b !important;
+            font-style: italic !important;
+        }
 
-    style.textContent = orientation === 'landscape'
+        .masthead-meta {
+            display: flex !important;
+            justify-content: center !important;
+            flex-wrap: wrap !important;
+            gap: 3px !important;
+            margin-top: 3px !important;
+        }
 
-        ? '@page { size: A4 landscape; margin: 0.25in; }'
+        .stat-badge {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 3px !important;
+            font-size: 7pt !important;
+            font-weight: 500 !important;
+            padding: 2px 6px !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 999px !important;
+            background: #fff !important;
+            color: #475569 !important;
+        }
 
-        : '@page { size: A4 portrait; margin: 0.25in; }';
+        .masthead-stats {
+            display: flex !important;
+            justify-content: center !important;
+            flex-wrap: wrap !important;
+            gap: 4px 18px !important;
+            margin-top: 5px !important;
+            padding-top: 4px !important;
+            border-top: 1px dashed #cbd5e1 !important;
+        }
 
-    document.head.appendChild(style);
+        .masthead-stat strong {
+            display: block !important;
+            font-size: 6.5pt !important;
+            font-weight: 500 !important;
+            color: #64748b !important;
+            text-transform: uppercase !important;
+            letter-spacing: .05em !important;
+        }
+
+        .masthead-stat span {
+            display: block !important;
+            font-size: 14px !important;
+            font-weight: 600 !important;
+            color: #0f172a !important;
+            font-variant-numeric: tabular-nums !important;
+        }
+
+        /* ---- Legends: compact + lighter weights ---- */
+
+        .table-legends {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            flex-wrap: wrap !important;
+            gap: 4px !important;
+            margin-bottom: 4px !important;
+            font-size: 7pt !important;
+            font-weight: 500 !important;
+            color: #64748b !important;
+        }
+
+        .legend-item {
+            font-size: 7pt !important;
+            font-weight: 600 !important;
+            padding: 1px 4px !important;
+            border-radius: 5px !important;
+            border: 1px solid rgba(0, 0, 0, .12) !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+
+        .gradient-legend-bar {
+            width: 70px !important;
+            height: 6px !important;
+        }
+
+        /* ---- TABLE ---- */
+
+        .table-responsive {
+            display: block !important;
+            width: auto !important;
+            max-width: none !important;
+            overflow: visible !important;
+            border: 1px solid #9aa9bd !important;
+            border-radius: 10px !important;
+            background: #fff !important;
+        }
+
+        .print-table-scaler {
+            display: block !important;
+            overflow: visible !important;
+        }
+
+        table.marks-table {
+            width: auto !important;
+            min-width: 0 !important;
+            max-width: none !important;
+            margin: 0 !important;
+            border-collapse: collapse !important;
+            border-spacing: 0 !important;
+            table-layout: auto !important;
+            background: #fff !important;
+            color: #0f172a !important;
+            font-size: 14px !important;
+        }
+
+        table.marks-table thead {
+            display: table-header-group !important;
+        }
+
+        table.marks-table tfoot {
+            display: table-footer-group !important;
+        }
+
+        /* HEADER — medium weight (not 800) */
+        table.marks-table thead th {
+            background: #172b50 !important;
+            color: #fff !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            text-transform: uppercase !important;
+            letter-spacing: .03em !important;
+            padding: 4px 5px !important;
+            text-align: center !important;
+            white-space: nowrap !important;
+            border: 1px solid #60718d !important;
+            vertical-align: middle !important;
+            line-height: 1.15 !important;
+        }
+
+        table.marks-table thead th.subject-heading {
+            background: #10213f !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            padding: 4px 5px !important;
+        }
+
+        table.marks-table thead th.sub-heading {
+            background: #263d63 !important;
+            font-size: 11px !important;
+            font-weight: 500 !important;
+            padding: 3px 4px !important;
+        }
+
+        /* BODY — regular weight so data reads cleanly on paper */
+        table.marks-table tbody tr {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        table.marks-table tbody td {
+            padding: 3px 5px !important;
+            vertical-align: middle !important;
+            text-align: center !important;
+            border: 1px solid #9aa9bd !important;
+            background: #fff !important;
+            color: #0f172a !important;
+            white-space: nowrap !important;
+            line-height: 1.15 !important;
+            font-size: 14px !important;
+            font-weight: 400 !important;
+        }
+
+        table.marks-table tbody tr:nth-child(even) td:not(.mark-cell):not(.rubric-cell):not(.points-cell) {
+            background: #f1f6fd !important;
+        }
+
+        table.marks-table tbody td.student-cell {
+            text-align: left !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+            padding-left: 8px !important;
+            padding-right: 8px !important;
+            border-right: 2px solid #71839d !important;
+        }
+
+        table.marks-table tbody td.rank-cell {
+            color: #64748b !important;
+            font-weight: 400 !important;
+        }
+
+        table.marks-table tbody td.total-points-cell {
+            background: #eef4fb !important;
+            color: #0f172a !important;
+            font-weight: 500 !important;
+        }
+
+        table.marks-table tbody td.mark-cell {
+            padding: 3px 3px !important;
+            border: 1px solid #9aa9bd !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        table.marks-table tbody td.rubric-cell,
+        table.marks-table tbody td.points-cell {
+            padding: 0 !important;
+            text-align: center !important;
+            border: 1px solid rgba(0, 0, 0, .14) !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        table.marks-table tbody td.summary-cell,
+        table.marks-table tbody td.total-points-cell {
+            font-weight: 500 !important;
+        }
+
+        .rubric-label,
+        .points-label {
+            display: flex !important;
+            width: 100% !important;
+            min-height: 20px !important;
+            align-items: center !important;
+            justify-content: center !important;
+            box-sizing: border-box !important;
+            padding: 2px 2px !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+            color: #10213f !important;
+            line-height: 1.05 !important;
+            font-variant-numeric: tabular-nums !important;
+            white-space: nowrap !important;
+        }
+
+        .subject-start {
+            border-left: 2px solid #71839d !important;
+        }
+
+        .subject-end {
+            border-right: 2px solid #71839d !important;
+        }
+
+        td.rubric-ee1, td.points-ee1 { background: #17623b !important; color: #fff !important; }
+        td.rubric-ee2, td.points-ee2 { background: #4b982d !important; color: #fff !important; }
+        td.rubric-me1, td.points-me1 { background: #24577f !important; color: #fff !important; }
+        td.rubric-me2, td.points-me2 { background: #a9c9e5 !important; color: #10213f !important; }
+        td.rubric-ae1, td.points-ae1 { background: #c99b2d !important; color: #172033 !important; }
+        td.rubric-ae2, td.points-ae2 { background: #f2e2b9 !important; color: #172033 !important; }
+        td.rubric-be1, td.points-be1 { background: #d99caf !important; color: #172033 !important; }
+        td.rubric-be2, td.points-be2 { background: #c77d98 !important; color: #172033 !important; }
+
+        td.rubric-empty, td.points-empty {
+            background: #e2e8f0 !important;
+            color: #64748b !important;
+        }
+
+        td.mark-cell.no-mark {
+            background: #e2e8f0 !important;
+            color: #64748b !important;
+        }
+
+        /* FOOTER — medium weight */
+        table.marks-table tfoot td {
+            padding: 3px 5px !important;
+            font-weight: 500 !important;
+            font-size: 14px !important;
+            background: #e8eef6 !important;
+            color: #0f172a !important;
+            border: 1px solid #9aa9bd !important;
+            font-variant-numeric: tabular-nums !important;
+            white-space: nowrap !important;
+            line-height: 1.15 !important;
+        }
+
+        table.marks-table tfoot td.footer-label {
+            text-align: left !important;
+            white-space: nowrap !important;
+            color: #172b50 !important;
+            font-size: 11px !important;
+            font-weight: 600 !important;
+            text-transform: uppercase !important;
+            letter-spacing: .04em !important;
+        }
+
+        /* Hide interactive chrome */
+        .d-print-none,
+        .exam-toolbar,
+        .btn,
+        .filter-card,
+        .page-header,
+        .alert {
+            display: none !important;
+        }
+
+        img {
+            max-width: 100% !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        @media print {
+            html, body {
+                width: auto !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+        }
+
+    `;
+
+    printDocument.head.appendChild(printStyle);
+
+
+    /* =====================================
+       CLONE EXAMS
+    ===================================== */
+
+    const printContent =
+        printDocument.getElementById('print-content');
+
+    examElements.forEach(exam => {
+
+        const wrapper =
+            printDocument.createElement('section');
+
+        wrapper.className = 'print-exam';
+
+        const cloned = exam.cloneNode(true);
+
+        cloned.removeAttribute('id');
+
+        cloned.querySelectorAll(
+            '.exam-toolbar, button, .d-print-none'
+        ).forEach(el => el.remove());
+
+        wrapper.appendChild(cloned);
+
+        printContent.appendChild(wrapper);
+
+    });
+
 
     if (printModalInstance) {
         printModalInstance.hide();
     }
 
-    /*
-       Allow the browser to prepare
-       all generated pages before printing.
-    */
 
-    setTimeout(() => {
+    /* =====================================
+       WAIT FOR IMAGES
+    ===================================== */
 
-        window.print();
+    const waitForImages = () => Promise.all(
 
-    }, 400);
+        Array.from(printDocument.images).map(img =>
+
+            img.complete
+                ? Promise.resolve()
+                : new Promise(resolve => {
+
+                    img.onload = resolve;
+                    img.onerror = resolve;
+
+                })
+
+        )
+
+    );
+
+
+    /* =====================================
+       WAIT FOR STYLESHEETS
+    ===================================== */
+
+    const waitForStylesheets = () => Promise.all(
+
+        Array.from(
+            printDocument.querySelectorAll(
+                'link[rel="stylesheet"]'
+            )
+        ).map(link =>
+
+            link.sheet
+                ? Promise.resolve()
+                : new Promise(resolve => {
+
+                    link.onload = resolve;
+                    link.onerror = resolve;
+
+                    setTimeout(resolve, 5000);
+
+                })
+
+        )
+
+    );
+
+
+    /* =====================================
+       START PRINTING
+    ===================================== */
+
+    Promise.all([
+
+        waitForImages(),
+
+        waitForStylesheets(),
+
+        printDocument.fonts
+            ? printDocument.fonts.ready
+            : Promise.resolve()
+
+    ]).then(() => {
+
+        printWindow.requestAnimationFrame(() => {
+
+            printWindow.requestAnimationFrame(() => {
+
+                fitTablesToPrintWidth(
+                    printDocument,
+                    printWindow,
+                    orientation
+                );
+
+                printWindow.requestAnimationFrame(() => {
+
+                    printWindow.focus();
+
+                    setTimeout(() => {
+
+                        printWindow.print();
+
+                        printInProgress = false;
+
+                    }, 300);
+
+                });
+
+            });
+
+        });
+
+    }).catch(error => {
+
+        console.error(
+            'Print preparation error:',
+            error
+        );
+
+        printInProgress = false;
+
+        printWindow.focus();
+
+        printWindow.print();
+
+    });
+
+
+    printWindow.addEventListener('beforeunload', function () {
+
+        printInProgress = false;
+
+    });
 
 }
 
-/* ===============================
-   CLEAN UP AFTER PRINTING
-================================ */
 
-window.addEventListener('afterprint', function() {
+/* =========================================
+   THEME SYNC
+========================================= */
 
-    const printArea = document.getElementById('print-area');
-
-    printArea.innerHTML = '';
-
-    const style = document.getElementById(
-        'print-orientation-style'
-    );
-
-    if (style) {
-        style.remove();
-    }
-
-});
-
-/* ===============================
-   THEME SYNCHRONISATION
-================================ */
-
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
 
     const body = document.body;
-
     const html = document.documentElement;
 
     const sync = () => {
 
-        const theme = body.getAttribute('data-theme') || 'light';
+        const theme =
+            body.getAttribute('data-theme') || 'light';
 
         html.setAttribute(
             'data-bs-theme',
