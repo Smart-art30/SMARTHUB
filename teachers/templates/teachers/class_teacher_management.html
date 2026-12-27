@@ -1,0 +1,346 @@
+
+{% extends "base.html" %}
+
+{% block title %}Class Teacher Management | SmartHub{% endblock %}
+
+{% block content %}
+
+<style>
+.ct-wrapper {
+    max-width: 1250px;
+    margin: 30px auto;
+    padding: 0 16px;
+}
+
+.ct-header {
+    background: linear-gradient(120deg, #173b70, #2563eb);
+    color: white;
+    padding: 25px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+}
+
+.ct-header h2 {
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+.ct-header p {
+    margin: 0;
+    opacity: .9;
+}
+
+.ct-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.ct-stat {
+    background: var(--bs-body-bg, white);
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: 13px;
+    padding: 20px;
+}
+
+.ct-stat small {
+    color: var(--bs-secondary-color, #6c757d);
+    display: block;
+}
+
+.ct-stat strong {
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.ct-card {
+    background: var(--bs-body-bg, white);
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: 15px;
+    padding: 22px;
+    margin-bottom: 25px;
+}
+
+.ct-card h5 {
+    font-weight: 750;
+    margin-bottom: 18px;
+}
+
+.ct-table th {
+    white-space: nowrap;
+    font-size: 13px;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color, #6c757d);
+}
+
+.ct-table td {
+    vertical-align: middle;
+}
+
+.ct-teacher {
+    font-weight: 700;
+}
+
+.ct-sub {
+    font-size: 12px;
+    color: var(--bs-secondary-color, #6c757d);
+}
+
+.ct-badge {
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.ct-assigned {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.ct-unassigned {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.ct-form {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 290px;
+}
+
+.ct-form select {
+    flex: 1;
+    min-width: 160px;
+}
+
+@media(max-width: 700px) {
+    .ct-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .ct-header {
+        padding: 20px;
+    }
+
+    .ct-card {
+        padding: 14px;
+    }
+}
+</style>
+
+<div class="ct-wrapper">
+
+    <div class="ct-header">
+        <h2>
+            <i class="bi bi-mortarboard-fill me-2"></i>
+            Class Teacher Management
+        </h2>
+        <p>
+            Assign one main class teacher to each class.
+            Each teacher can be the main class teacher of only one class.
+        </p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="ct-stats">
+
+        <div class="ct-stat">
+            <small>Total classes</small>
+            <strong>{{ total_classes }}</strong>
+        </div>
+
+        <div class="ct-stat">
+            <small>Classes with main teachers</small>
+            <strong>{{ assigned_count }}</strong>
+        </div>
+
+        <div class="ct-stat">
+            <small>Classes awaiting assignment</small>
+            <strong>{{ unassigned_count }}</strong>
+        </div>
+
+    </div>
+
+    <div class="ct-card">
+
+        <h5>
+            <i class="bi bi-person-plus me-2"></i>
+            Assign or change a main class teacher
+        </h5>
+
+        <form method="post"
+              action="{% url 'teachers:class_teacher_management' %}">
+
+            {% csrf_token %}
+
+            <div class="row g-3">
+
+                <div class="col-md-5">
+                    <label class="form-label fw-semibold">
+                        Select class
+                    </label>
+
+                    <select name="school_class"
+                            class="form-select"
+                            required>
+
+                        <option value="">Choose a class</option>
+
+                        {% for class in classes %}
+                            <option value="{{ class.id }}">
+                                {{ class.name }} {{ class.section|default:"" }}
+                                {{ class.stream }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="col-md-5">
+                    <label class="form-label fw-semibold">
+                        Select main class teacher
+                    </label>
+
+                    <select name="teacher"
+                            class="form-select">
+
+                        <option value="">
+                            Remove main class teacher
+                        </option>
+
+                        {% for teacher in teachers %}
+                            <option value="{{ teacher.id }}">
+                                {{ teacher.user.get_full_name|default:teacher.user.username }}
+                                ({{ teacher.employee_id }})
+                            </option>
+                        {% endfor %}
+
+                    </select>
+
+                    <small class="text-muted">
+                        Select a teacher to assign, or leave blank to
+                        remove the assignment from the selected class.
+                    </small>
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit"
+                            class="btn btn-primary w-100">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Save
+                    </button>
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="ct-card">
+
+        <h5>
+            <i class="bi bi-people me-2"></i>
+            Current class teacher assignments
+        </h5>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover ct-table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Class</th>
+                        <th>Main class teacher</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for class in classes %}
+
+                        <tr>
+
+                            <td>{{ forloop.counter }}</td>
+
+                            <td>
+                                <div class="fw-bold">
+                                    {{ class.name }} {{ class.section|default:"" }}
+                                </div>
+                                <div class="ct-sub">
+                                    {{ class.stream }}
+                                </div>
+                            </td>
+
+                            <td>
+                                {% if class.class_teacher %}
+                                    <div class="ct-teacher">
+                                        {{ class.class_teacher.user.get_full_name|default:class.class_teacher.user.username }}
+                                    </div>
+                                    <div class="ct-sub">
+                                        {{ class.class_teacher.employee_id }}
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted">
+                                        Not assigned
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if class.class_teacher %}
+                                    <span class="ct-badge ct-assigned">
+                                        Assigned
+                                    </span>
+                                {% else %}
+                                    <span class="ct-badge ct-unassigned">
+                                        Awaiting assignment
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">
+                                No classes have been created yet.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <div class="text-muted small">
+        <i class="bi bi-info-circle me-1"></i>
+        Main class teacher assignments are independent of subject
+        teaching assignments. Changing a class teacher does not
+        remove subject allocations.
+    </div>
+
+</div>
+
+{% endblock %}

@@ -211,8 +211,8 @@ def assign_teacher_subjects(request, pk=None):
     class_id = request.POST.get('school_class') or request.GET.get('school_class')
 
     if teacher_id and class_id:
-        selected_teacher = get_object_or_404(Teacher, id=teacher_id)
-        selected_class = get_object_or_404(SchoolClass, id=class_id)
+        selected_teacher = get_object_or_404(Teacher, id=teacher_id, school=school)
+        selected_class = get_object_or_404(SchoolClass, id=class_id, school=school)
 
         assigned_subject_ids = list(
             TeacherSubjectAssignment.objects.filter(
@@ -224,7 +224,7 @@ def assign_teacher_subjects(request, pk=None):
     if request.method == 'POST' and selected_teacher and selected_class:
 
         subject_ids = request.POST.getlist('subjects')
-        selected_subjects = Subject.objects.filter(id__in=subject_ids)
+        selected_subjects = Subject.objects.filter(id__in=subject_ids, school=school)
 
         TeacherSubjectAssignment.objects.filter(
             teacher=selected_teacher,
@@ -279,18 +279,64 @@ def assign_teacher_subjects(request, pk=None):
     }
 
     return render(request, 'teachers/assign_teacher_subject.html', context)
-
+@login_required
+@role_required('schooladmin')
 def remove_teacher_subjects(request, teacher_id, class_id):
-    teacher = get_object_or_404(Teacher, id=teacher_id)
-    school_class = get_object_or_404(SchoolClass, id=class_id)
 
-    TeacherSubjectAssignment.objects.filter(
-        teacher=teacher,
-        school_class=school_class
-    ).delete()
+    school = request.user.school
 
-    return redirect(f"/teachers/assign/?teacher={teacher.id}&school_class={school_class.id}")
+    teacher = get_object_or_404(
+        Teacher,
+        id=teacher_id,
+        school=school,
+    )
 
+    school_class = get_object_or_404(
+        SchoolClass,
+        id=class_id,
+        school=school,
+    )
+
+    if request.method == 'POST':
+        TeacherSubjectAssignment.objects.filter(
+            teacher=teacher,
+            school_class=school_class,
+        ).delete()
+
+        messages.success(
+            request,
+            "Subject assignments removed successfully."
+        )
+
+    return redirect(
+        f"/teachers/assign/?teacher={teacher.id}&school_class={school_class.id}"
+    )
+
+
+@login_required
+@role_required('schooladmin')
+def remove_single_assignment(request, assignment_id):
+
+    assignment = get_object_or_404(
+        TeacherSubjectAssignment,
+        id=assignment_id,
+        teacher__school=request.user.school,
+    )
+
+    teacher = assignment.teacher
+    school_class = assignment.school_class
+
+    if request.method == 'POST':
+        assignment.delete()
+
+        messages.success(
+            request,
+            "Subject assignment removed successfully."
+        )
+
+    return redirect(
+        f"/teachers/assign/?teacher={teacher.id}&school_class={school_class.id}"
+    )
 
 
 def remove_single_assignment(request, assignment_id):
@@ -301,59 +347,89 @@ def remove_single_assignment(request, assignment_id):
     return redirect(f"/teachers/assign/?teacher={teacher.id}&school_class={school_class.id}")
 
 
-@csrf_exempt  
+@login_required
+@role_required('schooladmin')
 def ajax_assign_subjects(request):
-    school = request.user.school
-    if request.method == 'POST':
-        teacher_id = request.POST.get('teacher')
-        class_id = request.POST.get('school_class')
-        subject_ids = request.POST.getlist('subjects[]')
 
-        teacher = get_object_or_404(Teacher, id=teacher_id, school=school)
-        school_class = get_object_or_404(SchoolClass, id=class_id, school=school)
-        subjects = Subject.objects.filter(id__in=subject_ids)
-
-        
-        TeacherSubjectAssignment.objects.filter(
-            teacher=teacher,
-            school_class=school_class
-        ).exclude(subject__in=subjects).delete()
-
-       
-        for subject in subjects:
-            TeacherSubjectAssignment.objects.get_or_create(
-                teacher=teacher,
-                school_class=school_class,
-                subject=subject
-            )
-
-       
-        teacher_data = {} 
-        assignments = TeacherSubjectAssignment.objects.select_related(
-            'teacher', 'school_class', 'subject'
-        ).filter(teacher__school=school)
-
-        from collections import defaultdict
-        grouped = defaultdict(lambda: defaultdict(list))
-        for a in assignments:
-            grouped[a.teacher][a.school_class].append(a.subject)
-
-        
-        teacher_data = {}
-        for teacher_obj, classes in grouped.items():
-            class_list = []
-            for class_obj, subjects in classes.items():
-                class_list.append({'class': class_obj, 'subjects': subjects})
-            teacher_data[teacher_obj] = class_list
-
-        html_assignments = render_to_string(
-            'teachers/partial_assignments.html',
-            {'teacher_data': teacher_data}
+    if request.method != 'POST':
+        return JsonResponse(
+            {'status': 'error', 'message': 'Invalid request'},
+            status=405
         )
 
-        return JsonResponse({'status': 'success', 'html_assignments': html_assignments})
+    school = request.user.school
 
-    return JsonResponse({'status': 'error', 'message': 'Invalid request'})
+    teacher_id = request.POST.get('teacher')
+    class_id = request.POST.get('school_class')
+    subject_ids = request.POST.getlist('subjects[]')
+
+    teacher = get_object_or_404(
+        Teacher,
+        id=teacher_id,
+        school=school,
+    )
+
+    school_class = get_object_or_404(
+        SchoolClass,
+        id=class_id,
+        school=school,
+    )
+
+    subjects = Subject.objects.filter(
+        id__in=subject_ids,
+        school=school,
+    )
+
+    # Remove subjects that were unchecked.
+    TeacherSubjectAssignment.objects.filter(
+        teacher=teacher,
+        school_class=school_class,
+    ).exclude(
+        subject__in=subjects
+    ).delete()
+
+    # Add newly selected subjects.
+    for subject in subjects:
+        TeacherSubjectAssignment.objects.get_or_create(
+            teacher=teacher,
+            school_class=school_class,
+            subject=subject,
+        )
+
+    assignments = (
+        TeacherSubjectAssignment.objects
+        .select_related('teacher', 'school_class', 'subject')
+        .filter(teacher__school=school)
+    )
+
+    grouped = defaultdict(lambda: defaultdict(list))
+
+    for assignment in assignments:
+        grouped[assignment.teacher][
+            assignment.school_class
+        ].append(assignment.subject)
+
+    teacher_data = {}
+
+    for teacher_obj, classes in grouped.items():
+        teacher_data[teacher_obj] = [
+            {
+                'class': class_obj,
+                'subjects': subjects_list,
+            }
+            for class_obj, subjects_list in classes.items()
+        ]
+
+    html_assignments = render_to_string(
+        'teachers/partial_assignments.html',
+        {'teacher_data': teacher_data},
+        request=request,
+    )
+
+    return JsonResponse({
+        'status': 'success',
+        'html_assignments': html_assignments,
+    })
 
 @login_required
 @role_required('schooladmin')
@@ -391,31 +467,61 @@ def teacher_delete(request, pk):
 @login_required
 @role_required('schooladmin')
 def assign_class_teacher(request, teacher_id):
+
+    school = request.user.school
+
     teacher = get_object_or_404(
         Teacher,
         id=teacher_id,
-        school=request.user.school
+        school=school,
     )
 
     classes = SchoolClass.objects.filter(
-        school=request.user.school
-    )
+        school=school
+    ).order_by("name", "stream")
 
     if request.method == "POST":
+
         class_id = request.POST.get("school_class")
+
         school_class = get_object_or_404(
             SchoolClass,
             id=class_id,
-            school=request.user.school
+            school=school,
         )
 
+        # Check whether this teacher is already
+        # the main class teacher of another class.
+        existing_class = (
+            SchoolClass.objects
+            .filter(class_teacher=teacher)
+            .exclude(id=school_class.id)
+            .first()
+        )
+
+        if existing_class:
+            messages.error(
+                request,
+                (
+                    f"{teacher} is already the main class teacher "
+                    f"of {existing_class}. A teacher can only be "
+                    f"the main class teacher of one class."
+                )
+            )
+
+            return redirect(
+                request.path
+            )
+
         school_class.class_teacher = teacher
-        school_class.save()
+        school_class.save(update_fields=["class_teacher"])
 
         messages.success(
             request,
-            f"{teacher} is now the class teacher for {school_class}"
+            f"{teacher} has been assigned as the main class teacher "
+            f"of {school_class}."
         )
+
         return redirect("teachers:teacher_list")
 
     return render(
@@ -423,6 +529,97 @@ def assign_class_teacher(request, teacher_id):
         "teachers/assign_class_teacher.html",
         {
             "teacher": teacher,
-            "classes": classes
+            "classes": classes,
         }
     )
+
+from django.db import IntegrityError
+
+REDIRECT_URL = 'teachers:class_teacher_management'
+
+
+@login_required
+@role_required('schooladmin')
+def class_teacher_management(request):
+    school = request.user.school
+
+    teachers = Teacher.objects.filter(
+        school=school
+    ).select_related('user').order_by('user__first_name', 'user__last_name')
+
+    classes = SchoolClass.objects.filter(
+        school=school
+    ).select_related(
+        'school',
+        'class_teacher',
+        'class_teacher__user',
+    ).order_by('name', 'stream')
+
+    if request.method == 'POST':
+        class_id = request.POST.get('school_class')
+        teacher_id = request.POST.get('teacher')
+
+        if not class_id or not teacher_id:
+            messages.error(request, "Please select both a class and a teacher.")
+            return redirect(REDIRECT_URL)
+
+        school_class = get_object_or_404(SchoolClass, id=class_id, school=school)
+
+        # Sentinel value means "remove the current assignment".
+        if teacher_id == "__remove__":
+            if school_class.class_teacher is None:
+                messages.info(request, f'{school_class} has no main class teacher to remove.')
+            else:
+                school_class.class_teacher = None
+                school_class.save(update_fields=['class_teacher'])
+                messages.success(request, f'Main class teacher removed from {school_class}.')
+            return redirect(REDIRECT_URL)
+
+        teacher = get_object_or_404(
+            Teacher.objects.select_related('user'),
+            id=teacher_id,
+            school=school,
+        )
+
+        # Friendly pre-check before hitting the DB constraint.
+        existing_class = SchoolClass.objects.filter(
+            class_teacher=teacher,
+            school=school,
+        ).exclude(id=school_class.id).first()
+
+        if existing_class:
+            messages.error(
+                request,
+                f'{teacher} is already the main class teacher of '
+                f'{existing_class}. A teacher can only have one main class.'
+            )
+            return redirect(REDIRECT_URL)
+
+        try:
+            school_class.class_teacher = teacher
+            school_class.save(update_fields=['class_teacher'])
+        except IntegrityError:
+            messages.error(
+                request,
+                f'{teacher} is already the main class teacher of another class.'
+            )
+            return redirect(REDIRECT_URL)
+
+        messages.success(
+            request,
+            f'{teacher} is now the main class teacher of {school_class}.'
+        )
+        return redirect(REDIRECT_URL)
+
+    total_classes = classes.count()
+    assigned_count = classes.filter(class_teacher__isnull=False).count()
+
+    context = {
+        'teachers': teachers,
+        'classes': classes,
+        'assigned_count': assigned_count,
+        'unassigned_count': total_classes - assigned_count,
+        'total_classes': total_classes,
+    }
+
+    return render(request, 'teachers/class_teacher_management.html', context)

@@ -31,4 +31,5 @@ urlpatterns = [
     ),
     path('ceo/', views.ceo_dashboard, name='ceo_dashboard'),
 
+
 ]

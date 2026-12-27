@@ -1,0 +1,679 @@
+{% extends "base.html" %}
+
+{% block title %}My Notifications | SmartHub{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-5 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1" style="letter-spacing: -0.5px;">
+                My Notifications
+            </h2>
+            <p class="text-body-secondary mb-0">
+                Stay updated with school announcements and important alerts.
+            </p>
+        </div>
+
+        <span class="badge rounded-pill px-3 py-2 fw-semibold notif-count-badge"
+              style="font-size: 0.85rem;">
+            <i class="bi bi-bell-fill me-1"></i>
+            {{ unread_count }} Unread
+        </span>
+    </div>
+
+    <!-- SINGLE-OPEN NOTIFICATION ACCORDION -->
+    <div class="accordion notification-accordion" id="notificationsAccordion">
+
+        {% for recipient in notifications %}
+
+            {% with notif=recipient.notification %}
+            {% with sender=notif.created_by %}
+
+            <div class="card border-0 mb-3 notification-card accordion-item
+                        {% if not recipient.read_at %}notification-unread{% endif %}">
+
+                {% if not recipient.read_at %}
+                    <div class="notif-accent"></div>
+                {% endif %}
+
+                <!-- Clickable Notification Header -->
+                <div class="notif-header d-flex justify-content-between align-items-center gap-3 p-4"
+                     role="button"
+                     tabindex="0"
+                     data-bs-toggle="collapse"
+                     data-bs-target="#notif-{{ recipient.id }}"
+                     aria-expanded="false"
+                     aria-controls="notif-{{ recipient.id }}"
+                     data-bs-parent="#notificationsAccordion">
+
+                    <div class="d-flex align-items-center gap-3 min-w-0">
+
+                        <!-- Sender Avatar -->
+                        {% if sender and sender.profile_photo %}
+                            <img src="{{ sender.profile_photo.url }}"
+                                 alt="{{ sender.get_full_name|default:sender.username }}"
+                                 class="notif-avatar flex-shrink-0"
+                                 loading="lazy">
+                        {% else %}
+                            <div class="notif-avatar notif-avatar-fallback flex-shrink-0"
+                                 aria-hidden="true">
+                                {% if sender %}
+                                    {{ sender.first_name|first|default:sender.username|first|upper }}
+                                {% else %}
+                                    <i class="bi bi-person"></i>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                        <div class="min-w-0">
+
+                            <h5 class="notif-title fw-bold mb-1 text-truncate">
+                                {{ notif.title }}
+                            </h5>
+
+                            <div class="notif-meta d-flex flex-wrap align-items-center gap-2">
+
+                                <!-- Actual Sender -->
+                                <span class="notif-sender-name">
+                                    {% if sender %}
+                                        {{ sender.get_full_name|default:sender.username }}
+                                    {% else %}
+                                        System
+                                    {% endif %}
+                                </span>
+
+                                <!-- Sender Role -->
+                                {% if sender %}
+                                    {% if sender.get_role_display %}
+                                        <span class="notif-dot-sep">•</span>
+                                        <span class="notif-sender-role">
+                                            {{ sender.get_role_display }}
+                                        </span>
+                                    {% elif sender.role %}
+                                        <span class="notif-dot-sep">•</span>
+                                        <span class="notif-sender-role">
+                                            {{ sender.role|title }}
+                                        </span>
+                                    {% elif sender.user_type %}
+                                        <span class="notif-dot-sep">•</span>
+                                        <span class="notif-sender-role">
+                                            {{ sender.user_type|title }}
+                                        </span>
+                                    {% elif sender.is_superuser %}
+                                        <span class="notif-dot-sep">•</span>
+                                        <span class="notif-sender-role">Admin</span>
+                                    {% elif sender.is_staff %}
+                                        <span class="notif-dot-sep">•</span>
+                                        <span class="notif-sender-role">School Admin</span>
+                                    {% endif %}
+                                {% endif %}
+
+                                <span class="notif-dot-sep">•</span>
+
+                                <span class="d-inline-flex align-items-center gap-1">
+                                    <i class="bi bi-clock" style="font-size: 0.72rem;"></i>
+                                    {{ recipient.created_at|date:"d M Y, H:i" }}
+                                </span>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Read / Unread Status -->
+                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+
+                        {% if not recipient.read_at %}
+                            <span class="notif-badge notif-badge-unread">
+                                <i class="bi bi-dot"></i> Unread
+                            </span>
+                        {% else %}
+                            <span class="notif-badge notif-badge-read">
+                                <i class="bi bi-check2"></i> Read
+                            </span>
+                        {% endif %}
+
+                        <i class="bi bi-chevron-down notif-chevron"></i>
+
+                    </div>
+                </div>
+
+                <!-- Collapsible Notification Body -->
+                <div id="notif-{{ recipient.id }}"
+                     class="collapse"
+                     data-bs-parent="#notificationsAccordion">
+
+                    <div class="notif-body px-4 pb-4">
+
+                        <!-- Sender Information -->
+                        <div class="notif-sender-strip d-flex align-items-center gap-2 mb-3">
+
+                            {% if sender and sender.profile_photo %}
+                                <img src="{{ sender.profile_photo.url }}"
+                                     alt="{{ sender.get_full_name|default:sender.username }}"
+                                     class="notif-avatar-sm flex-shrink-0"
+                                     loading="lazy">
+                            {% else %}
+                                <div class="notif-avatar-sm notif-avatar-fallback flex-shrink-0"
+                                     aria-hidden="true">
+                                    {% if sender %}
+                                        {{ sender.first_name|first|default:sender.username|first|upper }}
+                                    {% else %}
+                                        <i class="bi bi-person"></i>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+
+                            <div class="min-w-0">
+
+                                <div class="notif-sender-name-sm text-truncate">
+                                    {% if sender %}
+                                        {{ sender.get_full_name|default:sender.username }}
+                                    {% else %}
+                                        System
+                                    {% endif %}
+                                </div>
+
+                                <div class="notif-sender-meta-sm text-truncate">
+
+                                    {% if sender %}
+                                        {% if sender.get_role_display %}
+                                            {{ sender.get_role_display }}
+                                        {% elif sender.role %}
+                                            {{ sender.role|title }}
+                                        {% elif sender.user_type %}
+                                            {{ sender.user_type|title }}
+                                        {% elif sender.is_superuser %}
+                                            Admin
+                                        {% elif sender.is_staff %}
+                                            School Admin
+                                        {% endif %}
+                                        • Sent {{ recipient.created_at|date:"d M Y, H:i" }}
+                                    {% else %}
+                                        Sent {{ recipient.created_at|date:"d M Y, H:i" }}
+                                    {% endif %}
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Notification Message -->
+                        <div class="notification-message mb-3">
+                            {{ notif.message|linebreaksbr }}
+                        </div>
+
+                        <!-- Mark as Read -->
+                        {% if not recipient.read_at %}
+
+                            <form method="POST"
+                                  action="{% url 'notifications:mark_notification_read' recipient.id %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="btn btn-sm notif-btn px-4 py-2 fw-semibold rounded-pill">
+
+                                    <i class="bi bi-check2-circle me-1"></i>
+                                    Mark as read
+
+                                </button>
+
+                            </form>
+
+                        {% endif %}
+
+                    </div>
+                </div>
+
+            </div>
+
+            {% endwith %}
+            {% endwith %}
+
+        {% empty %}
+
+            <!-- Empty Notification State -->
+            <div class="card border-0 notification-card">
+
+                <div class="card-body text-center py-5">
+
+                    <div class="notif-icon is-unread mx-auto mb-3"
+                         style="width: 72px; height: 72px; border-radius: 50%;">
+
+                        <i class="bi bi-bell-slash" style="font-size: 1.8rem;"></i>
+
+                    </div>
+
+                    <h5 class="fw-bold mb-2">No notifications yet</h5>
+
+                    <p class="text-body-secondary mb-0"
+                       style="max-width: 320px; margin: 0 auto;">
+
+                        New school announcements and updates will appear here.
+
+                    </p>
+
+                </div>
+            </div>
+
+        {% endfor %}
+
+    </div>
+    <!-- END ACCORDION -->
+
+</div>
+
+
+<style>
+
+/* ==========================================
+   LIGHT THEME
+========================================== */
+
+:root {
+    --notif-surface: #ffffff;
+    --notif-surface-muted: #f8f9fa;
+    --notif-shadow: 0 2px 12px rgba(0,0,0,.06);
+    --notif-shadow-hover: 0 6px 20px rgba(0,0,0,.10);
+
+    --notif-title: #212529;
+    --notif-title-muted: #495057;
+    --notif-text: #495057;
+    --notif-meta: #6c757d;
+
+    --notif-sender-name: #212529;
+    --notif-sender-role: #0d6efd;
+
+    --notif-accent: #0d6efd;
+    --notif-accent-2: #6ea8fe;
+
+    --notif-avatar-bg: rgba(13,110,253,.12);
+    --notif-avatar-color: #0d6efd;
+    --notif-avatar-border: rgba(13,110,253,.20);
+
+    --notif-strip-bg: rgba(13,110,253,.05);
+
+    --notif-unread-badge-bg: rgba(255,193,7,.15);
+    --notif-unread-badge-color: #b8860b;
+
+    --notif-read-badge-bg: rgba(25,135,84,.10);
+    --notif-read-badge-color: #198754;
+
+    --notif-count-bg: rgba(13,110,253,.10);
+    --notif-count-color: #0d6efd;
+
+    --notif-btn-from: #0d6efd;
+    --notif-btn-to: #4d94ff;
+    --notif-btn-shadow: 0 2px 8px rgba(13,110,253,.30);
+    --notif-btn-shadow-hover: 0 4px 12px rgba(13,110,253,.40);
+}
+
+
+/* ==========================================
+   DARK THEME
+========================================== */
+
+[data-bs-theme="dark"],
+.dark,
+.dark-mode,
+[data-theme="dark"] {
+
+    --notif-surface: #1b1f24;
+    --notif-surface-muted: #161a1f;
+
+    --notif-shadow: 0 2px 12px rgba(0,0,0,.35);
+    --notif-shadow-hover: 0 6px 20px rgba(0,0,0,.50);
+
+    --notif-title: #f1f3f5;
+    --notif-title-muted: #adb5bd;
+    --notif-text: #ced4da;
+    --notif-meta: #8b949e;
+
+    --notif-sender-name: #f1f3f5;
+    --notif-sender-role: #8ab8ff;
+
+    --notif-accent: #4d94ff;
+    --notif-accent-2: #6ea8fe;
+
+    --notif-avatar-bg: rgba(77,148,255,.20);
+    --notif-avatar-color: #8ab8ff;
+    --notif-avatar-border: rgba(77,148,255,.30);
+
+    --notif-strip-bg: rgba(77,148,255,.08);
+
+    --notif-unread-badge-bg: rgba(255,193,7,.18);
+    --notif-unread-badge-color: #ffd45e;
+
+    --notif-read-badge-bg: rgba(25,135,84,.22);
+    --notif-read-badge-color: #75d6a0;
+
+    --notif-count-bg: rgba(77,148,255,.18);
+    --notif-count-color: #8ab8ff;
+
+    --notif-btn-from: #0d6efd;
+    --notif-btn-to: #4d94ff;
+    --notif-btn-shadow: 0 2px 8px rgba(13,110,253,.45);
+    --notif-btn-shadow-hover: 0 4px 14px rgba(13,110,253,.6);
+}
+
+
+/* ==========================================
+   ACCORDION
+========================================== */
+
+.notification-accordion .accordion-item {
+    border: none;
+    background: transparent;
+}
+
+.notification-accordion .accordion-item:not(:first-of-type) {
+    border-top: none;
+}
+
+.notification-accordion .notification-card {
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.notification-accordion .collapse {
+    transition: height .3s ease;
+}
+
+
+/* ==========================================
+   NOTIFICATION CARDS
+========================================== */
+
+.notification-card {
+    border-radius: 16px;
+    background: var(--notif-surface);
+    box-shadow: var(--notif-shadow);
+    transition: transform .25s ease, box-shadow .25s ease;
+
+    overflow: hidden;
+    color: var(--notif-text);
+
+    --bs-card-bg: transparent;
+    --bs-card-border-color: transparent;
+}
+
+.notification-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--notif-shadow-hover);
+}
+
+.notification-card.notification-unread {
+    border-left: 3px solid var(--notif-accent);
+    background: var(--notif-surface);
+}
+
+.notification-card:not(.notification-unread) {
+    background: var(--notif-surface-muted);
+}
+
+.notif-accent {
+    height: 4px;
+    background: linear-gradient(
+        90deg,
+        var(--notif-accent),
+        var(--notif-accent-2)
+    );
+}
+
+
+/* ==========================================
+   HEADER
+========================================== */
+
+.notif-header {
+    cursor: pointer;
+    user-select: none;
+    background: transparent;
+}
+
+.notif-header:focus-visible {
+    outline: 2px solid var(--notif-accent);
+    outline-offset: -2px;
+    border-radius: 16px;
+}
+
+.notif-header[aria-expanded="true"] .notif-chevron {
+    transform: rotate(180deg);
+}
+
+.notif-chevron {
+    color: var(--notif-meta);
+    font-size: .9rem;
+    transition: transform .25s ease;
+}
+
+
+/* ==========================================
+   AVATARS
+========================================== */
+
+.notif-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+
+    border: 2px solid var(--notif-avatar-border);
+    background: var(--notif-avatar-bg);
+}
+
+.notif-avatar-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-weight: 700;
+    font-size: 1rem;
+
+    color: var(--notif-avatar-color);
+    background: var(--notif-avatar-bg);
+    border: 2px solid var(--notif-avatar-border);
+}
+
+.notif-avatar-sm {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+
+    border: 2px solid var(--notif-avatar-border);
+    background: var(--notif-avatar-bg);
+
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--notif-avatar-color);
+}
+
+.notif-avatar-sm.notif-avatar-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+/* ==========================================
+   TITLES AND METADATA
+========================================== */
+
+.notif-title {
+    font-size: 1.05rem;
+    color: var(--notif-title-muted);
+    transition: color .2s ease;
+}
+
+.notification-unread .notif-title {
+    color: var(--notif-title);
+}
+
+.notif-meta {
+    color: var(--notif-meta);
+    font-size: .8rem;
+}
+
+.notif-sender-name {
+    color: var(--notif-sender-name);
+    font-weight: 600;
+}
+
+.notif-sender-role {
+    color: var(--notif-sender-role);
+    font-weight: 600;
+}
+
+.notif-dot-sep {
+    opacity: .5;
+}
+
+
+/* ==========================================
+   SENDER STRIP
+========================================== */
+
+.notif-sender-strip {
+    padding: .6rem .75rem;
+    border-radius: 12px;
+    background: var(--notif-strip-bg);
+}
+
+.notif-sender-name-sm {
+    font-size: .88rem;
+    font-weight: 600;
+    color: var(--notif-sender-name);
+}
+
+.notif-sender-meta-sm {
+    font-size: .78rem;
+    color: var(--notif-meta);
+}
+
+
+/* ==========================================
+   READ / UNREAD BADGES
+========================================== */
+
+.notif-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+
+    padding: .35rem .75rem;
+    border-radius: 999px;
+
+    font-size: .75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.notif-badge-unread {
+    background: var(--notif-unread-badge-bg);
+    color: var(--notif-unread-badge-color);
+}
+
+.notif-badge-read {
+    background: var(--notif-read-badge-bg);
+    color: var(--notif-read-badge-color);
+}
+
+.notif-count-badge {
+    background: var(--notif-count-bg);
+    color: var(--notif-count-color);
+}
+
+
+/* ==========================================
+   NOTIFICATION BODY
+========================================== */
+
+.notif-body {
+    color: var(--notif-text);
+    line-height: 1.7;
+    font-size: .95rem;
+    background: transparent;
+}
+
+.notif-body p,
+.notification-message {
+    color: var(--notif-text);
+}
+
+
+/* ==========================================
+   BUTTONS
+========================================== */
+
+.notif-btn {
+    background: linear-gradient(
+        135deg,
+        var(--notif-btn-from),
+        var(--notif-btn-to)
+    );
+
+    color: #fff;
+    border: none;
+
+    box-shadow: var(--notif-btn-shadow);
+
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.notif-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--notif-btn-shadow-hover);
+    color: #fff;
+}
+
+
+/* ==========================================
+   UTILITIES
+========================================== */
+
+.min-w-0 {
+    min-width: 0;
+}
+
+
+/* ==========================================
+   MOBILE RESPONSIVENESS
+========================================== */
+
+@media (max-width: 576px) {
+
+    .notif-header {
+        padding: 1rem !important;
+    }
+
+    .notif-body {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+
+    .notif-title {
+        font-size: .95rem;
+    }
+
+    .notif-meta {
+        font-size: .72rem;
+    }
+
+    .notif-badge {
+        padding: .3rem .55rem;
+        font-size: .68rem;
+    }
+
+    .notif-avatar {
+        width: 38px;
+        height: 38px;
+    }
+
+}
+
+</style>
+
+{% endblock %}

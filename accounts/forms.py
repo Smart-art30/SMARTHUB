@@ -1,3 +1,4 @@
+
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
@@ -10,36 +11,38 @@ class UserRegistrationForm(forms.ModelForm):
 
     password = forms.CharField(
         label="Password",
-        widget=forms.PasswordInput(
-            attrs={
-                "class": "form-control rounded-3",
-                "placeholder": "Password",
-                "autocomplete": "new-password",
-            }
-        ),
+        widget=forms.PasswordInput(attrs={
+            "class": "form-control rounded-3",
+            "placeholder": "Password",
+            "autocomplete": "new-password",
+        }),
         validators=[validate_password],
     )
 
     password2 = forms.CharField(
         label="Confirm Password",
-        widget=forms.PasswordInput(
-            attrs={
-                "class": "form-control rounded-3",
-                "placeholder": "Confirm Password",
-                "autocomplete": "new-password",
-            }
-        ),
+        widget=forms.PasswordInput(attrs={
+            "class": "form-control rounded-3",
+            "placeholder": "Confirm Password",
+            "autocomplete": "new-password",
+        }),
     )
 
     school = forms.ModelChoiceField(
         queryset=School.objects.all(),
         empty_label="Select your school",
         required=True,
-        widget=forms.Select(
-            attrs={
-                "class": "form-select rounded-3"
-            }
-        ),
+        widget=forms.Select(attrs={
+            "class": "form-select rounded-3"
+        }),
+    )
+
+    profile_image = forms.ImageField(
+        required=False,
+        widget=forms.ClearableFileInput(attrs={
+            "class": "form-control rounded-3",
+            "accept": "image/*",
+        }),
     )
 
     class Meta:
@@ -49,28 +52,23 @@ class UserRegistrationForm(forms.ModelForm):
             "email",
             "role",
             "school",
+            "profile_image",
         ]
 
         widgets = {
-            "username": forms.TextInput(
-                attrs={
-                    "class": "form-control rounded-3",
-                    "placeholder": "Username",
-                    "autocomplete": "username",
-                }
-            ),
-            "email": forms.EmailInput(
-                attrs={
-                    "class": "form-control rounded-3",
-                    "placeholder": "Email",
-                    "autocomplete": "email",
-                }
-            ),
-            "role": forms.Select(
-                attrs={
-                    "class": "form-select rounded-3"
-                }
-            ),
+            "username": forms.TextInput(attrs={
+                "class": "form-control rounded-3",
+                "placeholder": "Username",
+                "autocomplete": "username",
+            }),
+            "email": forms.EmailInput(attrs={
+                "class": "form-control rounded-3",
+                "placeholder": "Email",
+                "autocomplete": "email",
+            }),
+            "role": forms.Select(attrs={
+                "class": "form-select rounded-3"
+            }),
         }
 
     def clean_username(self):
@@ -98,9 +96,7 @@ class UserRegistrationForm(forms.ModelForm):
         password2 = self.cleaned_data.get("password2")
 
         if password and password2 and password != password2:
-            raise forms.ValidationError(
-                "Passwords don't match."
-            )
+            raise forms.ValidationError("Passwords don't match.")
 
         return password2
 

@@ -26,7 +26,11 @@ urlpatterns= [
     path('teachers/ajax-assign-subjects/', views.ajax_assign_subjects, name='ajax_assign_subjects'),
     path('something/<int:pk>/', views.assign_teacher_subjects, name='assign_teacher_subjects'),
 
-    
+    path(
+        "class-teacher-management/",
+        views.class_teacher_management,
+        name="class_teacher_management"
+    ),
     path('<int:teacher_id>/assign-class/', views.assign_class_teacher, name='assign_class_teacher'),
 
 

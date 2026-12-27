@@ -14,6 +14,11 @@ from django.db import transaction
 from datetime import datetime, timedelta
 from django.core.cache import cache
 
+def is_class_teacher_for(teacher, student_class):
+    return (
+        teacher is not None
+        and student_class.class_teacher_id == teacher.id
+    )
 
 @login_required
 def attendance_list(request):
@@ -35,38 +40,85 @@ def attendance_detail(request, pk):
     return render(request, 'attendance/attendance_detail.html',{
         'attendance': attendance
     })
+from datetime import datetime
 
 @login_required
+@role_required('teacher')
 def attendance_add(request):
     school = request.user.school
-    classes = SchoolClass.objects.filter(school=school)
-    students = Student.objects.filter(school=school)
+    teacher = get_object_or_404(Teacher, user=request.user)
+
+    classes = SchoolClass.objects.filter(school=school, class_teacher=teacher)
+    students = Student.objects.filter(
+        school=school,
+        student_class__class_teacher=teacher,
+    ).distinct()
 
     if request.method == 'POST':
         student_id = request.POST.get('student')
         class_id = request.POST.get('student_class')
-        date = request.POST.get('date')
+        date_str = request.POST.get('date')
         status = request.POST.get('status')
-        remarks = request.POST.get('remarks')
+        remarks = request.POST.get('remarks', '')
 
-        student = get_object_or_404(Student, id=student_id, school=school)
+        if not (student_id and class_id and status):
+            messages.error(request, "Student, class, and status are required.")
+            return redirect('attendance:attendance_add')
+
+        valid_statuses = {choice[0] for choice in StudentAttendance.STATUS_CHOICES}
+        if status not in valid_statuses:
+            messages.error(request, "Invalid attendance status.")
+            return redirect('attendance:attendance_add')
+
         student_class = get_object_or_404(SchoolClass, id=class_id, school=school)
 
+        # Authorization first.
+        if not is_class_teacher_for(teacher, student_class):
+            messages.error(
+                request,
+                "Access denied. Only the assigned class teacher can mark "
+                "attendance for this class.",
+            )
+            return redirect("dashboard:teacher_dashboard")
+
+        # Parse date.
+        if date_str:
+            try:
+                date = datetime.strptime(date_str, '%Y-%m-%d').date()
+            except ValueError:
+                messages.error(request, "Invalid date format.")
+                return redirect('attendance:attendance_add')
+        else:
+            date = timezone.now().date()
+
+        # Ensure the student is in the selected class (scoping).
+        student = get_object_or_404(
+            Student,
+            id=student_id,
+            school=school,
+            student_class=student_class,
+        )
+
         attendance, created = StudentAttendance.objects.get_or_create(
-            student=student,      
+            student=student,
             date=date,
             defaults={
                 'school': school,
                 'student_class': student_class,
                 'status': status,
                 'remarks': remarks,
-                'marked_by': request.user.teacher
-            }
+                'marked_by': teacher,
+            },
         )
 
-        if not created:
-            messages.error(request, 'Attendance already marked for this student today.')
-            return redirect('attendance:attendance_add')  
+        if created:
+            messages.success(request, f'Attendance marked for {student}.')
+        else:
+            messages.error(
+                request,
+                'Attendance already marked for this student today.',
+            )
+        return redirect('attendance:attendance_add')
 
     return render(request, 'attendance/attendance_add.html', {
         'students': students,
@@ -74,27 +126,62 @@ def attendance_add(request):
         'today': timezone.now().date(),
         'status_choices': StudentAttendance.STATUS_CHOICES,
     })
-
-
 @login_required
+@role_required('teacher')
 def attendance_edit(request, pk):
+
+    teacher = request.user.teacher
+
+    # Get attendance record belonging to the teacher's school
     attendance = get_object_or_404(
         StudentAttendance,
         pk=pk,
-        school=request.user.school
+        school=teacher.school
     )
-    if request.method == 'POST':
-        attendance.status = request.POST.get('status')
-        attendance.remarks = request.POST.get('remarks')
-        attendance.save()
 
-        messages.success(request, 'Attendance updated.')
-        return redirect('attendance_detail', pk=attendance.pk)
+    # Verify that this teacher is the main class teacher
+    if attendance.student_class.class_teacher_id != teacher.id:
+        messages.error(
+            request,
+            "ACCESS DENIED: Only the assigned class teacher can edit attendance."
+        )
+        return redirect('attendance:attendance_list')
+
+    if request.method == 'POST':
+
+        status = request.POST.get('status')
+        remarks = request.POST.get('remarks', '')
+
+        valid_statuses = [
+            choice[0]
+            for choice in StudentAttendance.STATUS_CHOICES
+        ]
+
+        if status not in valid_statuses:
+            messages.error(request, "Invalid attendance status.")
+            return redirect(
+                'attendance:attendance_edit',
+                pk=attendance.pk
+            )
+
+        attendance.status = status
+        attendance.remarks = remarks
+        attendance.marked_by = teacher
+        attendance.save(
+            update_fields=['status', 'remarks', 'marked_by']
+        )
+
+        messages.success(request, 'Attendance updated successfully.')
+
+        return redirect(
+            'attendance:attendance_detail',
+            pk=attendance.pk
+        )
+
     return render(request, 'attendance/attendance_edit.html', {
         'attendance': attendance,
         'status_choices': StudentAttendance.STATUS_CHOICES
     })
-
 @login_required
 def attendance_delete(request, pk):
     attendance = get_object_or_404(
@@ -109,91 +196,111 @@ def attendance_delete(request, pk):
     return render(request, 'attendance/attendance_confirm_delete.html',{
         'attendance': attendance
     })
+from datetime import datetime
 
 @login_required
+@role_required('teacher')
 def bulk_attendance(request):
     school = request.user.school
-    classes = SchoolClass.objects.filter(school=school)
+    teacher = get_object_or_404(Teacher, user=request.user)
+    classes = SchoolClass.objects.filter(school=school, class_teacher=teacher)
 
     selected_class = None
     students = []
-    date = timezone.now().date()
+    attendance_date = timezone.now().date()
+    opening_count = 0
 
-    if request.method == 'POST' and 'load students' in request.POST:
+    if request.method == 'POST' and 'load_students' in request.POST:
         class_id = request.POST.get('student_class')
-        date = request.POST.get('date')
-        if not date:
-            date = timezone.now().date()
+        if not class_id:
+            messages.error(request, "Please select a class.")
+            return redirect('attendance:bulk_attendance')
+
+        # Parse date safely.
+        date_str = request.POST.get('date')
+        if date_str:
+            try:
+                attendance_date = datetime.strptime(date_str, '%Y-%m-%d').date()
+            except ValueError:
+                messages.error(request, "Invalid date format.")
+                return redirect('attendance:bulk_attendance')
 
         selected_class = get_object_or_404(
             SchoolClass, id=class_id, school=school
         )
-        
-        # Get students and automatically mark them as present
+
+        # Authorization — must come after selected_class is loaded.
+        if not is_class_teacher_for(teacher, selected_class):
+            messages.error(
+                request,
+                "Access denied. You are not the assigned class teacher for this class.",
+            )
+            return redirect("dashboard:teacher_dashboard")
+
         students = Student.objects.filter(
-            school=school,
-            student_class=selected_class
+            school=school, student_class=selected_class
+        ).order_by('user__first_name', 'user__last_name')
+
+        # Check if the register can be opened.
+        can_open, message, opening_count = can_open_attendance_register(
+            teacher, selected_class, attendance_date
         )
-        
-        # Check if register can be opened
-        can_open, message, opening_count = can_open_attendance_register(request.user.teacher, selected_class, date)
-        
         if not can_open:
             messages.error(request, message)
             return render(request, 'attendance/bulk_attendance.html', {
                 'classes': classes,
                 'students': students,
                 'selected_class': selected_class,
-                'date': date,
+                'date': attendance_date,
                 'status_choices': StudentAttendance.STATUS_CHOICES,
                 'is_locked': True,
                 'lock_message': message,
-                'opening_count': opening_count
+                'opening_count': opening_count,
+                'marked_by': teacher,
             })
-        
-        # Auto-mark all students as present when the register is opened
+
+        # Auto-mark all students as present, and increment the counter atomically.
         with transaction.atomic():
             for student in students:
-                # Check if attendance already exists for this student today
-                attendance, created = StudentAttendance.objects.get_or_create(
+                StudentAttendance.objects.get_or_create(
                     student=student,
-                    date=date,
+                    date=attendance_date,
                     defaults={
                         'school': school,
                         'student_class': selected_class,
-                        'status': 'present',  # Default to present
+                        'status': 'present',
                         'remarks': 'Auto-marked present',
-                        'marked_by': request.user.teacher
-                    }
+                        'marked_by': teacher,
+                    },
                 )
-                
-                # If record already exists but was marked as something else, don't override
-                # unless it's a new record
-                if not created and attendance.status == 'present':
-                    # Keep it as present if it was already present
-                    pass
+            new_count = increment_opening_count(
+                teacher, selected_class, attendance_date
+            )
 
-        # Increment opening count
-        increment_opening_count(request.user.teacher, selected_class, date)
-        new_count = get_opening_count(request.user.teacher, selected_class, date)
-        
-        messages.success(request, f'Attendance register opened. All students marked present by default. (Opening #{new_count})')
-        
-        # Check if this was the second opening (will be locked after this)
+        messages.success(
+            request,
+            f'Attendance register opened. All students marked present by default. '
+            f'(Opening #{new_count})',
+        )
         if new_count >= 2:
-            messages.warning(request, '⚠️ This is the 2nd opening. The register will now be locked. No further openings allowed.')
-        
+            messages.warning(
+                request,
+                '⚠️ This is the 2nd opening. The register will now be locked. '
+                'No further openings allowed.',
+            )
+
         return redirect('attendance_list')
 
     return render(request, 'attendance/bulk_attendance.html', {
         'classes': classes,
         'students': students,
         'selected_class': selected_class,
-        'date': date,
+        'date': attendance_date,
         'status_choices': StudentAttendance.STATUS_CHOICES,
         'is_locked': False,
         'lock_message': None,
-        'opening_count': 0
+        'opening_count': opening_count,
+        'marked_by': teacher,
     })
 
 @login_required
@@ -292,52 +399,62 @@ def teacher_mark(request, class_id):
         school=teacher.school
     )
 
-    # Check if register can be opened - THIS WILL BLOCK ACCESS ON 3RD ATTEMPT
-    can_open, lock_message, opening_count = can_open_attendance_register(teacher, student_class, today)
-    
-    # If cannot open (3rd attempt or finalized), block access completely
+    # CRITICAL: Only the officially assigned class teacher is allowed.
+    if not is_class_teacher_for(teacher, student_class):
+        messages.error(
+            request,
+            "Access denied. Only the assigned class teacher can mark attendance for this class."
+        )
+        return redirect("dashboard:teacher_dashboard")
+
+    can_open, lock_message, opening_count = can_open_attendance_register(
+        teacher, student_class, today
+    )
+
     if not can_open:
         messages.error(request, f"ACCESS DENIED: {lock_message}")
-        
-        # Log the attempt
-        print(f"WARNING: Teacher {teacher.user.username} attempted to access attendance for class {student_class.name} on {today} - BLOCKED (Opening #{opening_count})")
-        
-        # Redirect with error
-        return redirect('attendance:attendance_blocked', class_id=class_id)
+        return redirect(
+            'attendance:attendance_blocked',
+            class_id=class_id
+        )
 
     students = Student.objects.filter(
         student_class=student_class,
         school=teacher.school
     )
 
-    # Check if attendance already exists for today
     existing_attendance = StudentAttendance.objects.filter(
         student_class=student_class,
+        school=teacher.school,
         date=today
     )
 
-    # Handle POST requests for updates
     if request.method == "POST":
-        # Check again if register is still accessible (double-check)
-        can_open_post, _, _ = can_open_attendance_register(teacher, student_class, today)
+        can_open_post, lock_message, opening_count = (
+            can_open_attendance_register(teacher, student_class, today)
+        )
+
         if not can_open_post:
-            messages.error(request, "ACCESS DENIED: Register was locked during processing.")
-            return redirect("attendance:attendance_blocked", class_id=class_id)
-            
+            messages.error(request, f"ACCESS DENIED: {lock_message}")
+            return redirect(
+                "attendance:attendance_blocked",
+                class_id=class_id
+            )
+
         updated_count = 0
+
         with transaction.atomic():
             for student in students:
                 status = request.POST.get(f"status_{student.id}")
                 remarks = request.POST.get(f"remarks_{student.id}", "")
 
                 if status:
-                    # Update existing record or create if doesn't exist
-                    attendance, created = StudentAttendance.objects.update_or_create(
+                    StudentAttendance.objects.update_or_create(
                         student=student,
-                        student_class=student_class,
-                        school=teacher.school,
                         date=today,
                         defaults={
+                            'school': teacher.school,
+                            'student_class': student_class,
                             'status': status,
                             'remarks': remarks,
                             'marked_by': teacher,
@@ -345,12 +462,13 @@ def teacher_mark(request, class_id):
                     )
                     updated_count += 1
 
-        messages.success(request, f"Attendance updated for {updated_count} students.")
+        messages.success(
+            request,
+            f"Attendance updated for {updated_count} students."
+        )
         return redirect("dashboard:teacher_dashboard")
 
-    # If no attendance exists and register can be opened, auto-mark all as present
-    if not existing_attendance.exists() and can_open:
-        # Count this as opening the register
+    if not existing_attendance.exists():
         with transaction.atomic():
             for student in students:
                 StudentAttendance.objects.create(
@@ -358,35 +476,46 @@ def teacher_mark(request, class_id):
                     student_class=student_class,
                     school=teacher.school,
                     date=today,
-                    status='present',  # Default to present
-                    remarks=f'Auto-marked present when register was opened (Opening #{opening_count + 1})',
+                    status='present',
+                    remarks='Auto-marked present when register was opened',
                     marked_by=teacher,
                 )
-        
-        # Increment opening count
-        new_count = increment_opening_count(teacher, student_class, today)
-        
+
+        new_count = increment_opening_count(
+            teacher, student_class, today
+        )
+
         messages.info(
             request,
-            f"Attendance register opened. All {students.count()} students marked as present by default. (Opening #{new_count} of 2)"
+            f"Attendance register opened. All {students.count()} students marked present. "
+            f"(Opening #{new_count})"
         )
-        
-        # Check if this was the second opening
+
         if new_count >= 2:
             messages.warning(
                 request,
-                f"⚠️ This is the 2nd opening. The register is now LOCKED. No further access will be allowed."
+                "This was the second opening. The register is now locked."
             )
+
+    existing_count = StudentAttendance.objects.filter(
+        student_class=student_class,
+        school=teacher.school,
+        date=today
+    ).count()
 
     return render(request, "attendance/teacher_mark.html", {
         "students": students,
         "student_class": student_class,
         "status_choices": StudentAttendance.STATUS_CHOICES,
         "today": today,
-        "existing_attendance_count": existing_attendance.count(),
-        "opening_count": opening_count + 1 if existing_attendance.exists() else opening_count,
+        "existing_attendance_count": existing_count,
+        "opening_count": get_opening_count(
+            teacher, student_class, today
+        ),
         "max_openings": 2,
-        "remaining_openings": 2 - (opening_count + 1 if existing_attendance.exists() else opening_count),
+        "remaining_openings": max(
+            0, 2 - get_opening_count(teacher, student_class, today)
+        ),
     })
 
 @login_required
@@ -434,51 +563,100 @@ def attendance_blocked(request, class_id):
         'opening_count': opening_count,
         'max_openings': 2
     })
-
-@csrf_exempt
+@login_required
+@role_required('teacher')
 def mark_attendance_ajax(request, class_id):
-    if request.method == "POST":
+
+    if request.method != "POST":
+        return JsonResponse({
+            "success": False,
+            "error": "POST requests only."
+        }, status=405)
+
+    teacher = request.user.teacher
+    today = timezone.now().date()
+
+    # 1. Get the class belonging to this teacher's school
+    student_class = get_object_or_404(
+        SchoolClass,
+        id=class_id,
+        school=teacher.school
+    )
+
+    # 2. VERIFY THAT THIS TEACHER IS THE MAIN CLASS TEACHER
+    if student_class.class_teacher_id != teacher.id:
+        return JsonResponse({
+            "success": False,
+            "error": "ACCESS DENIED: Only the assigned class teacher can mark attendance."
+        }, status=403)
+
+    # 3. Read AJAX request data
+    try:
         data = json.loads(request.body)
-        student_id = data.get("student_id")
-        status = data.get("status", "present")
-        remarks = data.get("remarks", "")
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({
+            "success": False,
+            "error": "Invalid request data."
+        }, status=400)
 
-        student = get_object_or_404(Student, id=student_id)
-        school = student.school
-        student_class = student.student_class
-        today = timezone.now().date()
-        
-        # Check if register is locked for this class today
-        if request.user.is_authenticated and hasattr(request.user, 'teacher'):
-            teacher = request.user.teacher
-            can_open, _, opening_count = can_open_attendance_register(teacher, student_class, today)
-            if not can_open:
-                return JsonResponse({
-                    "success": False, 
-                    "error": f"ACCESS DENIED: Attendance register is locked. (Opening #{opening_count})"
-                }, status=403)
+    student_id = data.get("student_id")
+    status = data.get("status", "present")
+    remarks = data.get("remarks", "")
 
-        # Create or update attendance record
-        attendance, created = StudentAttendance.objects.get_or_create(
-            student=student,
-            date=today,
-            defaults={
-                'status': status,
-                'remarks': remarks,
-                'school': school,
-                'student_class': student_class,
-            }
+    # 4. Verify that the learner belongs to this class
+    student = get_object_or_404(
+        Student,
+        id=student_id,
+        school=teacher.school,
+        student_class=student_class
+    )
+
+    # 5. Validate attendance status
+    valid_statuses = [
+        choice[0]
+        for choice in StudentAttendance.STATUS_CHOICES
+    ]
+
+    if status not in valid_statuses:
+        return JsonResponse({
+            "success": False,
+            "error": "Invalid attendance status."
+        }, status=400)
+
+    # 6. Check whether attendance register is locked
+    can_open, lock_message, opening_count = (
+        can_open_attendance_register(
+            teacher,
+            student_class,
+            today
         )
+    )
 
-        if not created:
-            attendance.status = status
-            attendance.remarks = remarks
-            attendance.save()
+    if not can_open:
+        return JsonResponse({
+            "success": False,
+            "error": f"ACCESS DENIED: {lock_message}"
+        }, status=403)
 
-        return JsonResponse({"success": True, "status": status})
+    # 7. Create or update attendance
+    attendance, created = StudentAttendance.objects.update_or_create(
+        student=student,
+        date=today,
+        defaults={
+            'school': teacher.school,
+            'student_class': student_class,
+            'status': status,
+            'remarks': remarks,
+            'marked_by': teacher,
+        }
+    )
 
-    return JsonResponse({"success": False}, status=400)
-
+    # 8. Return response to JavaScript
+    return JsonResponse({
+        "success": True,
+        "status": attendance.status,
+        "message": "Attendance saved successfully."
+    })
 @login_required
 @role_required('schooladmin')
 def attendance_dashboard(request):
@@ -553,7 +731,6 @@ def attendance_dashboard(request):
         'attendance/attendance_dashboard.html',
         context
     )
-
 @login_required
 @role_required('teacher')
 def open_attendance_register(request, class_id):
@@ -561,71 +738,86 @@ def open_attendance_register(request, class_id):
     A dedicated view to explicitly open the attendance register
     and mark all students as present by default.
     """
-    teacher = request.user.teacher
+    teacher = get_object_or_404(Teacher, user=request.user)
     today = timezone.now().date()
 
     student_class = get_object_or_404(
         SchoolClass,
         id=class_id,
-        school=teacher.school
+        school=teacher.school,
     )
 
-    # Check if register can be opened - BLOCK ON 3RD ATTEMPT
-    can_open, lock_message, opening_count = can_open_attendance_register(teacher, student_class, today)
-    
+    # Authorization first — before any side effects.
+    if not is_class_teacher_for(teacher, student_class):
+        messages.error(
+            request,
+            "Access denied. Only the assigned class teacher can open this attendance register.",
+        )
+        return redirect("dashboard:teacher_dashboard")
+
+    # Check if register can be opened — BLOCK ON 3RD ATTEMPT
+    can_open, lock_message, opening_count = can_open_attendance_register(
+        teacher, student_class, today
+    )
     if not can_open:
         messages.error(request, f"ACCESS DENIED: {lock_message}")
         return redirect("attendance:attendance_blocked", class_id=class_id)
 
     # Check if attendance already exists for today
-    existing_attendance = StudentAttendance.objects.filter(
-        student_class=student_class,
-        date=today
-    )
-
-    if existing_attendance.exists():
+    if StudentAttendance.objects.filter(
+        student_class=student_class, date=today
+    ).exists():
         messages.warning(
             request,
-            "Attendance for this class has already been marked today. You can update individual statuses."
+            "Attendance for this class has already been marked today. "
+            "You can update individual statuses.",
         )
         return redirect("attendance:teacher_mark", class_id=class_id)
 
     students = Student.objects.filter(
         student_class=student_class,
-        school=teacher.school
-    )
+        school=teacher.school,
+    ).order_by('user__first_name', 'user__last_name')
 
-    # Mark all students as present
+    student_count = students.count()
+    new_count = opening_count + 1
+
+    # Create the rows and increment the counter atomically.
     with transaction.atomic():
-        for student in students:
-            StudentAttendance.objects.create(
-                student=student,
-                student_class=student_class,
-                school=teacher.school,
-                date=today,
-                status='present',
-                remarks=f'Auto-marked present when register was opened (Opening #{opening_count + 1})',
-                marked_by=teacher,
-            )
+        StudentAttendance.objects.bulk_create(
+            [
+                StudentAttendance(
+                    student=student,
+                    student_class=student_class,
+                    school=teacher.school,
+                    date=today,
+                    status='present',
+                    remarks=(
+                        f'Auto-marked present when register was opened '
+                        f'(Opening #{new_count})'
+                    ),
+                    marked_by=teacher,
+                )
+                for student in students
+            ],
+            ignore_conflicts=True,
+        )
+        new_count = increment_opening_count(teacher, student_class, today)
 
-    # Increment opening count
-    new_count = increment_opening_count(teacher, student_class, today)
-    
     messages.success(
         request,
-        f"Attendance register opened. All {students.count()} students marked as present. (Opening #{new_count} of 2)"
+        f"Attendance register opened. All {student_count} students marked as "
+        f"present. (Opening #{new_count} of 2)",
     )
-    
-    # Check if this was the second opening
+
     if new_count >= 2:
         messages.warning(
             request,
-            "⚠️ This is the 2nd opening. The register is now LOCKED. No further access will be allowed."
+            "⚠️ This is the 2nd opening. The register is now LOCKED. "
+            "No further access will be allowed.",
         )
-    
-    # Redirect to the marking page
-    return redirect("attendance:teacher_mark", class_id=class_id)
 
+    return redirect("attendance:teacher_mark", class_id=class_id)
 @login_required
 @role_required('schooladmin')
 def pending_attendance_report(request):

@@ -5,14 +5,16 @@
     <meta charset="UTF-8">
     <title>{% block title %}SmartHub{% endblock %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#312e81">
 
-    <!-- Bootstrap CSS -->
+    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
@@ -98,7 +100,7 @@
 
     @media(max-width:991.98px) {
         main {
-            padding-top: calc(var(--sh-navbar-height) + 8px);
+            padding-top: calc(var(--sh-navbar-height) + 12px);
         }
     }
 
@@ -127,6 +129,7 @@
         box-shadow: 0 2px 16px rgba(15,23,42,.18);
         border-bottom: 1px solid rgba(255,255,255,.08);
         backdrop-filter: blur(12px);
+        z-index: 1050;
     }
 
     [data-theme="dark"] .navbar.sh-navbar {
@@ -179,6 +182,7 @@
         color: #fff;
         font-size: .82rem;
         font-weight: 600;
+        white-space: nowrap;
     }
 
     .sh-user-chip .sh-avatar {
@@ -193,6 +197,211 @@
         font-weight: 700;
         color: #fff;
         text-transform: uppercase;
+    }
+
+    /* NOTIFICATIONS */
+    .sh-notification-dropdown {
+        position: relative;
+    }
+
+    .sh-notification-btn {
+        position: relative;
+        width: 40px;
+        height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        border: 1px solid rgba(255,255,255,.18);
+        background: rgba(255,255,255,.10);
+        color: #fff;
+        font-size: 1.15rem;
+        transition: all .2s ease;
+    }
+
+    .sh-notification-btn:hover,
+    .sh-notification-btn:focus {
+        color: #fff;
+        background: rgba(255,255,255,.2);
+        border-color: rgba(255,255,255,.35);
+    }
+
+    .sh-notification-badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        min-width: 19px;
+        height: 19px;
+        padding: 0 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        background: #ef4444;
+        color: #fff;
+        border: 2px solid #312e81;
+        font-size: .65rem;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .sh-notification-menu {
+        width: 360px;
+        max-width: calc(100vw - 24px);
+        padding: 0 !important;
+        overflow: hidden !important;
+    }
+
+    .sh-notification-header {
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--sh-border);
+        background: var(--sh-surface);
+    }
+
+    .sh-notification-header strong {
+        color: var(--sh-text);
+        font-size: .9rem;
+        font-weight: 800;
+    }
+
+    .sh-notification-header small {
+        color: var(--sh-muted);
+        font-size: .72rem;
+    }
+
+    .sh-notification-list {
+        max-height: 350px;
+        overflow-y: auto;
+        background: var(--sh-surface);
+    }
+
+    .sh-notification-item {
+        position: relative;
+        display: block;
+        padding: 13px 16px;
+        text-decoration: none;
+        color: var(--sh-text) !important;
+        border-bottom: 1px solid var(--sh-border);
+        white-space: normal;
+        transition: background .15s ease;
+    }
+
+    .sh-notification-item:hover {
+        background: var(--sh-bg);
+    }
+
+    .sh-notification-item.unread {
+        background: var(--sh-primary-light);
+    }
+
+    .sh-notification-item.unread:hover {
+        filter: brightness(.97);
+    }
+
+    .sh-notification-item .notification-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: .82rem;
+        font-weight: 800;
+        margin-bottom: 4px;
+        color: var(--sh-text);
+    }
+
+    .sh-notification-item .notification-message {
+        display: block;
+        color: var(--sh-muted);
+        font-size: .75rem;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .sh-notification-item .notification-date {
+        display: block;
+        color: var(--sh-muted);
+        font-size: .68rem;
+        margin-top: 6px;
+    }
+
+    .sh-notification-item .notification-dot {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        flex: 0 0 7px;
+        border-radius: 50%;
+        background: var(--sh-danger);
+    }
+
+    .sh-notification-empty {
+        padding: 28px 15px;
+        text-align: center;
+        color: var(--sh-muted);
+        font-size: .8rem;
+    }
+
+    .sh-notification-empty i {
+        display: block;
+        font-size: 1.7rem;
+        margin-bottom: 8px;
+        opacity: .6;
+    }
+
+    .sh-notification-footer {
+        display: block;
+        padding: 12px;
+        text-align: center;
+        background: var(--sh-surface);
+        color: var(--sh-primary) !important;
+        font-size: .78rem;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .sh-notification-footer:hover {
+        background: var(--sh-bg);
+    }
+
+    [data-theme="dark"] .sh-notification-item.unread {
+        background: #1e293b;
+    }
+
+    [data-theme="dark"] .sh-notification-item.unread:hover {
+        background: #273449;
+    }
+
+    /* MESSAGE BADGE */
+    #globalUnreadMessages {
+        font-size: .68rem;
+        font-weight: 800;
+        min-width: 20px;
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* GLOBAL MESSAGE TOAST */
+    .sh-message-toast {
+        width: 350px;
+        max-width: calc(100vw - 25px);
+        border: 1px solid var(--sh-border);
+        border-radius: 14px;
+        background: var(--sh-surface);
+        color: var(--sh-text);
+        overflow: hidden;
+    }
+
+    .sh-message-toast .toast-header {
+        background: var(--sh-surface);
+        color: var(--sh-text);
+        border-bottom: 1px solid var(--sh-border);
+    }
+
+    .sh-message-toast .toast-body {
+        background: var(--sh-surface);
+        color: var(--sh-text);
     }
 
     /* LOGOUT */
@@ -215,12 +424,6 @@
         overflow-y: auto;
     }
 
-    .navbar .dropdown-item {
-        border-radius: var(--sh-radius-sm);
-        font-size: .85rem;
-        padding: .55rem .7rem;
-    }
-
     [data-theme="dark"] .dropdown-menu {
         background-color: var(--sh-surface);
         border-color: var(--sh-border);
@@ -233,6 +436,12 @@
     [data-theme="dark"] .dropdown-item:hover {
         background-color: var(--sh-primary-light);
         color: var(--sh-text);
+    }
+
+    .navbar .dropdown-item {
+        border-radius: var(--sh-radius-sm);
+        font-size: .85rem;
+        padding: .55rem .7rem;
     }
 
     /* MOBILE SUBMENU */
@@ -361,6 +570,58 @@
         margin: 0 .35rem;
     }
 
+    /* RESPONSIVE NAVBAR */
+    @media(max-width:991.98px) {
+        .navbar.sh-navbar {
+            padding: .5rem .75rem;
+        }
+
+        .navbar-collapse {
+            max-height: calc(100vh - 80px);
+            overflow-y: auto;
+            padding-bottom: .75rem;
+        }
+
+        .navbar-nav {
+            align-items: stretch !important;
+            padding-top: .6rem;
+        }
+
+        .navbar-nav .nav-item {
+            width: 100%;
+        }
+
+        .navbar-nav .nav-link {
+            width: 100%;
+        }
+
+        .sh-user-chip {
+            margin: .35rem 0;
+        }
+
+        .sh-notification-dropdown {
+            width: 100%;
+        }
+
+        .sh-notification-btn {
+            margin: .35rem 0;
+        }
+
+        .sh-notification-menu {
+            width: 100%;
+            max-width: 100%;
+            margin-top: .5rem !important;
+        }
+
+        .theme-toggle {
+            margin: .35rem 0;
+        }
+
+        .navbar-nav .btn-outline-light {
+            margin-top: .35rem;
+        }
+    }
+
     /* PRINT */
     @media print {
         @page {
@@ -379,7 +640,8 @@
         .navbar,
         footer,
         .theme-toggle,
-        .alert {
+        .alert,
+        .toast-container {
             display: none !important;
         }
 
@@ -444,21 +706,15 @@
 
 <body data-theme="light">
 
-<!-- =====================================================
-     NAVBAR
-===================================================== -->
-
+<!-- NAVBAR -->
 <nav class="navbar navbar-expand-lg navbar-dark sh-navbar px-3 fixed-top">
-
     <div class="container-fluid">
 
         <!-- BRAND -->
         <a class="navbar-brand sh-brand"
            href="{% url 'dashboard:dashboard_redirect' %}">
-
             <i class="bi bi-hexagon-fill"></i>
             SmartHub
-
         </a>
 
         <!-- MOBILE TOGGLER -->
@@ -469,9 +725,7 @@
                 aria-controls="mainNavbar"
                 aria-expanded="false"
                 aria-label="Toggle navigation">
-
             <span class="navbar-toggler-icon"></span>
-
         </button>
 
         <!-- NAVIGATION -->
@@ -481,93 +735,67 @@
 
                 <!-- EXAMS DESKTOP -->
                 <li class="nav-item d-none d-lg-block">
-
                     <a class="nav-link"
                        href="{% url 'academics:exam_list' %}">
-
                         <i class="bi bi-clipboard-check-fill"></i>
                         Exams
-
                     </a>
-
                 </li>
 
                 <!-- CLASS REPORTS DESKTOP -->
                 <li class="nav-item dropdown d-none d-lg-block">
-
                     <a class="nav-link dropdown-toggle"
                        href="#"
                        id="classReportsDropdown"
                        role="button"
                        data-bs-toggle="dropdown"
                        aria-expanded="false">
-
                         <i class="bi bi-file-earmark-bar-graph-fill"></i>
                         Class Reports
-
                     </a>
 
                     <ul class="dropdown-menu dropdown-menu-end"
                         aria-labelledby="classReportsDropdown">
 
                         {% for cls in classes %}
-
                             {% if cls.class %}
-
                                 <li>
                                     <a class="dropdown-item"
                                        href="{% url 'academics:class_report' cls.class.id %}">
-
                                         <i class="bi bi-people me-2"></i>
                                         {{ cls.class.name }}
-
                                     </a>
                                 </li>
-
                             {% elif cls.id %}
-
                                 <li>
                                     <a class="dropdown-item"
                                        href="{% url 'academics:class_report' cls.id %}">
-
                                         <i class="bi bi-people me-2"></i>
                                         {{ cls.name }}
-
                                     </a>
                                 </li>
-
                             {% endif %}
-
                         {% empty %}
-
                             <li>
                                 <span class="dropdown-item-text text-muted">
                                     No classes found
                                 </span>
                             </li>
-
                         {% endfor %}
-
                     </ul>
-
                 </li>
 
                 <!-- EXAMS MOBILE -->
                 <li class="nav-item d-lg-none">
-
                     <a class="nav-link"
                        href="{% url 'academics:exam_list' %}">
-
                         <i class="bi bi-clipboard-check-fill"></i>
                         Exams
-
                     </a>
-
                 </li>
 
                 <!-- CLASS REPORTS MOBILE -->
                 <li class="nav-item d-lg-none">
-
                     <a class="nav-link d-flex justify-content-between align-items-center"
                        data-bs-toggle="collapse"
                        href="#mobileClassReports"
@@ -581,69 +809,181 @@
                         </span>
 
                         <i class="bi bi-chevron-down small opacity-75"></i>
-
                     </a>
 
                     <div class="collapse" id="mobileClassReports">
-
                         <ul class="mobile-submenu list-unstyled mb-0 ps-3">
 
                             {% for cls in classes %}
-
                                 {% if cls.class %}
-
                                     <li>
                                         <a class="nav-link py-1"
                                            href="{% url 'academics:class_report' cls.class.id %}">
-
                                             <i class="bi bi-people me-2"></i>
                                             {{ cls.class.name }}
-
                                         </a>
                                     </li>
-
                                 {% elif cls.id %}
-
                                     <li>
                                         <a class="nav-link py-1"
                                            href="{% url 'academics:class_report' cls.id %}">
-
                                             <i class="bi bi-people me-2"></i>
                                             {{ cls.name }}
-
                                         </a>
                                     </li>
-
                                 {% endif %}
-
                             {% empty %}
-
                                 <li class="nav-link py-1 small opacity-75">
                                     No classes found
                                 </li>
-
                             {% endfor %}
 
                         </ul>
+                    </div>
+                </li>
+
+                <!-- AUTHENTICATED USER NAVIGATION -->
+                {% if user.is_authenticated %}
+
+                <!-- USER -->
+                <li class="nav-item">
+                    <span class="sh-user-chip">
+                        <span class="sh-avatar">
+                            {{ user.username|slice:":1" }}
+                        </span>
+                        {{ user.username }}
+                    </span>
+                </li>
+
+                <!-- MESSAGES -->
+                <li class="nav-item">
+
+                    <a href="{% url 'notifications:message_inbox' %}"
+                       class="nav-link"
+                       id="globalMessagesLink">
+
+                        <i class="bi bi-chat-dots"></i>
+                        Messages
+
+                        <span class="badge bg-danger rounded-pill ms-1"
+                              id="globalUnreadMessages"
+                              {% if not unread_messages_count %}style="display:none;"{% endif %}>
+                            {{ unread_messages_count|default:0 }}
+                        </span>
+
+                    </a>
+
+                </li>
+
+                <!-- NOTIFICATION BELL -->
+                <li class="nav-item dropdown sh-notification-dropdown">
+
+                    <button class="sh-notification-btn"
+                            type="button"
+                            id="notificationDropdown"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            aria-label="Open notifications">
+
+                        <i class="bi bi-bell-fill"></i>
+
+                        {% if unread_notifications_count %}
+                            <span class="sh-notification-badge">
+                                {% if unread_notifications_count > 99 %}
+                                    99+
+                                {% else %}
+                                    {{ unread_notifications_count }}
+                                {% endif %}
+                            </span>
+                        {% endif %}
+
+                    </button>
+
+                    <div class="dropdown-menu dropdown-menu-end sh-notification-menu"
+                         aria-labelledby="notificationDropdown">
+
+                        <div class="sh-notification-header">
+
+                            <div>
+                                <strong>
+                                    <i class="bi bi-bell me-1"></i>
+                                    Notifications
+                                </strong>
+
+                                <br>
+
+                                <small>
+                                    {% if unread_notifications_count %}
+                                        {{ unread_notifications_count }}
+                                        unread notification{{ unread_notifications_count|pluralize }}
+                                    {% else %}
+                                        You're all caught up
+                                    {% endif %}
+                                </small>
+                            </div>
+
+                            <span class="badge rounded-pill bg-primary">
+                                {{ unread_notifications_count|default:0 }}
+                            </span>
+
+                        </div>
+
+                        <div class="sh-notification-list">
+
+                            {% for recipient in notifications %}
+
+                                <a href="{% url 'notifications:notification_list' %}"
+                                   class="sh-notification-item {% if not recipient.read_at %}unread{% endif %}">
+
+                                    <span class="notification-title">
+
+                                        <span>
+                                            {{ recipient.notification.title|default:"Notification" }}
+                                        </span>
+
+                                        {% if not recipient.read_at %}
+                                            <span class="notification-dot"
+                                                  aria-label="Unread"></span>
+                                        {% endif %}
+
+                                    </span>
+
+                                    <span class="notification-message">
+                                        {{ recipient.notification.message|default:"You have a new notification."|truncatechars:100 }}
+                                    </span>
+
+                                    <span class="notification-date">
+                                        <i class="bi bi-clock me-1"></i>
+                                        {{ recipient.created_at|date:"M d, Y - H:i" }}
+                                    </span>
+
+                                </a>
+
+                            {% empty %}
+
+                                <div class="sh-notification-empty">
+                                    <i class="bi bi-bell-slash"></i>
+                                    <strong>No notifications yet</strong>
+                                    <div>New announcements will appear here.</div>
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <a href="{% url 'notifications:notification_list' %}"
+                           class="sh-notification-footer">
+
+                            View all notifications
+                            <i class="bi bi-arrow-right ms-1"></i>
+
+                        </a>
 
                     </div>
 
                 </li>
 
-                <!-- USER -->
-                <li class="nav-item">
-
-                    <span class="sh-user-chip">
-
-                        <span class="sh-avatar">
-                            {{ user.username|slice:":1" }}
-                        </span>
-
-                        {{ user.username }}
-
-                    </span>
-
-                </li>
+                {% endif %}
 
                 <!-- THEME -->
                 <li class="nav-item">
@@ -660,6 +1000,8 @@
                 </li>
 
                 <!-- LOGOUT -->
+                {% if user.is_authenticated %}
+
                 <li class="nav-item">
 
                     <form method="post"
@@ -680,18 +1022,16 @@
 
                 </li>
 
+                {% endif %}
+
             </ul>
 
         </div>
-
     </div>
-
 </nav>
 
-<!-- =====================================================
-     MAIN CONTENT
-===================================================== -->
 
+<!-- MAIN CONTENT -->
 <main id="main-content" class="container-fluid px-3 px-md-4">
 
     {% if messages %}
@@ -707,14 +1047,18 @@
             {% elif message.tags == "info" %}
 
                 <div class="alert alert-info sh-alert">
-
                     {{ message }}
 
                     <a href="{% url 'accounts:register' %}"
                        class="alert-link">
                         Sign up here
                     </a>.
+                </div>
 
+            {% elif message.tags == "success" %}
+
+                <div class="alert alert-success sh-alert">
+                    {{ message }}
                 </div>
 
             {% else %}
@@ -733,10 +1077,8 @@
 
 </main>
 
-<!-- =====================================================
-     FOOTER
-===================================================== -->
 
+<!-- FOOTER -->
 <footer class="sh-footer">
 
     <span class="sh-footer-brand">SmartHub</span>
@@ -751,24 +1093,88 @@
 
 </footer>
 
+
+<!-- GLOBAL NEW MESSAGE TOAST -->
+<div class="toast-container position-fixed top-0 end-0 p-3"
+     style="z-index: 2000; margin-top: 75px;">
+
+    <div id="globalMessageToast"
+         class="toast sh-message-toast"
+         role="alert"
+         aria-live="assertive"
+         aria-atomic="true">
+
+        <div class="toast-header">
+
+            <i class="bi bi-chat-dots-fill text-primary me-2"></i>
+
+            <strong class="me-auto">
+                New SmartHub Message
+            </strong>
+
+            <small>Just now</small>
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="toast"
+                    aria-label="Close">
+            </button>
+
+        </div>
+
+        <div class="toast-body">
+
+            <div class="fw-bold mb-1"
+                 id="globalMessageSender">
+                New message received
+            </div>
+
+            <div class="text-secondary small mb-3"
+                 id="globalMessagePreview">
+                You have received a new message.
+            </div>
+
+            <a href="#"
+               id="globalMessageOpen"
+               class="btn btn-primary btn-sm rounded-pill">
+
+                <i class="bi bi-envelope-open me-1"></i>
+                Open Message
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+
 <!-- BOOTSTRAP JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
 {% block extra_js %}
 {% endblock %}
 
-<!-- =====================================================
-     THEME MANAGEMENT
-===================================================== -->
 
+<!-- THEME MANAGEMENT -->
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
     const body = document.body;
-
     const toggles = document.querySelectorAll('.theme-toggle');
 
-    const savedTheme = localStorage.getItem('theme') || 'light';
+    let savedTheme = 'light';
+
+    try {
+        savedTheme = localStorage.getItem('theme') || 'light';
+    } catch (error) {
+        savedTheme = 'light';
+    }
+
+    if (!['light', 'dark'].includes(savedTheme)) {
+        savedTheme = 'light';
+    }
 
     body.setAttribute('data-theme', savedTheme);
 
@@ -796,16 +1202,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
         body.setAttribute('data-theme', newTheme);
 
-        localStorage.setItem('theme', newTheme);
+        try {
+            localStorage.setItem('theme', newTheme);
+        } catch (error) {
+            // Theme remains active for the current page.
+        }
 
         updateToggleIcons(newTheme);
 
     }
 
     toggles.forEach(toggle => {
-
         toggle.addEventListener('click', toggleTheme);
-
     });
 
     updateToggleIcons(savedTheme);
@@ -814,19 +1222,173 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 /* COPYRIGHT YEAR */
-
 (function () {
 
     const yearEl = document.getElementById('shCurrentYear');
 
     if (yearEl) {
-
         yearEl.textContent = new Date().getFullYear();
-
     }
 
 })();
 </script>
+
+
+<!-- GLOBAL LIVE MESSAGE NOTIFICATIONS -->
+{% if user.is_authenticated %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const statusUrl =
+        "{% url 'notifications:message_notification_status' %}";
+
+    const countBadge =
+        document.getElementById("globalUnreadMessages");
+
+    const toastElement =
+        document.getElementById("globalMessageToast");
+
+    const senderElement =
+        document.getElementById("globalMessageSender");
+
+    const previewElement =
+        document.getElementById("globalMessagePreview");
+
+    const openButton =
+        document.getElementById("globalMessageOpen");
+
+    if (!countBadge || !toastElement) {
+        return;
+    }
+
+    const messageToast = bootstrap.Toast.getOrCreateInstance(
+        toastElement,
+        {
+            autohide: true,
+            delay: 8000
+        }
+    );
+
+    let knownMessageIds = new Set();
+    let firstCheck = true;
+    let checkingMessages = false;
+
+
+    async function checkGlobalMessages() {
+
+        if (checkingMessages || document.hidden) {
+            return;
+        }
+
+        checkingMessages = true;
+
+        try {
+
+            const response = await fetch(statusUrl, {
+                method: "GET",
+
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+
+                credentials: "same-origin",
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error("Message check failed.");
+            }
+
+            const data = await response.json();
+
+
+            /* UPDATE GLOBAL UNREAD BADGE */
+            const unreadCount = Number(data.unread_count) || 0;
+
+            countBadge.textContent =
+                unreadCount > 99 ? "99+" : unreadCount;
+
+            countBadge.style.display =
+                unreadCount > 0 ? "inline-flex" : "none";
+
+
+            /* DETECT NEW INCOMING MESSAGES */
+            const incomingMessages = data.new_messages || [];
+
+            for (const message of incomingMessages) {
+
+                const messageId = String(message.id);
+
+                if (!knownMessageIds.has(messageId)) {
+
+                    /*
+                     * Avoid displaying old unread messages
+                     * when the page first loads.
+                     */
+                    if (!firstCheck) {
+
+                        senderElement.textContent =
+                            message.sender || "Someone";
+
+                        previewElement.textContent =
+                            message.body || "You have received a new message.";
+
+                        openButton.href = message.url;
+
+                        messageToast.show();
+
+                    }
+
+                    knownMessageIds.add(messageId);
+
+                }
+
+            }
+
+            firstCheck = false;
+
+        } catch (error) {
+
+            console.error(
+                "SmartHub message notification error:",
+                error
+            );
+
+        } finally {
+
+            checkingMessages = false;
+
+        }
+
+    }
+
+
+    /* INITIAL CHECK */
+    checkGlobalMessages();
+
+
+    /* CHECK EVERY 10 SECONDS */
+    setInterval(function () {
+
+        if (!document.hidden) {
+            checkGlobalMessages();
+        }
+
+    }, 10000);
+
+
+    /* CHECK WHEN USER RETURNS TO THE TAB */
+    document.addEventListener("visibilitychange", function () {
+
+        if (!document.hidden) {
+            checkGlobalMessages();
+        }
+
+    });
+
+});
+</script>
+{% endif %}
 
 </body>
 </html>

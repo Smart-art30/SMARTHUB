@@ -1,0 +1,88 @@
+
+{% extends "base.html" %}
+
+{% block title %}New Message | SmartHub{% endblock %}
+
+{% block content %}
+
+<div class="container py-4" style="max-width:800px">
+
+    <div class="mb-4">
+        <a href="{% url 'notifications:message_inbox' %}"
+           class="text-decoration-none">
+            <i class="bi bi-arrow-left"></i> Back to messages
+        </a>
+
+        <h2 class="fw-bold mt-3">New Message</h2>
+        <p class="text-secondary">
+            Send a private message to a school colleague.
+        </p>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Recipient</label>
+
+                    <select name="recipient"
+                            class="form-select form-select-lg"
+                            required>
+
+                        <option value="">Select recipient</option>
+
+                        {% for person in recipients %}
+                            <option value="{{ person.id }}">
+                                {{ person.get_full_name|default:person.username }}
+                                {% if person.role %}
+                                    ({{ person.role|title }})
+                                {% endif %}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Subject</label>
+
+                    <input type="text"
+                           name="subject"
+                           class="form-control form-control-lg"
+                           placeholder="Enter message subject">
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Message</label>
+
+                    <textarea name="body"
+                              class="form-control"
+                              rows="7"
+                              placeholder="Write your message..."
+                              required></textarea>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="{% url 'notifications:message_inbox' %}"
+                       class="btn btn-light rounded-pill px-4">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary rounded-pill px-4">
+                        <i class="bi bi-send"></i>
+                        Send Message
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

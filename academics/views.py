@@ -545,16 +545,88 @@ def unassign_exam_class(request, exam_id, class_id):
 # TEACHER – EXAM SELECTION & CLASS OVERVIEW
 # =============================================================================
 
+
 @login_required
 @role_required("teacher")
-def select_exam(request):
-    teacher = request.user
+def select_exam(request, class_id, subject_id):
 
-    school_class_id = request.GET.get("school_class")
-    subject_id = request.GET.get("subject")
+    teacher = getattr(request.user, "teacher", None)
 
-    school_class = get_object_or_404(SchoolClass, id=school_class_id)
-    subject = get_object_or_404(Subject, id=subject_id)
+    # --------------------------------------------------------
+    # 1. VERIFY TEACHER PROFILE
+    # --------------------------------------------------------
+
+    if teacher is None:
+        return render(
+            request,
+            "dashboard/profile_pending.html",
+            {
+                "message": (
+                    "Your teacher profile has not yet been created. "
+                    "Please contact the school administrator."
+                )
+            },
+        )
+
+    # --------------------------------------------------------
+    # 2. GET CLASS AND SUBJECT WITH SCHOOL RESTRICTIONS
+    # --------------------------------------------------------
+
+    school_class = get_object_or_404(
+        SchoolClass,
+        id=class_id,
+        school=teacher.school,
+    )
+
+    subject = get_object_or_404(
+        Subject,
+        id=subject_id,
+        school=teacher.school,
+    )
+
+    # --------------------------------------------------------
+    # 3. VERIFY TEACHER PERMISSIONS
+    # --------------------------------------------------------
+
+    # The main class teacher can access every subject in
+    # their assigned class.
+    is_class_teacher = (
+        school_class.class_teacher_id == teacher.id
+    )
+
+    # Other teachers must have an explicit subject assignment.
+    assignment_exists = TeacherSubjectAssignment.objects.filter(
+        teacher=teacher,
+        school_class=school_class,
+        subject=subject,
+    ).exists()
+
+    # Allow access if the teacher is either:
+    # - The main class teacher; OR
+    # - Assigned to teach this subject in this class.
+    if not is_class_teacher and not assignment_exists:
+        raise PermissionDenied(
+            "You are not assigned to teach this subject in this class."
+        )
+
+    # --------------------------------------------------------
+    # 4. VERIFY SUBJECT BELONGS TO THE CLASS
+    # --------------------------------------------------------
+
+    subject_in_class = ExamSubject.objects.filter(
+        school_class=school_class,
+        subject=subject,
+        exam__school=teacher.school,
+    ).exists()
+
+    if not subject_in_class:
+        raise PermissionDenied(
+            "This subject is not available for the selected class."
+        )
+
+    # --------------------------------------------------------
+    # 5. GET EXAMINATIONS FOR THIS CLASS AND SUBJECT
+    # --------------------------------------------------------
 
     exam_subjects = (
         ExamSubject.objects
@@ -563,18 +635,33 @@ def select_exam(request):
             subject=subject,
             exam__school=teacher.school,
         )
-        .select_related("exam", "exam__term")
-        .order_by("-exam__year", "exam__term__term", "exam__exam_type")
+        .select_related(
+            "exam",
+            "exam__term",
+        )
+        .order_by(
+            "-exam__year",
+            "exam__term__term",
+            "exam__exam_type",
+        )
     )
+
+    # --------------------------------------------------------
+    # 6. CONTEXT
+    # --------------------------------------------------------
+
+    context = {
+        "school_class": school_class,
+        "subject": subject,
+        "exam_subjects": exam_subjects,
+        "teacher": teacher,
+        "is_class_teacher": is_class_teacher,
+    }
 
     return render(
         request,
         "academics/select_exam.html",
-        {
-            "school_class": school_class,
-            "subject": subject,
-            "exam_subjects": exam_subjects,
-        },
+        context,
     )
 
 
@@ -635,6 +722,31 @@ def select_classes(request):
 # =============================================================================
 # MARKS ENTRY
 # =============================================================================
+def get_teacher_editable_subject_ids(teacher, school_class, subjects=None):
+    """
+    A class teacher can enter all subjects in their own class.
+    Other teachers can enter only their assigned subjects.
+    """
+    if school_class.class_teacher_id == teacher.id:
+        if subjects is not None:
+            return set(subjects.values_list("id", flat=True))
+
+        return set(
+            ExamSubject.objects.filter(
+                school_class=school_class
+            ).values_list("subject_id", flat=True)
+        )
+
+    assignments = TeacherSubjectAssignment.objects.filter(
+        teacher=teacher,
+        school_class=school_class,
+    )
+
+    if subjects is not None:
+        assignments = assignments.filter(subject__in=subjects)
+
+    return set(assignments.values_list("subject_id", flat=True))
+    
 
 @login_required
 @role_required("teacher", "schooladmin")
@@ -649,14 +761,20 @@ def enter_marks(request, class_id, exam_id):
     if user.role == "teacher":
         if not hasattr(user, "teacher"):
             messages.error(request, "Teacher profile required.")
-            return redirect("academics:class_overview", class_id=class_id)
+            return redirect(
+                "academics:class_overview",
+                class_id=class_id
+            )
 
         teacher = user.teacher
         school = teacher.school
 
     elif user.role == "schooladmin":
-        if not hasattr(user, "school"):
-            messages.error(request, "School administrator is not linked to a school.")
+        if not user.school:
+            messages.error(
+                request,
+                "School administrator is not linked to a school."
+            )
             return redirect("academics:exam_list")
 
         school = user.school
@@ -665,7 +783,7 @@ def enter_marks(request, class_id, exam_id):
         raise PermissionDenied
 
     # =====================================================
-    # 2. CLASS AND EXAM
+    # 2. RETRIEVE CLASS AND EXAM
     # =====================================================
 
     school_class = get_object_or_404(
@@ -683,14 +801,61 @@ def enter_marks(request, class_id, exam_id):
     exam_subjects = ExamSubject.objects.filter(
         exam=exam,
         school_class=school_class
-    )
+    ).select_related("subject")
 
     if not exam_subjects.exists():
-        raise Http404("This exam is not assigned to this class.")
+        raise Http404(
+            "This exam is not assigned to this class."
+        )
 
     # =====================================================
-    # 3. RETRIEVE SCHOOL GRADING SCALE
-    # IMPORTANT: USE THE EXAM YEAR
+    # 3. RETRIEVE SUBJECTS
+    # =====================================================
+
+    subjects = (
+        Subject.objects
+        .filter(
+            examsubject__exam=exam,
+            examsubject__school_class=school_class
+        )
+        .distinct()
+        .order_by("name")
+    )
+
+    # =====================================================
+    # 4. SUBJECT PERMISSIONS
+    # =====================================================
+
+       # =====================================================
+    # 4. SUBJECT PERMISSIONS
+    # =====================================================
+
+    is_class_teacher = False
+
+    if user.role == "teacher":
+
+        is_class_teacher = (
+            school_class.class_teacher_id == teacher.id
+        )
+
+        editable_subject_ids = get_teacher_editable_subject_ids(
+            teacher,
+            school_class,
+            subjects,
+        )
+
+    elif user.role == "schooladmin":
+
+        editable_subject_ids = set(
+            subjects.values_list("id", flat=True)
+        )
+
+    else:
+        raise PermissionDenied
+
+    # =====================================================
+    # 5. RETRIEVE SCHOOL GRADING SCALE
+    # USE THE EXAM YEAR
     # =====================================================
 
     grading_scale = (
@@ -722,7 +887,7 @@ def enter_marks(request, class_id, exam_id):
     )
 
     # =====================================================
-    # 4. FIND MATCHING GRADE BAND
+    # 6. FIND MATCHING GRADE BAND
     # =====================================================
 
     def find_grade_band(percentage):
@@ -732,6 +897,7 @@ def enter_marks(request, class_id, exam_id):
 
         try:
             percentage = Decimal(str(percentage))
+
         except (InvalidOperation, TypeError, ValueError):
             return None
 
@@ -746,7 +912,7 @@ def enter_marks(request, class_id, exam_id):
         return None
 
     # =====================================================
-    # 5. CENTRAL GRADING CALCULATION
+    # 7. CENTRAL GRADING CALCULATION
     # =====================================================
 
     def calculate_grade(mark):
@@ -781,15 +947,23 @@ def enter_marks(request, class_id, exam_id):
 
                 result.update({
                     "grade": band.grade,
-                    "description": band.description or band.grade,
+                    "description": (
+                        band.description or band.grade
+                    ),
                     "points": band.points,
                 })
 
             elif grade_bands:
-                result["description"] = "No matching grading range"
+
+                result["description"] = (
+                    "No matching grading range"
+                )
 
             else:
-                result["description"] = "Grading scale not configured"
+
+                result["description"] = (
+                    "Grading scale not configured"
+                )
 
         except (InvalidOperation, TypeError, ValueError):
             pass
@@ -797,49 +971,166 @@ def enter_marks(request, class_id, exam_id):
         return result
 
     # =====================================================
-    # 6. STUDENTS
+    # 8. RETRIEVE STUDENTS
     # =====================================================
 
-    students = (
+    students = list(
         Student.objects
-        .filter(student_class=school_class)
-        .select_related("user")
-        .order_by("user__last_name", "user__first_name")
-    )
-
-    # =====================================================
-    # 7. SUBJECTS
-    # =====================================================
-
-    subjects = (
-        Subject.objects
         .filter(
-            examsubject__exam=exam,
-            examsubject__school_class=school_class
+            school=school,
+            student_class=school_class
         )
-        .distinct()
-        .order_by("name")
+        .select_related("user")
+        .order_by(
+            "user__last_name",
+            "user__first_name"
+        )
     )
 
     # =====================================================
-    # 8. EXISTING MARKS
+    # 9. EXISTING MARKS
     # =====================================================
 
     existing_marks = {}
 
     marks_queryset = StudentMark.objects.filter(
         exam=exam,
-        school_class=school_class
+        school_class=school_class,
+        student__in=students,
+        subject__in=subjects
     )
 
     for mark in marks_queryset:
 
         existing_marks.setdefault(
-            mark.student_id, {}
+            mark.student_id,
+            {}
         )[mark.subject_id] = mark.marks
 
     # =====================================================
-    # 9. BUILD STUDENT MARKS USING SCHOOL GRADING SCALE
+    # 10. SAVE MARKS
+    # =====================================================
+
+    if request.method == "POST":
+
+        errors = []
+        marks_to_save = []
+
+        maximum_mark = Decimal(str(exam.max_mark))
+
+        for student in students:
+
+            for subject in subjects:
+
+                # -----------------------------------------
+                # SECURITY: TEACHERS CANNOT EDIT
+                # UNASSIGNED SUBJECTS
+                # -----------------------------------------
+
+                if subject.id not in editable_subject_ids:
+                    continue
+
+                # IMPORTANT:
+                # The template must use this exact field name.
+                value = request.POST.get(
+                    f"marks_{student.id}_{subject.id}",
+                    ""
+                ).strip()
+
+                # Blank fields leave existing marks untouched.
+                if value == "":
+                    continue
+
+                # -----------------------------------------
+                # VALIDATE WHOLE NUMBER
+                # -----------------------------------------
+
+                try:
+                    mark_value = Decimal(value)
+
+                    if not mark_value.is_finite():
+                        raise InvalidOperation
+
+                    if mark_value != mark_value.to_integral_value():
+                        raise InvalidOperation
+
+                    if (
+                        mark_value < 0
+                        or mark_value > maximum_mark
+                    ):
+                        errors.append(
+                            f"Marks for {student.user.get_full_name()} "
+                            f"in {subject.name} must be between "
+                            f"0 and {exam.max_mark}."
+                        )
+                        continue
+
+                    mark_value = int(mark_value)
+
+                except (
+                    InvalidOperation,
+                    TypeError,
+                    ValueError
+                ):
+                    errors.append(
+                        f"Invalid whole-number mark for "
+                        f"{student.user.get_full_name()} "
+                        f"in {subject.name}."
+                    )
+                    continue
+
+                marks_to_save.append({
+                    "student": student,
+                    "subject": subject,
+                    "mark": mark_value,
+                })
+
+        # -----------------------------------------
+        # DO NOT SAVE PARTIAL RESULTS IF INVALID
+        # MARKS WERE SUBMITTED
+        # -----------------------------------------
+
+        if errors:
+
+            for error in errors[:10]:
+                messages.error(request, error)
+
+            return redirect(request.path)
+
+        # -----------------------------------------
+        # SAVE VALIDATED MARKS
+        # -----------------------------------------
+
+        with transaction.atomic():
+
+            for item in marks_to_save:
+
+                StudentMark.objects.update_or_create(
+                    student=item["student"],
+                    subject=item["subject"],
+                    exam=exam,
+                    defaults={
+                        "marks": item["mark"],
+                        "school_class": school_class,
+
+                        # StudentMark.facilitator references
+                        # the AUTH_USER_MODEL.
+                        "facilitator": user,
+                    }
+                )
+
+        messages.success(
+            request,
+            f"Successfully saved {len(marks_to_save)} marks."
+        )
+
+        return redirect(
+            "academics:class_overview",
+            class_id=class_id
+        )
+
+    # =====================================================
+    # 11. BUILD STUDENT MARKS USING GRADING SCALE
     # =====================================================
 
     for student in students:
@@ -850,7 +1141,8 @@ def enter_marks(request, class_id, exam_id):
         for subject in subjects:
 
             mark_value = existing_marks.get(
-                student.id, {}
+                student.id,
+                {}
             ).get(subject.id, "")
 
             grade_info = calculate_grade(
@@ -874,6 +1166,11 @@ def enter_marks(request, class_id, exam_id):
 
                 "points": grade_info["points"],
 
+                # NEW: TEMPLATE PERMISSION
+                "editable": (
+                    subject.id in editable_subject_ids
+                ),
+
             })
 
         student.total = float(total)
@@ -884,74 +1181,7 @@ def enter_marks(request, class_id, exam_id):
         )
 
     # =====================================================
-    # 10. SAVE MARKS
-    # =====================================================
-
-    if request.method == "POST":
-
-        with transaction.atomic():
-
-            for student in students:
-
-                for subject in subjects:
-
-                    value = request.POST.get(
-                        f"marks_{student.id}_{subject.id}",
-                        ""
-                    ).strip()
-
-                    # Leave existing marks untouched if blank.
-                    if not value:
-                        continue
-
-                    try:
-                        mark = Decimal(value)
-
-                        if not mark.is_finite():
-                            raise InvalidOperation
-
-                        mark = max(
-                            Decimal("0"),
-                            min(mark, Decimal(str(exam.max_mark)))
-                        )
-
-                    except (InvalidOperation, TypeError, ValueError):
-                        messages.error(
-                            request,
-                            f"Invalid mark entered for {student.user.get_full_name()} - {subject.name}."
-                        )
-                        return redirect(
-                            request.path
-                        )
-
-                    StudentMark.objects.update_or_create(
-
-                        student=student,
-
-                        subject=subject,
-
-                        exam=exam,
-
-                        defaults={
-
-                            "marks": mark,
-
-                            "school_class": school_class,
-
-                            "facilitator": teacher,
-
-                        },
-                    )
-
-        messages.success(request, "Marks saved successfully.")
-
-        return redirect(
-            "academics:class_overview",
-            class_id=class_id
-        )
-
-    # =====================================================
-    # 11. SCHOOL BRANDING
+    # 12. SCHOOL BRANDING
     # =====================================================
 
     school_logo_url = None
@@ -967,14 +1197,15 @@ def enter_marks(request, class_id, exam_id):
     school_motto = getattr(school, "motto", "") or ""
 
     # =====================================================
-    # 12. GRADING SCALE STATUS
+    # 13. GRADING SCALE STATUS
     # =====================================================
 
     if not grading_scale:
 
         messages.warning(
             request,
-            f"No grading scale has been configured for {school.name} for {exam.year}."
+            f"No grading scale has been configured for "
+            f"{school.name} for {exam.year}."
         )
 
     elif not grade_bands:
@@ -985,15 +1216,18 @@ def enter_marks(request, class_id, exam_id):
         )
 
     # =====================================================
-    # 13. DEBUG INFORMATION
+    # 14. DEBUG INFORMATION
     # =====================================================
 
-    print("========== MARKS ENTRY GRADING DEBUG ==========")
+    print("========== MARKS ENTRY DEBUG ==========")
     print("School:", school)
+    print("Teacher:", teacher)
     print("Exam:", exam)
     print("Exam year:", exam.year)
     print("Grading scale:", grading_scale)
     print("Grade bands:", len(grade_bands))
+    print("Total subjects:", len(subjects))
+    print("Editable subjects:", len(editable_subject_ids))
 
     for band in grade_bands:
         print(
@@ -1004,10 +1238,10 @@ def enter_marks(request, class_id, exam_id):
         )
 
     print("Maximum band points:", max_band_points)
-    print("===============================================")
+    print("=======================================")
 
     # =====================================================
-    # 14. RENDER TEMPLATE
+    # 15. RENDER TEMPLATE
     # =====================================================
 
     return render(
@@ -1040,101 +1274,268 @@ def enter_marks(request, class_id, exam_id):
                 None
             ),
 
-            # IMPORTANT: GRADING CONFIGURATION
+            # GRADING CONFIGURATION
             "grading_scale": grading_scale,
 
             "grade_bands": grade_bands,
 
             "max_band_points": max_band_points,
+
+            # NEW PERMISSION DATA
+            "editable_subject_ids": editable_subject_ids,
+
+            "teacher": teacher,
         },
     )
 
 
 
+
 @login_required
 @role_required("teacher", "schooladmin")
+@require_POST
 def save_mark_ajax(request):
-    if request.method != "POST":
-        return JsonResponse(
-            {"status": "error", "message": "Invalid request"}, status=400
-        )
 
     try:
         user = request.user
+        teacher = None
+
+        # ==============================================
+        # 1. IDENTIFY SCHOOL
+        # ==============================================
 
         if user.role == "teacher":
-            if not hasattr(user, "teacher"):
-                return JsonResponse(
-                    {"status": "error", "message": "Teacher profile not found"},
-                    status=403,
-                )
-            school = user.teacher.school
-        elif user.role == "schooladmin":
-            if not hasattr(user, "school"):
-                return JsonResponse(
-                    {"status": "error", "message": "School not linked"},
-                    status=403,
-                )
-            school = user.school
-        else:
-            return JsonResponse(
-                {"status": "error", "message": "Permission denied"}, status=403
-            )
 
-        data = json.loads(request.body or "{}")
+            teacher = getattr(user, "teacher", None)
+
+            if not teacher:
+                return JsonResponse({
+                    "status": "error",
+                    "message": "Teacher profile not found"
+                }, status=403)
+
+            school = teacher.school
+
+        elif user.role == "schooladmin":
+
+            school = user.school
+
+            if not school:
+                return JsonResponse({
+                    "status": "error",
+                    "message": "School not linked"
+                }, status=403)
+
+        else:
+            return JsonResponse({
+                "status": "error",
+                "message": "Permission denied"
+            }, status=403)
+
+        # ==============================================
+        # 2. READ JSON REQUEST
+        # ==============================================
+
+        try:
+            data = json.loads(request.body or "{}")
+
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            return JsonResponse({
+                "status": "error",
+                "message": "Invalid JSON request"
+            }, status=400)
+
         student_id = data.get("student_id")
         subject_id = data.get("subject_id")
         exam_id = data.get("exam_id")
-        mark = data.get("mark")
+        raw_mark = data.get("mark")
 
-        if not all([student_id, subject_id, exam_id]):
-            return JsonResponse(
-                {"status": "error", "message": "Missing fields"}, status=400
-            )
+        if not all([
+            student_id,
+            subject_id,
+            exam_id
+        ]):
+            return JsonResponse({
+                "status": "error",
+                "message": "Missing required fields"
+            }, status=400)
+
+        if raw_mark is None or str(raw_mark).strip() == "":
+            return JsonResponse({
+                "status": "error",
+                "message": "Please enter a mark"
+            }, status=400)
+
+        # ==============================================
+        # 3. RETRIEVE RECORDS WITH SCHOOL VALIDATION
+        # ==============================================
 
         try:
-            mark = float(mark) if mark not in [None, "", " "] else 0
-        except (TypeError, ValueError):
-            return JsonResponse(
-                {"status": "error", "message": "Invalid mark"}, status=400
+            student = Student.objects.get(
+                id=student_id,
+                school=school
             )
 
-        student = Student.objects.get(id=student_id, student_class__school=school)
-        subject = Subject.objects.get(id=subject_id, school=school)
-        exam = Exam.objects.get(id=exam_id, school=school)
+            subject = Subject.objects.get(
+                id=subject_id,
+                school=school
+            )
 
-        mark = max(0, min(mark, exam.max_mark))
+            exam = Exam.objects.get(
+                id=exam_id,
+                school=school
+            )
 
-        obj, created = StudentMark.objects.update_or_create(
-            student=student,
-            subject=subject,
+        except Student.DoesNotExist:
+            return JsonResponse({
+                "status": "error",
+                "message": "Student not found"
+            }, status=404)
+
+        except Subject.DoesNotExist:
+            return JsonResponse({
+                "status": "error",
+                "message": "Subject not found"
+            }, status=404)
+
+        except Exam.DoesNotExist:
+            return JsonResponse({
+                "status": "error",
+                "message": "Exam not found"
+            }, status=404)
+
+        school_class = student.student_class
+
+        if not school_class or school_class.school_id != school.id:
+            return JsonResponse({
+                "status": "error",
+                "message": "Invalid learner class"
+            }, status=403)
+
+        # ==============================================
+        # 4. VERIFY SUBJECT BELONGS TO EXAM AND CLASS
+        # ==============================================
+
+        exam_subject_exists = ExamSubject.objects.filter(
             exam=exam,
-            defaults={
-                "marks": int(mark),
-                "school_class": student.student_class,
-                "facilitator": user,
-            },
-        )
+            school_class=school_class,
+            subject=subject
+        ).exists()
 
-        return JsonResponse({"status": "ok", "created": created, "mark": obj.marks})
+        if not exam_subject_exists:
+            return JsonResponse({
+                "status": "error",
+                "message": (
+                    "This subject is not assigned to this "
+                    "examination and class."
+                )
+            }, status=403)
 
-    except Student.DoesNotExist:
-        return JsonResponse(
-            {"status": "error", "message": "Student not found"}, status=404
-        )
-    except Subject.DoesNotExist:
-        return JsonResponse(
-            {"status": "error", "message": "Subject not found"}, status=404
-        )
-    except Exam.DoesNotExist:
-        return JsonResponse(
-            {"status": "error", "message": "Exam not found"}, status=404
-        )
+        # ==============================================
+        # 5. VERIFY TEACHER SUBJECT ASSIGNMENT
+        # ==============================================
+
+        if user.role == "teacher":
+
+            is_class_teacher = (
+                school_class.class_teacher_id == teacher.id
+            )
+
+            if not is_class_teacher:
+
+                assigned = TeacherSubjectAssignment.objects.filter(
+                    teacher=teacher,
+                    school_class=school_class,
+                    subject=subject
+                ).exists()
+
+                if not assigned:
+                    return JsonResponse({
+                        "status": "error",
+                        "message": (
+                            "You are not assigned to enter marks "
+                            "for this subject in this class."
+                        )
+                    }, status=403)
+
+        # ==============================================
+        # 6. VALIDATE MARK
+        # ==============================================
+
+        try:
+            mark = Decimal(str(raw_mark))
+
+            if not mark.is_finite():
+                raise InvalidOperation
+
+            # Marks must be whole numbers.
+            if mark != mark.to_integral_value():
+                return JsonResponse({
+                    "status": "error",
+                    "message": "Marks must be whole numbers"
+                }, status=400)
+
+            maximum = Decimal(str(exam.max_mark))
+
+            if mark < 0 or mark > maximum:
+                return JsonResponse({
+                    "status": "error",
+                    "message": (
+                        f"Marks must be between 0 and "
+                        f"{exam.max_mark}"
+                    )
+                }, status=400)
+
+            mark = int(mark)
+
+        except (
+            InvalidOperation,
+            TypeError,
+            ValueError
+        ):
+            return JsonResponse({
+                "status": "error",
+                "message": "Invalid mark"
+            }, status=400)
+
+        # ==============================================
+        # 7. SAVE MARK
+        # ==============================================
+
+        with transaction.atomic():
+
+            obj, created = StudentMark.objects.update_or_create(
+                student=student,
+                subject=subject,
+                exam=exam,
+                defaults={
+                    "marks": mark,
+                    "school_class": school_class,
+
+                    # facilitator references AUTH_USER_MODEL
+                    "facilitator": user,
+                }
+            )
+
+        # ==============================================
+        # 8. SUCCESS RESPONSE
+        # ==============================================
+
+        return JsonResponse({
+            "status": "ok",
+            "created": created,
+            "mark": obj.marks,
+            "message": "Mark saved successfully"
+        })
+
     except Exception:
         print(traceback.format_exc())
-        return JsonResponse(
-            {"status": "error", "message": "Internal server error"}, status=500
-        )
+
+        return JsonResponse({
+            "status": "error",
+            "message": "Internal server error"
+        }, status=500)
+
 
 
 # =============================================================================
