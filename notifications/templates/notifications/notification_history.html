@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Notification History | SmartHub{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <h2>Notification History</h2>
+
+    <p>Announcements sent or scheduled for your teachers.</p>
+
+    {% for item in notifications %}
+
+        <div class="card mb-3 p-3">
+
+            <h4>{{ item.title }}</h4>
+
+            <p>{{ item.message }}</p>
+
+            <p>
+                <strong>Type:</strong>
+                {{ item.get_notification_type_display }}
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+                {{ item.get_status_display }}
+            </p>
+
+            <p>
+                <strong>Recipients:</strong>
+                {{ item.recipient_count }}
+            </p>
+
+            <p>
+                <strong>Read:</strong>
+                {{ item.read_count }} / {{ item.recipient_count }}
+            </p>
+
+            <small>
+                Created: {{ item.created_at|date:"M d, Y H:i" }}
+            </small>
+
+            {% if item.scheduled_for %}
+                <small>
+                    Scheduled: {{ item.scheduled_for|date:"M d, Y H:i" }}
+                </small>
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <p>No announcements have been created yet.</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

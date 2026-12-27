@@ -1,330 +1,2020 @@
+
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Teacher Dashboard{% endblock %}
+{% block title %}Teacher Dashboard | SmartHub{% endblock %}
 
 {% block content %}
-<div class="d-flex min-vh-100" data-bs-theme="auto">
-    <!-- Enhanced Sidebar -->
-    <div class="sidebar bg-body shadow-lg d-flex flex-column p-3 border-end" style="width: 280px; min-width: 280px; max-width: 280px;">
-        <!-- Profile Card -->
-        <div class="card border-0 shadow-sm mb-4 overflow-hidden">
-            <div class="card-body text-center p-4 position-relative">
-                <!-- Gradient overlay for light/dark compatibility -->
-                <div class="bg-gradient position-absolute top-0 start-0 w-100 h-100 opacity-90" 
-                     style="background: linear-gradient(135deg, var(--bs-primary) 0%, var(--bs-primary-rgb) 100%); z-index: -1;"></div>
-                {% if teacher.profile_picture %}
-                    <div class="profile-avatar position-relative mx-auto mb-3">
-                        <img src="{{ teacher.profile_picture.url }}" class="rounded-circle border border-4" width="90" height="90" alt="Profile Picture" style="object-fit: cover; border-color: rgba(var(--bs-body-color-rgb), 0.1) !important;">
-                    </div>
-                {% else %}
-                    <div class="profile-avatar mx-auto mb-3">
-                        <img src="{% static 'images/default-avatar.png' %}" class="rounded-circle border border-4" width="90" height="90" alt="Default Avatar" style="object-fit: cover; border-color: rgba(var(--bs-body-color-rgb), 0.1) !important;">
-                    </div>
-                {% endif %}
-                <p class="mb-2 opacity-90">{{ teacher.designation }}</p>
-                <h5 class="mb-1 fw-bold text-body-emphasis">{{ teacher.user.get_full_name }}</h5>
-                
-                <small class="badge bg-primary-subtle text-primary-emphasis border-0 px-3 py-1 rounded-pill">Active Teacher</small>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+/* =========================================================
+   SMARTHUB — TEACHER DASHBOARD
+   Three-column overview | Responsive | Light/Dark
+========================================================= */
+
+.teacher-dashboard {
+    --td-primary: #0866e9;
+    --td-primary-dark: #0752bd;
+    --td-primary-soft: rgba(8,102,233,.10);
+    --td-bg: #f2f5fb;
+    --td-surface: #ffffff;
+    --td-surface-2: #f7f9fd;
+    --td-text: #18213a;
+    --td-muted: #758099;
+    --td-border: #e5eaf3;
+    --td-sidebar: #0b2047;
+    --td-sidebar-text: #d3def2;
+    --td-success: #12a66a;
+    --td-warning: #eea000;
+    --td-danger: #e34f63;
+    --td-shadow: 0 5px 22px rgba(25,45,85,.06);
+
+    font-family: 'Inter', sans-serif;
+    color: var(--td-text);
+    background: var(--td-bg);
+    min-height: 100vh;
+    margin: -1.5rem;
+    padding: 20px;
+    font-size: 14px;
+}
+
+[data-bs-theme="dark"] .teacher-dashboard {
+    --td-bg: #101729;
+    --td-surface: #19243a;
+    --td-surface-2: #202d45;
+    --td-text: #edf2ff;
+    --td-muted: #a5b1c8;
+    --td-border: #30405b;
+    --td-primary-soft: rgba(65,139,255,.16);
+    --td-sidebar: #09152e;
+    --td-shadow: 0 5px 22px rgba(0,0,0,.2);
+}
+
+.teacher-dashboard *,
+.teacher-dashboard *::before,
+.teacher-dashboard *::after {
+    box-sizing: border-box;
+}
+
+.teacher-dashboard a {
+    text-decoration: none;
+}
+
+.td-layout {
+    display: grid;
+    grid-template-columns: 245px minmax(0,1fr);
+    gap: 18px;
+    max-width: 1850px;
+    margin: 0 auto;
+}
+
+/* SIDEBAR */
+
+.td-sidebar {
+    background: var(--td-sidebar);
+    color: white;
+    border-radius: 18px;
+    min-height: calc(100vh - 40px);
+    padding: 22px 15px;
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    position: sticky;
+    top: 15px;
+    overflow: hidden;
+}
+
+.td-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 0 9px 23px;
+    border-bottom: 1px solid rgba(255,255,255,.12);
+}
+
+.td-brand-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: linear-gradient(135deg,#0877ff,#5546d9);
+    color: white;
+    font-size: 23px;
+}
+
+.td-brand-name {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -.6px;
+}
+
+.td-brand-subtitle {
+    color: #a9b8d5;
+    font-size: 10px;
+    margin-top: 3px;
+}
+
+.td-profile-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0 22px;
+    padding: 13px 10px;
+    border-radius: 14px;
+    color: white;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.1);
+    transition: .2s ease;
+}
+
+.td-profile-link:hover {
+    background: rgba(255,255,255,.15);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.td-avatar {
+    width: 65px;
+    height: 65px;
+    border-radius: 16px;
+    flex-shrink: 0;
+    object-fit: cover;
+    object-position: center;
+    background: #344d80;
+    border: 2px solid rgba(255,255,255,.4);
+}
+
+.td-profile-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: white;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.td-profile-role {
+    color: #c0cbe0;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.td-profile-edit {
+    color: #91baff;
+    font-size: 10px;
+    margin-top: 6px;
+}
+
+.td-nav-label {
+    color: #91a4c5;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 0 12px;
+    margin: 13px 0 9px;
+}
+
+.td-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.td-nav a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--td-sidebar-text);
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    transition: .2s ease;
+}
+
+.td-nav a i {
+    font-size: 17px;
+    width: 21px;
+    text-align: center;
+}
+
+.td-nav a:hover,
+.td-nav a.active {
+    color: white;
+    background: #0866e9;
+}
+
+.td-sidebar-bottom {
+    margin-top: auto;
+    padding-top: 25px;
+}
+
+.td-sidebar-note {
+    background: rgba(255,255,255,.08);
+    border-radius: 13px;
+    padding: 14px;
+    color: #d0dbef;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.td-sidebar-note i {
+    color: #ffc83d;
+    font-size: 22px;
+    display: block;
+    margin-bottom: 7px;
+}
+
+/* MAIN AND TOPBAR */
+
+.td-main {
+    min-width: 0;
+}
+
+.td-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 18px;
+    min-height: 48px;
+}
+
+.td-mobile-brand {
+    display: none;
+    align-items: center;
+    gap: 9px;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--td-text);
+}
+
+.td-topbar-title {
+    color: var(--td-text);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.td-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+}
+
+.td-clock-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 13px;
+    border-radius: 11px;
+    color: var(--td-text);
+    background: var(--td-surface);
+    border: 1px solid var(--td-border);
+    font-size: 12px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.td-clock-pill i {
+    color: var(--td-primary);
+}
+
+.td-icon-btn {
+    width: 39px;
+    height: 39px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--td-border);
+    background: var(--td-surface);
+    color: var(--td-text);
+    border-radius: 11px;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.td-icon-btn:hover {
+    color: var(--td-primary);
+    border-color: var(--td-primary);
+}
+
+.td-top-profile {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--td-text);
+    padding: 5px 10px 5px 5px;
+    background: var(--td-surface);
+    border: 1px solid var(--td-border);
+    border-radius: 12px;
+}
+
+.td-top-profile:hover {
+    color: var(--td-primary);
+}
+
+.td-top-profile img {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    object-fit: cover;
+    object-position: center;
+}
+
+.td-top-profile span {
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* HERO */
+
+.td-hero {
+    position: relative;
+    overflow: hidden;
+    min-height: 170px;
+    border-radius: 17px;
+    padding: 26px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    color: white;
+    background:
+        linear-gradient(100deg,rgba(4,43,112,.96),rgba(0,101,225,.78)),
+        url("{% static 'images/school-building.jpg' %}") center/cover;
+    box-shadow: var(--td-shadow);
+}
+
+.td-hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 650px;
+}
+
+.td-hero-kicker {
+    color: #c8dcff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.td-hero h1 {
+    font-size: clamp(23px,3vw,32px);
+    font-weight: 800;
+    margin: 0 0 9px;
+    letter-spacing: -.8px;
+    color: white;
+}
+
+.td-hero p {
+    color: #e5edff;
+    font-size: 12px;
+    margin: 0;
+    line-height: 1.7;
+}
+
+.td-hero-term {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 30px;
+    padding: 8px 13px;
+    margin-top: 15px;
+    font-size: 10px;
+    font-weight: 700;
+    color: white;
+}
+
+.td-hero-decoration {
+    position: relative;
+    z-index: 1;
+    width: 105px;
+    height: 105px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 27px;
+    background: rgba(255,255,255,.13);
+    border: 1px solid rgba(255,255,255,.2);
+    font-size: 48px;
+}
+
+/* SHARED PANEL */
+
+.td-panel {
+    background: var(--td-surface);
+    border: 1px solid var(--td-border);
+    border-radius: 15px;
+    box-shadow: var(--td-shadow);
+    min-width: 0;
+}
+
+.td-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 24px 0 13px;
+}
+
+.td-section-heading h2 {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--td-text);
+    margin: 0;
+}
+
+.td-section-heading p {
+    color: var(--td-muted);
+    font-size: 10px;
+    margin: 4px 0 0;
+}
+
+/* =========================================================
+   THREE-COLUMN OVERVIEW:
+   STATISTICS | TIME AND DATE | CALENDAR
+========================================================= */
+
+.td-overview-row {
+    display: grid;
+    grid-template-columns:
+        minmax(260px,1.15fr)
+        minmax(190px,.82fr)
+        minmax(235px,.95fr);
+    gap: 13px;
+    align-items: stretch;
+    margin-top: 17px;
+}
+
+.td-overview-title {
+    color: var(--td-text);
+    font-size: 12px;
+    font-weight: 800;
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.td-overview-title i {
+    color: var(--td-primary);
+    font-size: 15px;
+}
+
+/* STATISTICS */
+
+.td-statistics-panel {
+    padding: 15px;
+}
+
+.td-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 9px;
+}
+
+.td-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 10px;
+    min-width: 0;
+    min-height: 75px;
+    background: var(--td-surface-2);
+    border: 1px solid var(--td-border);
+    border-radius: 12px;
+}
+
+.td-stat-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+}
+
+.td-stat-icon.purple {
+    background: rgba(101,88,232,.13);
+    color: #7668ef;
+}
+
+.td-stat-icon.green {
+    background: rgba(22,164,119,.13);
+    color: #16a477;
+}
+
+.td-stat-icon.orange {
+    background: rgba(231,163,62,.15);
+    color: #d99428;
+}
+
+.td-stat-icon.blue {
+    background: rgba(58,139,221,.14);
+    color: #398bd8;
+}
+
+.td-stat-value {
+    color: var(--td-text);
+    font-size: 21px;
+    line-height: 1.2;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.td-stat-label {
+    color: var(--td-muted);
+    font-size: 9px;
+    margin-top: 4px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+/* TIME AND DATE */
+
+.td-time-panel {
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 190px;
+}
+
+.td-time-info p {
+    color: var(--td-muted);
+    font-size: 10px;
+    margin: 0;
+}
+
+.td-date-large {
+    font-size: clamp(25px,2.4vw,33px);
+    font-weight: 800;
+    color: var(--td-primary);
+    margin: 13px 0 5px;
+    letter-spacing: -1px;
+    font-variant-numeric: tabular-nums;
+}
+
+.td-live-date {
+    color: var(--td-muted);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.td-time-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 13px;
+}
+
+.td-timezone {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--td-muted);
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.td-analog-clock {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    position: relative;
+    background: var(--td-surface-2);
+    border: 4px solid var(--td-primary-soft);
+    box-shadow: inset 0 0 0 1px var(--td-border);
+}
+
+.td-clock-hand {
+    position: absolute;
+    left: 50%;
+    bottom: 50%;
+    transform-origin: bottom center;
+    border-radius: 5px;
+}
+
+.td-hour-hand {
+    width: 4px;
+    height: 17px;
+    background: var(--td-text);
+}
+
+.td-minute-hand {
+    width: 3px;
+    height: 23px;
+    background: var(--td-primary);
+}
+
+.td-second-hand {
+    width: 2px;
+    height: 26px;
+    background: var(--td-danger);
+}
+
+.td-clock-center {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    transform: translate(-50%,-50%);
+    background: var(--td-primary);
+    border-radius: 50%;
+}
+
+/* CALENDAR */
+
+.td-calendar {
+    padding: 15px;
+    min-width: 0;
+}
+
+.td-calendar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.td-calendar-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--td-text);
+}
+
+.td-calendar-controls {
+    display: flex;
+    gap: 5px;
+}
+
+.td-calendar-controls button {
+    border: 1px solid var(--td-border);
+    background: var(--td-surface-2);
+    color: var(--td-text);
+    border-radius: 7px;
+    width: 25px;
+    height: 25px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.td-calendar-controls button:hover {
+    background: var(--td-primary);
+    color: white;
+}
+
+.td-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7,minmax(0,1fr));
+    gap: 3px;
+    text-align: center;
+}
+
+.td-calendar-day {
+    color: var(--td-muted);
+    font-size: 9px;
+    font-weight: 800;
+    padding: 5px 0;
+}
+
+.td-calendar-date {
+    min-width: 0;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 7px;
+    font-size: 10px;
+    color: var(--td-text);
+}
+
+.td-calendar-date.today {
+    color: white;
+    background: var(--td-primary);
+    font-weight: 800;
+}
+
+.td-calendar-date.empty {
+    visibility: hidden;
+}
+
+/* NOTIFICATIONS */
+
+.td-notifications {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
+    gap: 11px;
+}
+
+.td-notification {
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+    padding: 13px;
+    background: var(--td-surface);
+    border: 1px solid var(--td-border);
+    border-radius: 13px;
+    min-width: 0;
+}
+
+.td-notification-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: var(--td-primary-soft);
+    color: var(--td-primary);
+    font-size: 15px;
+}
+
+.td-notification-content {
+    min-width: 0;
+}
+
+.td-notification-content h4 {
+    color: var(--td-text);
+    font-size: 11px;
+    font-weight: 800;
+    margin: 0 0 5px;
+}
+
+.td-notification-content p {
+    color: var(--td-muted);
+    font-size: 10px;
+    line-height: 1.6;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.td-notification-content small {
+    display: block;
+    color: var(--td-muted);
+    font-size: 9px;
+    margin-top: 6px;
+}
+
+.td-empty {
+    background: var(--td-surface);
+    border: 1px dashed var(--td-border);
+    color: var(--td-muted);
+    padding: 22px;
+    text-align: center;
+    border-radius: 13px;
+    font-size: 11px;
+}
+
+/* CLASSES AND SUBJECTS */
+
+.td-teaching-grid {
+    display: grid;
+    grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr);
+    gap: 14px;
+    align-items: start;
+}
+
+.td-content-panel {
+    padding: 16px;
+    min-width: 0;
+}
+
+.td-panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 13px;
+}
+
+.td-panel-heading h3 {
+    color: var(--td-text);
+    font-size: 13px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.td-panel-heading span {
+    color: var(--td-muted);
+    font-size: 10px;
+}
+
+.td-items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(175px,1fr));
+    gap: 10px;
+}
+
+.td-subject-grid {
+    grid-template-columns: repeat(auto-fit,minmax(125px,1fr));
+}
+
+.td-item-card {
+    padding: 13px;
+    border-radius: 12px;
+    background: var(--td-surface-2);
+    border: 1px solid var(--td-border);
+    min-width: 0;
+    transition: .2s ease;
+}
+
+.td-item-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(8,102,233,.4);
+}
+
+.td-item-top {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.td-item-icon {
+    width: 35px;
+    height: 35px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    flex-shrink: 0;
+    background: var(--td-primary-soft);
+    color: var(--td-primary);
+    font-size: 16px;
+}
+
+.td-item-name {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--td-text);
+    overflow-wrap: anywhere;
+}
+
+.td-item-meta {
+    font-size: 9px;
+    color: var(--td-muted);
+    margin-top: 4px;
+}
+
+.td-item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.td-small-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 7px;
+    padding: 7px 9px;
+    background: var(--td-primary-soft);
+    color: var(--td-primary);
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.td-small-link:hover {
+    color: white;
+    background: var(--td-primary);
+}
+
+.td-subject-card {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px;
+    border-radius: 11px;
+    background: var(--td-surface-2);
+    border: 1px solid var(--td-border);
+    min-width: 0;
+}
+
+.td-subject-card i {
+    color: var(--td-primary);
+    font-size: 17px;
+    flex-shrink: 0;
+}
+
+.td-subject-card span {
+    color: var(--td-text);
+    font-size: 10px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* COLLAPSIBLE SECTIONS */
+
+.td-collapsible {
+    background: var(--td-surface);
+    border: 1px solid var(--td-border);
+    border-radius: 15px;
+    box-shadow: var(--td-shadow);
+    overflow: hidden;
+    margin-bottom: 14px;
+}
+
+.td-collapse-summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    color: var(--td-text);
+    font-size: 13px;
+    font-weight: 800;
+    background: var(--td-surface);
+}
+
+.td-collapse-summary::-webkit-details-marker {
+    display: none;
+}
+
+.td-collapse-summary:hover {
+    background: var(--td-surface-2);
+}
+
+.td-collapse-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.td-collapse-title i {
+    color: var(--td-primary);
+    font-size: 17px;
+}
+
+.td-collapse-meta {
+    color: var(--td-muted);
+    font-size: 10px;
+    font-weight: 600;
+    margin-left: auto;
+}
+
+.td-collapse-chevron {
+    color: var(--td-muted);
+    transition: transform .2s ease;
+}
+
+.td-collapsible[open] .td-collapse-chevron {
+    transform: rotate(180deg);
+}
+
+.td-collapse-content {
+    padding: 0 17px 17px;
+    border-top: 1px solid var(--td-border);
+}
+
+.td-assignment-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
+    gap: 11px;
+    padding-top: 15px;
+}
+
+.td-assignment-card {
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--td-surface-2);
+    border: 1px solid var(--td-border);
+}
+
+.td-assignment-card h4 {
+    color: var(--td-text);
+    font-size: 11px;
+    font-weight: 800;
+    margin: 0 0 7px;
+}
+
+.td-assignment-card p {
+    color: var(--td-muted);
+    font-size: 10px;
+    margin: 0 0 10px;
+}
+
+/* FOOTER */
+
+.td-footer {
+    text-align: center;
+    color: var(--td-muted);
+    font-size: 10px;
+    padding: 25px 0 8px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1250px) {
+    .td-layout {
+        grid-template-columns: 220px minmax(0,1fr);
+    }
+
+    .td-overview-row {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .td-statistics-panel {
+        grid-column: 1 / -1;
+    }
+
+    .td-stats-grid {
+        grid-template-columns: repeat(4,minmax(0,1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .td-overview-row {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .td-statistics-panel {
+        grid-column: 1 / -1;
+    }
+
+    .td-stats-grid {
+        grid-template-columns: repeat(4,minmax(0,1fr));
+    }
+
+    .td-teaching-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 760px) {
+    .teacher-dashboard {
+        margin: -1rem;
+        padding: 12px;
+    }
+
+    .td-layout {
+        display: block;
+    }
+
+    .td-sidebar {
+        position: fixed;
+        z-index: 1050;
+        top: 0;
+        left: -290px;
+        width: 270px;
+        height: 100vh;
+        min-height: 100vh;
+        overflow-y: auto;
+        border-radius: 0 18px 18px 0;
+        transition: left .25s ease;
+    }
+
+    .td-sidebar.open {
+        left: 0;
+    }
+
+    .td-mobile-brand {
+        display: flex;
+    }
+
+    .td-topbar-title {
+        display: none;
+    }
+
+    .td-topbar {
+        margin-bottom: 14px;
+    }
+
+    .td-top-profile span {
+        display: none;
+    }
+
+    .td-hero {
+        padding: 22px;
+        min-height: 155px;
+    }
+
+    .td-hero-decoration {
+        width: 75px;
+        height: 75px;
+        font-size: 35px;
+        border-radius: 20px;
+    }
+
+    .td-overview-row {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .td-statistics-panel {
+        grid-column: 1 / -1;
+    }
+
+    .td-stats-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .td-clock-pill {
+        padding: 8px;
+        font-size: 10px;
+    }
+
+    .td-clock-pill i {
+        display: none;
+    }
+
+    .td-topbar-right {
+        gap: 6px;
+    }
+
+    .td-hero-decoration {
+        display: none;
+    }
+
+    .td-hero h1 {
+        font-size: 23px;
+    }
+
+    .td-overview-row {
+        grid-template-columns: 1fr;
+    }
+
+    .td-statistics-panel {
+        grid-column: auto;
+    }
+
+    .td-stats-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .td-stat-card {
+        padding: 10px;
+        gap: 7px;
+    }
+
+    .td-stat-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+    }
+
+    .td-stat-value {
+        font-size: 18px;
+    }
+
+    .td-stat-label {
+        font-size: 9px;
+    }
+
+    .td-time-panel {
+        min-height: 160px;
+    }
+
+    .td-items-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .td-subject-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .td-section-heading {
+        align-items: flex-start;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .teacher-dashboard *,
+    .teacher-dashboard *::before,
+    .teacher-dashboard *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+</style>
+
+<div class="teacher-dashboard">
+<div class="td-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="td-sidebar" id="tdSidebar">
+
+        <div class="td-brand">
+            <div class="td-brand-icon">
+                <i class="bi bi-mortarboard-fill"></i>
+            </div>
+            <div>
+                <div class="td-brand-name">SmartHub</div>
+                <div class="td-brand-subtitle">Learn · Teach · Excel</div>
             </div>
         </div>
 
-   <!-- Modern Collapsible Navigation Section -->
-<div class="nav-section flex-grow-1">
-    <!-- Enter Marks - Modern Accordion Style -->
-    <div class="menu-group mb-3">
-        <button class="nav-link d-flex align-items-center w-100 text-start text-body-emphasis fw-semibold rounded-3 px-3 py-3 shadow-sm active-nav collapsed" 
-                data-bs-toggle="collapse" data-bs-target="#marksCollapse" 
-                aria-expanded="true" aria-controls="marksCollapse"
-                style="background: none; border: none; text-decoration: none;">
-            <i class="bi bi-journal-text fs-4 me-3 flex-shrink-0 opacity-85"></i>
-            <div class="flex-grow-1">
-                <span>Enter Marks</span>
-                <div class="badge bg-primary-subtle text-primary ms-2 px-2 py-1 rounded-pill small fw-normal">{{ assignments|length }}</div>
+        <!-- TEACHER PROFILE -->
+        <a href="{% url 'dashboard:teacher_profile_edit' %}"
+           class="td-profile-link"
+           title="View and edit your profile">
+
+            {% if teacher.profile_picture %}
+                <img src="{{ teacher.profile_picture.url }}"
+                     class="td-avatar"
+                     alt="Teacher profile"
+                     onerror="this.onerror=null;this.src='{% static 'images/default-avatar.png' %}';">
+            {% elif teacher.user.profile_picture %}
+                <img src="{{ teacher.user.profile_picture.url }}"
+                     class="td-avatar"
+                     alt="Teacher profile"
+                     onerror="this.onerror=null;this.src='{% static 'images/default-avatar.png' %}';">
+            {% else %}
+                <img src="{% static 'images/default-avatar.png' %}"
+                     class="td-avatar"
+                     alt="Teacher profile">
+            {% endif %}
+
+            <div style="min-width:0;">
+                <div class="td-profile-name">
+                    {{ teacher.user.get_full_name|default:teacher.user.username|default:"Teacher" }}
+                </div>
+                <div class="td-profile-role">Teacher</div>
+                <div class="td-profile-edit">
+                    <i class="bi bi-pencil-square"></i> Edit profile
+                </div>
             </div>
-            <i class="bi bi-chevron-down fs-5 opacity-75 transition-icon ms-2"></i>
-        </button>
-        
-        <!-- Collapsible Assignments List -->
-        <div class="collapse show" id="marksCollapse">
-            <div class="assignments-list mt-2 px-2">
-                {% for assignment in assignments %}
-                    <a href="{% url 'academics:select_exam' assignment.school_class.id assignment.subject.id %}" 
-                       class="assignment-item d-flex align-items-center p-2.5 mb-1.5 rounded-2 shadow-sm border-0 text-decoration-none hover-scale"
-                       style="transition: all 0.2s ease;">
-                        <div class="bg-primary bg-opacity-10 rounded-2 p-2.5 me-3 flex-shrink-0" style="width: 48px; height: 48px;">
-                            <i class="bi bi-clipboard-check text-primary fs-5"></i>
-                        </div>
-                        <div class="flex-grow-1 min-w-0">
-                            <div class="fw-semibold text-body-emphasis mb-0.5" style="font-size: 0.9rem;">{{ assignment.subject.name }}</div>
-                            <small class="text-body-secondary d-block">{{ assignment.school_class.name }} {{ assignment.school_class.stream|default:"" }}</small>
-                        </div>
-                        <div class="text-end flex-shrink-0 ms-2">
-                            <span class="badge bg-outline-primary text-primary px-2 py-1 small rounded-pill">Enter</span>
-                        </div>
-                    </a>
-                {% empty %}
-                    <div class="text-center py-4 px-3">
-                        <div class="bg-secondary-subtle rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" 
-                             style="width: 56px; height: 56px;">
-                            <i class="bi bi-journal-x text-body-secondary fs-5"></i>
-                        </div>
-                        <p class="text-body-secondary mb-1 small fw-semibold">No assignments yet</p>
-                        <small class="text-body-secondary opacity-75">Check back later for new tasks</small>
-                    </div>
-                {% endfor %}
-            </div>
-        </div>
-    </div>
+        </a>
 
-    <!-- Notifications - Compact Card Style -->
-    <a href="#" class="nav-link d-flex align-items-center text-body-emphasis fw-semibold rounded-3 px-3 py-3 shadow-sm mb-3 position-relative">
-        <i class="bi bi-bell fs-4 me-3 flex-shrink-0 opacity-85"></i>
-        <div class="flex-grow-1">
-            <span>Notifications</span>
-            <div class="badge bg-danger ms-2 px-2 py-1 rounded-pill small fw-normal position-relative" data-bs-toggle="tooltip" title="3 unread">
-                {{ notifications|length }}
-                <span class="position-absolute top-0 start-100 translate-middle border border-light rounded-circle" 
-                      style="width: 0.5rem; height: 0.5rem; background: var(--bs-danger);"></span>
-            </div>
-        </div>
-        <i class="bi bi-chevron-right fs-6 opacity-50"></i>
-    </a>
+        <div class="td-nav-label">Main workspace</div>
 
-    <!-- Quick Actions - Modern Dropdown -->
-    <div class="dropdown mb-auto">
-        <button class="nav-link d-flex align-items-center w-100 text-start text-body-emphasis fw-semibold rounded-3 px-3 py-3 shadow-sm" 
-                data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="bi bi-lightning-charge fs-4 me-3 flex-shrink-0 opacity-85"></i>
-            <span>Quick Actions</span>
-            <i class="bi bi-chevron-down fs-6 opacity-50 ms-auto"></i>
-        </button>
-        <ul class="dropdown-menu shadow-xl border-0 mt-2 w-100 bg-body rounded-3 overflow-hidden">
-            <li><a class="dropdown-item px-4 py-3 border-bottom" href="#"><i class="bi bi-plus-circle-fill me-3 text-success fs-5 opacity-75"></i><span>Add New Class</span></a></li>
-            <li><a class="dropdown-item px-4 py-3 border-bottom" href="#"><i class="bi bi-file-earmark-earnings-fill me-3 text-info fs-5 opacity-75"></i><span>Generate Reports</span></a></li>
-            <li><a class="dropdown-item px-4 py-3 border-bottom" href="#"><i class="bi bi-graph-up me-3 text-primary fs-5 opacity-75"></i><span>View Analytics</span></a></li>
-            <li><hr class="dropdown-divider mx-3 my-0 opacity-25"></li>
-            <li><a class="dropdown-item px-4 py-3 text-danger fw-semibold" href="#"><i class="bi bi-box-arrow-right me-3 fs-5"></i><span>Sign Out</span></a></li>
-        </ul>
-    </div>
-</div>
-
-
-            <!-- Notifications -->
-            <a class="nav-link d-flex align-items-center text-body-emphasis fw-semibold rounded-3 px-3 py-2 shadow-sm" href="#">
-                <i class="bi bi-bell fs-5 me-3 position-relative">
-                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65em;">{{ notifications|length }}</span>
-                </i>
-                <span>Notifications</span>
+        <nav class="td-nav">
+            <a href="{% url 'dashboard:teacher_dashboard' %}" class="active">
+                <i class="bi bi-grid-1x2-fill"></i>
+                Dashboard
             </a>
 
-            <!-- Quick Actions -->
-            <div class="dropdown mt-auto">
-                <a class="nav-link d-flex align-items-center text-body-emphasis fw-semibold rounded-3 px-3 py-2 shadow-sm" href="#" role="button" data-bs-toggle="dropdown">
-                    <i class="bi bi-lightning-charge me-3 fs-5 opacity-75"></i>
-                    <span>Quick Actions</span>
-                </a>
-                <ul class="dropdown-menu shadow-lg border-0 bg-body">
-                    <li><a class="dropdown-item px-3 py-2" href="#"><i class="bi bi-plus-circle me-2"></i>Add New Class</a></li>
-                    <li><a class="dropdown-item px-3 py-2" href="#"><i class="bi bi-file-earmark-text me-2"></i>Generate Reports</a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item px-3 py-2 text-danger" href="#"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
-                </ul>
-            </div>
+            <a href="#td-classes">
+                <i class="bi bi-people-fill"></i>
+                My Classes
+            </a>
+
+            <a href="#td-subjects">
+                <i class="bi bi-book-half"></i>
+                My Subjects
+            </a>
+
+            <a href="#td-assignments">
+                <i class="bi bi-journal-check"></i>
+                Academic Workspace
+            </a>
+
+            <a href="#td-notifications">
+                <i class="bi bi-bell-fill"></i>
+                Notifications
+            </a>
+<a href="{% url 'notifications:message_inbox' %}"
+   class="nav-link">
+    <i class="bi bi-chat-dots"></i>
+    Messages
+</a>
+            <a href="{% url 'dashboard:teacher_profile_edit' %}">
+                <i class="bi bi-person-circle"></i>
+                My Profile
+            </a>
         </nav>
-    </div>
 
-    <!-- Main Content -->
-    <div class="flex-grow-1 p-4 overflow-auto">
-        <!-- Header -->
-        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
-            <div>
-                <h1 class="h3 mb-1 fw-bold text-body-emphasis">Welcome back, {{ teacher.user.first_name }}! 👋</h1>
-                <p class="mb-0 text-body-secondary">Here's what's happening with your classes today</p>
+        <div class="td-nav-label">Quick access</div>
+
+        <nav class="td-nav">
+            <a href="#td-calendar">
+                <i class="bi bi-calendar3"></i>
+                Calendar
+            </a>
+            <a href="#td-time">
+                <i class="bi bi-clock"></i>
+                Time and Date
+            </a>
+        </nav>
+
+        <div class="td-sidebar-bottom">
+            <div class="td-sidebar-note">
+                <i class="bi bi-trophy-fill"></i>
+                <strong>Great Teachers Inspire Great Minds!</strong>
+                <br>
+                Every lesson is an opportunity to make a difference.
             </div>
-            <div class="d-flex gap-2">
-                <button class="btn btn-outline-secondary btn-sm d-none d-md-flex">
-                    <i class="bi bi-calendar3 me-1"></i>Today
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="td-main">
+
+        <!-- TOPBAR -->
+        <header class="td-topbar">
+
+            <div class="td-mobile-brand">
+                <button class="td-icon-btn"
+                        type="button"
+                        id="tdMenuToggle"
+                        aria-label="Open navigation">
+                    <i class="bi bi-list"></i>
                 </button>
-                <div class="dropdown">
-                    <button class="btn btn-primary dropdown-toggle btn-sm" type="button" data-bs-toggle="dropdown">
-                        Actions
-                    </button>
-                    <ul class="dropdown-menu shadow">
-                        <li><a class="dropdown-item" href="#">Refresh Data</a></li>
-                        <li><a class="dropdown-item" href="#">Export Overview</a></li>
-                    </ul>
-                </div>
+                <span>SmartHub</span>
             </div>
-        </div>
 
-        <!-- Stats Grid -->
-        <div class="row g-3 mb-5">
-            <div class="col-xl-3 col-md-6">
-                <div class="card border-0 shadow-sm h-100 hover-lift">
-                    <div class="card-body text-center p-4">
-                        <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3 p-3" style="width: 60px; height: 60px;">
-                            <i class="bi bi-people-fill text-primary fs-4"></i>
-                        </div>
-                        <h3 class="fw-bold text-primary">{{ total_classes }}</h3>
-                        <p class="text-body-secondary mb-0">Classes Taught</p>
-                    </div>
-                </div>
+            <div class="td-topbar-title">
+                Teacher Dashboard
             </div>
-            <div class="col-xl-3 col-md-6">
-                <div class="card border-0 shadow-sm h-100 hover-lift">
-                    <div class="card-body text-center p-4">
-                        <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3 p-3" style="width: 60px; height: 60px;">
-                            <i class="bi bi-book-fill text-success fs-4"></i>
-                        </div>
-                        <h3 class="fw-bold text-success">{{ total_subjects }}</h3>
-                        <p class="text-body-secondary mb-0">Subjects</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-xl-3 col-md-6">
-                <div class="card border-0 shadow-sm h-100 hover-lift">
-                    <div class="card-body text-center p-4">
-                        <h3 class="fw-bold text-body-emphasis">{{ teacher.school.name }}</h3>
-                        <p class="text-body-secondary mb-0">School</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-xl-3 col-md-6">
-                <div class="card border-0 shadow-sm h-100 hover-lift">
-                    <div class="card-body text-center p-4">
-                        <span class="badge bg-success fs-6 px-3 py-2">Active Status</span>
-                        <p class="text-body-secondary mb-0 small">All systems operational</p>
-                    </div>
-                </div>
-            </div>
-        </div>
 
-        <div class="row g-4">
-            <!-- Assignments Card -->
-            <div class="col-lg-8">
-                <div class="card border-0 shadow-lg h-100">
-                    <div class="card-header py-3 px-4 position-relative">
-                        <div class="bg-gradient position-absolute top-0 start-0 w-100 h-100 opacity-90" 
-                             style="background: linear-gradient(135deg, var(--bs-primary) 0%, var(--bs-primary-rgb) 100%); z-index: -1;"></div>
-                        <h5 class="mb-0 fw-bold text-white position-relative d-flex align-items-center">
-                            <i class="bi bi-briefcase-fill me-2 fs-5"></i>Teaching Assignments
-                        </h5>
+            <div class="td-topbar-right">
+
+                <div class="td-clock-pill">
+                    <i class="bi bi-clock-fill"></i>
+                    <span id="tdDigitalClock">--:--:--</span>
+                </div>
+
+                <button class="td-icon-btn"
+                        type="button"
+                        id="tdThemeToggle"
+                        title="Toggle light/dark mode"
+                        aria-label="Toggle theme">
+                    <i class="bi bi-moon-stars-fill" id="tdThemeIcon"></i>
+                </button>
+
+                <a href="{% url 'dashboard:teacher_profile_edit' %}"
+                   class="td-top-profile"
+                   title="Open teacher profile">
+
+                    {% if teacher.profile_picture %}
+                        <img src="{{ teacher.profile_picture.url }}"
+                             alt="Profile"
+                             onerror="this.onerror=null;this.src='{% static 'images/default-avatar.png' %}';">
+                    {% elif teacher.user.profile_picture %}
+                        <img src="{{ teacher.user.profile_picture.url }}"
+                             alt="Profile"
+                             onerror="this.onerror=null;this.src='{% static 'images/default-avatar.png' %}';">
+                    {% else %}
+                        <img src="{% static 'images/default-avatar.png' %}" alt="Profile">
+                    {% endif %}
+
+                    <span>My Profile</span>
+                    <i class="bi bi-chevron-down"></i>
+                </a>
+
+            </div>
+        </header>
+
+        <!-- WELCOME BANNER -->
+        <section class="td-hero">
+
+            <div class="td-hero-content">
+                <div class="td-hero-kicker">Teacher workspace</div>
+
+                <h1>
+                    Welcome back,
+                    {{ teacher.user.first_name|default:teacher.user.username|default:"Teacher" }}!
+                    <span>👋</span>
+                </h1>
+
+                <p>
+                    Your teaching workspace is ready. Keep inspiring your learners
+                    and making every learning moment count.
+                </p>
+
+                {% if active_term %}
+                    <div class="td-hero-term">
+                        <i class="bi bi-calendar-check-fill"></i>
+                        Active term: {{ active_term }}
                     </div>
-                    <div class="card-body p-0">
-                        <div class="nav-tabs-custom">
-                            <ul class="nav nav-tabs border-0 p-3" role="tablist">
-                                <li class="nav-item">
-                                    <button class="nav-link active fw-semibold px-4 py-2 border-0 bg-transparent text-body-emphasis" data-bs-toggle="tab" data-bs-target="#classes-tab">Classes</button>
-                                </li>
-                                <li class="nav-item">
-                                    <button class="nav-link fw-semibold px-4 py-2 border-0 bg-transparent text-body-emphasis" data-bs-toggle="tab" data-bs-target="#subjects-tab">Subjects</button>
-                                </li>
-                            </ul>
-                            <div class="tab-content p-4">
-                                <!-- Classes Tab -->
-                                <div class="tab-pane fade show active" id="classes-tab">
-                                    <div class="scrollable-container" style="max-height: 400px; overflow-y: auto;">
-                                        {% for item in classes %}
-                                            <div class="card border-0 mb-3 shadow-sm">
-                                                <div class="card-body p-3">
-                                                    <div class="d-flex justify-content-between align-items-start mb-2">
-                                                        <div>
-                                                            <h6 class="mb-1 fw-bold text-body-emphasis">{{ item.class.name }} {{ item.class.stream }}</h6>
-                                                            <small class="text-body-secondary">{{ item.student_count }} students</small>
-                                                        </div>
-                                                        <span class="badge bg-info-subtle text-info-emphasis">{{ item.student_count }}</span>
-                                                    </div>
-                                                    <div class="d-flex gap-2">
-                                                        <a href="{% url 'attendance:teacher_mark' item.class.id %}" class="btn btn-sm btn-primary flex-fill">Mark Attendance</a>
-                                                        <a href="{% url 'attendance:class_attendance_report' item.class.id %}" class="btn btn-sm btn-outline-secondary flex-fill">View Report</a>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        {% empty %}
-                                            <div class="text-center py-5 text-body-secondary">
-                                                <i class="bi bi-inbox display-4 opacity-25 mb-3"></i>
-                                                <p class="mb-0">No classes assigned yet</p>
-                                            </div>
-                                        {% endfor %}
-                                    </div>
+                {% endif %}
+            </div>
+
+            <div class="td-hero-decoration">
+                <i class="bi bi-mortarboard-fill"></i>
+            </div>
+
+        </section>
+
+        <!-- THREE COLUMNS: STATISTICS, TIME, CALENDAR -->
+        <section class="td-overview-row">
+
+            <!-- STATISTICS -->
+            <div class="td-panel td-statistics-panel">
+
+                <h3 class="td-overview-title">
+                    <i class="bi bi-bar-chart-fill"></i>
+                    Dashboard Statistics
+                </h3>
+
+                <div class="td-stats-grid">
+
+                    <div class="td-stat-card">
+                        <div class="td-stat-icon purple">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                        <div>
+                            <div class="td-stat-value">{{ total_classes|default:0 }}</div>
+                            <div class="td-stat-label">Assigned Classes</div>
+                        </div>
+                    </div>
+
+                    <div class="td-stat-card">
+                        <div class="td-stat-icon green">
+                            <i class="bi bi-book-fill"></i>
+                        </div>
+                        <div>
+                            <div class="td-stat-value">{{ total_subjects|default:0 }}</div>
+                            <div class="td-stat-label">Subjects</div>
+                        </div>
+                    </div>
+
+                    <div class="td-stat-card">
+                        <div class="td-stat-icon orange">
+                            <i class="bi bi-journal-bookmark-fill"></i>
+                        </div>
+                        <div>
+                            <div class="td-stat-value">{{ assignments|length }}</div>
+                            <div class="td-stat-label">Teaching Assignments</div>
+                        </div>
+                    </div>
+
+                    <div class="td-stat-card">
+                        <div class="td-stat-icon blue">
+                            <i class="bi bi-speedometer2"></i>
+                        </div>
+                        <div>
+                            <div class="td-stat-value">{{ workload|default:0 }}</div>
+                            <div class="td-stat-label">Workload</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- TIME AND DATE -->
+            <div class="td-panel td-time-panel" id="td-time">
+
+                <div class="td-time-info">
+                    <h3 class="td-overview-title">
+                        <i class="bi bi-clock-fill"></i>
+                        Time and Date
+                    </h3>
+
+                    <p>Your live local time</p>
+
+                    <div class="td-date-large" id="tdDateLarge">--:--</div>
+                    <div class="td-live-date" id="tdFullDate">Loading date...</div>
+                </div>
+
+                <div class="td-time-bottom">
+
+                    <div class="td-timezone">
+                        <i class="bi bi-globe2"></i>
+                        East Africa Time
+                    </div>
+
+                    <div class="td-analog-clock" aria-label="Analog clock">
+                        <div class="td-clock-hand td-hour-hand" id="tdHourHand"></div>
+                        <div class="td-clock-hand td-minute-hand" id="tdMinuteHand"></div>
+                        <div class="td-clock-hand td-second-hand" id="tdSecondHand"></div>
+                        <div class="td-clock-center"></div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- CALENDAR -->
+            <div class="td-panel td-calendar" id="td-calendar">
+
+                <div class="td-calendar-head">
+                    <div class="td-calendar-title" id="tdCalendarMonth">
+                        Calendar
+                    </div>
+
+                    <div class="td-calendar-controls">
+                        <button type="button" id="tdPrevMonth" aria-label="Previous month">
+                            <i class="bi bi-chevron-left"></i>
+                        </button>
+                        <button type="button" id="tdNextMonth" aria-label="Next month">
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="td-calendar-grid" id="tdCalendarGrid">
+                    <div class="td-calendar-day">Su</div>
+                    <div class="td-calendar-day">Mo</div>
+                    <div class="td-calendar-day">Tu</div>
+                    <div class="td-calendar-day">We</div>
+                    <div class="td-calendar-day">Th</div>
+                    <div class="td-calendar-day">Fr</div>
+                    <div class="td-calendar-day">Sa</div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- NOTIFICATIONS -->
+        <section id="td-notifications">
+
+            <div class="td-section-heading">
+                <div>
+                    <h2>
+                        <i class="bi bi-bell-fill" style="color:var(--td-primary);"></i>
+                        Notifications
+                    </h2>
+                    <p>Important updates and school announcements</p>
+                </div>
+            </div>
+            
+
+            <div class="td-notifications">
+
+                {% for notification in notifications %}
+                    <article class="td-notification">
+
+                        <div class="td-notification-icon">
+                            <i class="bi bi-megaphone-fill"></i>
+                        </div>
+
+                        <div class="td-notification-content">
+                            <h4>{{ notification.title|default:"School notification" }}</h4>
+
+                            <p>
+                                {{ notification.message|default:"You have a new notification." }}                            
+                            </p>
+
+                            {% if notification.created_at %}
+                                <small>
+                                    <i class="bi bi-clock"></i>
+                                    {{ notification.created_at|date:"M d, Y · H:i" }}
+                                </small>
+                            {% endif %}
+                        </div>
+
+                    </article>
+                {% empty %}
+                    <div class="td-empty">
+                        <i class="bi bi-bell-slash" style="font-size:20px;display:block;margin-bottom:7px;"></i>
+                        You are all caught up. No new notifications.
+                    </div>
+                {% endfor %}
+
+            </div>
+        </section>
+
+        <!-- TEACHING OVERVIEW -->
+        <section class="td-section-heading">
+            <div>
+                <h2>My Teaching Overview</h2>
+                <p>Manage your assigned classes and subjects</p>
+            </div>
+        </section>
+
+        <section class="td-teaching-grid">
+
+            <!-- CLASSES -->
+            <div class="td-panel td-content-panel" id="td-classes">
+
+                <div class="td-panel-heading">
+                    <h3>
+                        <i class="bi bi-people-fill" style="color:var(--td-primary);"></i>
+                        My Classes
+                    </h3>
+                    <span>{{ classes|length }} assigned</span>
+                </div>
+
+                <div class="td-items-grid">
+
+                    {% for item in classes %}
+                        <article class="td-item-card">
+
+                            <div class="td-item-top">
+                                <div class="td-item-icon">
+                                    <i class="bi bi-mortarboard-fill"></i>
                                 </div>
 
-                                <!-- Subjects Tab -->
-                                <div class="tab-pane fade" id="subjects-tab">
-                                    <div class="scrollable-container" style="max-height: 400px; overflow-y: auto;">
-                                        {% for assign in assignments %}
-                                            <div class="card border-0 mb-3 shadow-sm">
-                                                <div class="card-body p-3">
-                                                    <div class="d-flex justify-content-between align-items-center">
-                                                        <div>
-                                                            <h6 class="mb-1 fw-bold text-body-emphasis">{{ assign.subject.name }}</h6>
-                                                            <small class="text-body-secondary">{{ assign.school_class.name }} {{ assign.school_class.stream }}</small>
-                                                        </div>
-                                                        <a href="{% url 'academics:select_exam' assign.school_class.id assign.subject.id %}" class="btn btn-sm btn-primary px-4">Enter Marks</a>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        {% empty %}
-                                            <div class="text-center py-5 text-body-secondary">
-                                                <i class="bi bi-book display-4 opacity-25 mb-3"></i>
-                                                <p class="mb-0">No subjects assigned</p>
-                                            </div>
-                                        {% endfor %}
+                                <div style="min-width:0;">
+                                    <div class="td-item-name">
+                                        {{ item.class.name }}
                                     </div>
+
+                                    <div class="td-item-meta">
+                                        {{ item.student_count|default:0 }} learners
+                                    </div>
+
+                                    {% if item.is_class_teacher %}
+                                        <div class="td-item-meta" style="color:var(--td-success);font-weight:800;">
+                                            <i class="bi bi-star-fill"></i>
+                                            Class Teacher
+                                        </div>
+                                    {% endif %}
                                 </div>
                             </div>
+
+                            <div class="td-item-actions">
+
+                                {% if item.is_class_teacher %}
+                                    <a href="{% url 'attendance:teacher_mark' item.class.id %}"
+                                       class="td-small-link">
+                                        <i class="bi bi-check2-square"></i>
+                                        Attendance
+                                    </a>
+
+                                    <a href="{% url 'attendance:class_attendance_report' item.class.id %}"
+                                       class="td-small-link">
+                                        <i class="bi bi-file-earmark-bar-graph"></i>
+                                        Reports
+                                    </a>
+                                {% endif %}
+
+                            </div>
+
+                        </article>
+
+                    {% empty %}
+                        <div class="td-empty" style="grid-column:1/-1;">
+                            <i class="bi bi-people" style="font-size:20px;display:block;margin-bottom:7px;"></i>
+                            No classes have been assigned to you yet.
                         </div>
-                    </div>
+                    {% endfor %}
+
                 </div>
             </div>
 
-            <!-- Notifications Card -->
-            <div class="col-lg-4">
-                <div class="card border-0 shadow-lg h-100">
-                    <div class="card-header py-3 px-4 position-relative">
-                        <div class="bg-gradient position-absolute top-0 start-0 w-100 h-100 opacity-90" 
-                             style="background: linear-gradient(135deg, var(--bs-warning) 0%, var(--bs-warning-rgb) 100%); z-index: -1;"></div>
-                        <h6 class="mb-0 fw-bold text-body-emphasis position-relative d-flex align-items-center">
-                            <i class="bi bi-bell-fill me-2 fs-5 text-warning"></i>Notifications
-                            <span class="badge bg-dark-subtle text-dark ms-2">{{ notifications|length }}</span>
-                        </h6>
+            <!-- COLLAPSIBLE SUBJECTS -->
+            <details class="td-collapsible" id="td-subjects" open>
+
+                <summary class="td-collapse-summary">
+                    <span class="td-collapse-title">
+                        <i class="bi bi-book-half"></i>
+                        My Subjects
+                    </span>
+
+                    <span class="td-collapse-meta">
+                        {{ total_subjects|default:0 }} subjects
+                    </span>
+
+                    <i class="bi bi-chevron-down td-collapse-chevron"></i>
+                </summary>
+
+                <div class="td-collapse-content">
+
+                    <div class="td-items-grid td-subject-grid">
+
+                        {% for assignment in assignments %}
+                            <div class="td-subject-card">
+                                <i class="bi bi-journal-bookmark-fill"></i>
+                                <span>{{ assignment.subject.name }}</span>
+                            </div>
+                        {% empty %}
+                            <div class="td-empty" style="grid-column:1/-1;">
+                                No subjects have been assigned to you yet.
+                            </div>
+                        {% endfor %}
+
                     </div>
-                    <div class="card-body p-0 h-100">
-                        <div class="scrollable-container" style="height: 400px; overflow-y: auto;">
-                            {% for note in notifications %}
-                                <div class="border-bottom py-3 px-4 hover-highlight">
-                                    <div class="d-flex align-items-start gap-3">
-                                        <div class="bg-warning bg-opacity-20 rounded-circle p-2 mt-1 border">
-                                            <i class="bi bi-info-circle-fill text-warning fs-6"></i>
-                                        </div>
-                                        <div class="flex-grow-1">
-                                            <h6 class="mb-1 fw-semibold text-body-emphasis">{{ note.title }}</h6>
-                                            <p class="mb-2 text-body-secondary">{{ note.message }}</p>
-                                            <small class="text-body-secondary">
-                                                {{ note.get_notification_type_display }} • {{ note.created_at|date:"M d, Y" }} {{ note.created_at|time:"H:i" }}
-                                            </small>
-                                        </div>
-                                    </div>
-                                </div>
-                            {% empty %}
-                                <div class="text-center py-5 text-body-secondary">
-                                    <i class="bi bi-bell-slash display-4 opacity-25 mb-3"></i>
-                                    <p class="mb-0">No new notifications</p>
-                                </div>
-                            {% endfor %}
-                        </div>
-                    </div>
+
                 </div>
-            </div>
-        </div>
-    </div>
+            </details>
+
+        </section>
+
+        <!-- COLLAPSIBLE ACADEMIC WORKSPACE -->
+        <section id="td-assignments" style="margin-top:18px;">
+
+            <details class="td-collapsible" open>
+
+                <summary class="td-collapse-summary">
+
+                    <span class="td-collapse-title">
+                        <i class="bi bi-journal-check"></i>
+                        Academic Workspace
+                    </span>
+
+                    <span class="td-collapse-meta">
+                        {{ assignments|length }} assignments
+                    </span>
+
+                    <i class="bi bi-chevron-down td-collapse-chevron"></i>
+
+                </summary>
+
+                <div class="td-collapse-content">
+
+                    <div class="td-assignment-grid">
+
+                        {% for assign in assignments %}
+                            <article class="td-assignment-card">
+
+                                <h4>
+                                    <i class="bi bi-journal-text" style="color:var(--td-primary);"></i>
+                                    {{ assign.subject.name }}
+                                </h4>
+
+                                <p>{{ assign.school_class.name }}</p>
+
+                                <a href="{% url 'academics:select_exam' assign.school_class.id assign.subject.id %}"
+                                   class="td-small-link">
+                                    <i class="bi bi-pencil-square"></i>
+                                    Enter Marks
+                                </a>
+
+                            </article>
+                        {% empty %}
+                            <div class="td-empty" style="grid-column:1/-1;">
+                                No academic assignments are currently available.
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            </details>
+
+        </section>
+
+        <footer class="td-footer">
+            SmartHub School Management System · Teacher Workspace
+        </footer>
+
+    </main>
+</div>
 </div>
 
-<!-- Theme Toggle Button (add to base.html or here) -->
-<div class="theme-toggle position-fixed bottom-0 end-0 m-4 z-index-3" style="z-index: 1060;">
-    <button id="themeToggle" class="btn btn-outline-secondary rounded-circle p-2 shadow-lg" data-bs-toggle="tooltip" title="Toggle theme">
-        <i class="bi bi-moon-stars-fill theme-icon"></i>
-    </button>
-</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    /* =========================================
+       LIVE CLOCK — AFRICA/NAIROBI
+    ========================================= */
+
+    const timezone = "Africa/Nairobi";
+
+    const digitalClock = document.getElementById("tdDigitalClock");
+    const dateLarge = document.getElementById("tdDateLarge");
+    const fullDate = document.getElementById("tdFullDate");
+
+    const hourHand = document.getElementById("tdHourHand");
+    const minuteHand = document.getElementById("tdMinuteHand");
+    const secondHand = document.getElementById("tdSecondHand");
+
+    function updateClock() {
+        const now = new Date();
+
+        const parts = new Intl.DateTimeFormat("en-GB", {
+            timeZone: timezone,
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false
+        }).formatToParts(now);
+
+        const values = {};
+
+        parts.forEach(part => {
+            values[part.type] = part.value;
+        });
+
+        const hours = Number(values.hour);
+        const minutes = Number(values.minute);
+        const seconds = Number(values.second);
+
+        if (digitalClock) {
+            digitalClock.textContent =
+                `${values.hour}:${values.minute}:${values.second}`;
+        }
+
+        if (dateLarge) {
+            dateLarge.textContent =
+                `${values.hour}:${values.minute}`;
+        }
+
+        if (fullDate) {
+            fullDate.textContent = new Intl.DateTimeFormat("en-GB", {
+                timeZone: timezone,
+                weekday: "long",
+                day: "numeric",
+                month: "short",
+                year: "numeric"
+            }).format(now);
+        }
+
+        if (hourHand) {
+            const angle = ((hours % 12) + minutes / 60) * 30;
+            hourHand.style.transform =
+                `translateX(-50%) rotate(${angle}deg)`;
+        }
+
+        if (minuteHand) {
+            const angle = (minutes + seconds / 60) * 6;
+            minuteHand.style.transform =
+                `translateX(-50%) rotate(${angle}deg)`;
+        }
+
+        if (secondHand) {
+            secondHand.style.transform =
+                `translateX(-50%) rotate(${seconds * 6}deg)`;
+        }
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+
+    /* =========================================
+       INTERACTIVE CALENDAR
+    ========================================= */
+
+    const calendarGrid = document.getElementById("tdCalendarGrid");
+    const calendarMonth = document.getElementById("tdCalendarMonth");
+
+    const previousButton = document.getElementById("tdPrevMonth");
+    const nextButton = document.getElementById("tdNextMonth");
+
+    const dateParts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: timezone,
+        year: "numeric",
+        month: "numeric",
+        day: "numeric"
+    }).formatToParts(new Date());
+
+    const todayValues = {};
+
+    dateParts.forEach(part => {
+        todayValues[part.type] = Number(part.value);
+    });
+
+    const todayYear = todayValues.year;
+    const todayMonth = todayValues.month - 1;
+    const todayDay = todayValues.day;
+
+    let calendarDate = new Date(todayYear, todayMonth, 1);
+
+    function renderCalendar() {
+        if (!calendarGrid || !calendarMonth) return;
+
+        const year = calendarDate.getFullYear();
+        const month = calendarDate.getMonth();
+
+        calendarMonth.textContent = new Intl.DateTimeFormat("en-GB", {
+            month: "long",
+            year: "numeric"
+        }).format(calendarDate);
+
+        calendarGrid.querySelectorAll(".td-calendar-date")
+            .forEach(element => element.remove());
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        for (let i = 0; i < firstDay; i++) {
+            const empty = document.createElement("div");
+            empty.className = "td-calendar-date empty";
+            calendarGrid.appendChild(empty);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            const cell = document.createElement("div");
+
+            cell.className = "td-calendar-date";
+            cell.textContent = day;
+
+            if (
+                year === todayYear &&
+                month === todayMonth &&
+                day === todayDay
+            ) {
+                cell.classList.add("today");
+            }
+
+            calendarGrid.appendChild(cell);
+        }
+    }
+
+    if (previousButton) {
+        previousButton.addEventListener("click", function () {
+            calendarDate.setMonth(calendarDate.getMonth() - 1);
+            renderCalendar();
+        });
+    }
+
+    if (nextButton) {
+        nextButton.addEventListener("click", function () {
+            calendarDate.setMonth(calendarDate.getMonth() + 1);
+            renderCalendar();
+        });
+    }
+
+    renderCalendar();
+
+
+    /* =========================================
+       LIGHT / DARK MODE
+    ========================================= */
+
+    const themeButton = document.getElementById("tdThemeToggle");
+    const themeIcon = document.getElementById("tdThemeIcon");
+
+    function updateThemeIcon() {
+        if (!themeIcon) return;
+
+        const currentTheme =
+            document.documentElement.getAttribute("data-bs-theme") || "light";
+
+        themeIcon.className = currentTheme === "dark"
+            ? "bi bi-sun-fill"
+            : "bi bi-moon-stars-fill";
+    }
+
+    if (themeButton) {
+        themeButton.addEventListener("click", function () {
+
+            const currentTheme =
+                document.documentElement.getAttribute("data-bs-theme") || "light";
+
+            const nextTheme =
+                currentTheme === "dark" ? "light" : "dark";
+
+            document.documentElement.setAttribute(
+                "data-bs-theme",
+                nextTheme
+            );
+
+            try {
+                localStorage.setItem("smarthub-theme", nextTheme);
+            } catch (error) {
+                // Theme still works for the current page.
+            }
+
+            updateThemeIcon();
+        });
+    }
+
+    try {
+        const savedTheme = localStorage.getItem("smarthub-theme");
+
+        if (savedTheme === "dark" || savedTheme === "light") {
+            document.documentElement.setAttribute(
+                "data-bs-theme",
+                savedTheme
+            );
+        }
+    } catch (error) {
+        // Use the theme supplied by the base template.
+    }
+
+    updateThemeIcon();
+
+
+    /* =========================================
+       MOBILE SIDEBAR
+    ========================================= */
+
+    const menuButton = document.getElementById("tdMenuToggle");
+    const sidebar = document.getElementById("tdSidebar");
+
+    if (menuButton && sidebar) {
+
+        menuButton.addEventListener("click", function () {
+            sidebar.classList.toggle("open");
+        });
+
+        document.addEventListener("click", function (event) {
+
+            const clickedInsideSidebar = sidebar.contains(event.target);
+            const clickedMenuButton = menuButton.contains(event.target);
+
+            if (
+                window.innerWidth <= 760 &&
+                !clickedInsideSidebar &&
+                !clickedMenuButton
+            ) {
+                sidebar.classList.remove("open");
+            }
+        });
+
+        sidebar.querySelectorAll(".td-nav a").forEach(link => {
+            link.addEventListener("click", function () {
+                if (window.innerWidth <= 760) {
+                    sidebar.classList.remove("open");
+                }
+            });
+        });
+    }
+
+});
+</script>
+
 {% endblock %}

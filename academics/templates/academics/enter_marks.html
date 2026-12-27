@@ -2,6 +2,8 @@
 {% extends "base.html" %}
 {% load static %}
 
+{% block title %}Marks Entry - {{ exam.name }}{% endblock %}
+
 {% block content %}
 
 <div class="container-fluid mt-3 watermark-container">
@@ -40,6 +42,24 @@
                             {{ request.user.username }}
                         {% endif %}
                     </strong>
+                </div>
+
+                <!-- PERMISSION INFORMATION -->
+                <div class="permission-status no-print mt-2">
+                    {% if is_class_teacher %}
+                        <span class="permission-badge class-teacher-badge">
+                            <i class="bi bi-shield-check"></i>
+                            Main Class Teacher – All Subjects Editable
+                        </span>
+                    {% elif request.user.role == "schooladmin" %}
+                        <span class="permission-badge admin-badge">
+                            School Administrator – All Subjects Editable
+                        </span>
+                    {% else %}
+                        <span class="permission-badge subject-teacher-badge">
+                            Subject Teacher – Assigned Subjects Only
+                        </span>
+                    {% endif %}
                 </div>
             </div>
 
@@ -81,6 +101,18 @@
         </div>
     {% endif %}
 
+    <!-- SUBJECT PERMISSION LEGEND -->
+    <div class="subject-permission-legend no-print">
+        <span>
+            <span class="legend-dot editable-dot"></span>
+            Editable subject
+        </span>
+        <span>
+            <span class="legend-dot locked-dot"></span>
+            Restricted subject (read-only)
+        </span>
+    </div>
+
     <!-- MARKS TABLE -->
     <div class="table-responsive">
         <table id="marks-table" class="table table-bordered table-sm marks-table">
@@ -109,52 +141,82 @@
             <tbody>
                 {% for student in students %}
                     <tr class="student-row">
+
                         <td class="rank-cell enlarged-rank"></td>
 
-                        <td class="student-name" title="{{ student.user.get_full_name }}">
+                        <td class="student-name"
+                            title="{{ student.user.get_full_name }}">
                             {{ student.user.get_full_name }}
                         </td>
 
                         {% for item in student.marks_list %}
-                            <td class="mark-cell">
-                                <input type="number"
-                                       min="0"
-                                       max="{{ exam.max_mark }}"
-                                       step="any"
-                                       inputmode="decimal"
-                                       class="mark-input"
-                                       data-student-id="{{ student.id }}"
-                                       data-subject-id="{{ item.subject.id }}"
-                                       name="mark_{{ student.id }}_{{ item.subject.id }}"
-                                       value="{% if item.mark != None %}{{ item.mark }}{% endif %}"
-                                       aria-label="Mark for {{ student.user.get_full_name }} in {{ item.subject.name }}">
+
+                            <!-- MARK INPUT -->
+                            <td class="mark-cell {% if not item.editable %}locked-cell{% endif %}">
+
+                                {% if item.editable %}
+
+                                    <input type="number"
+                                           min="0"
+                                           max="{{ exam.max_mark }}"
+                                           step="1"
+                                           inputmode="numeric"
+                                           class="mark-input editable-input"
+                                           data-student-id="{{ student.id }}"
+                                           data-subject-id="{{ item.subject.id }}"
+                                           name="mark_{{ student.id }}_{{ item.subject.id }}"
+                                           value="{% if item.mark != None %}{{ item.mark }}{% endif %}"
+                                           aria-label="Mark for {{ student.user.get_full_name }} in {{ item.subject.name }}"
+                                           title="You can enter marks for this subject.">
+
+                                {% else %}
+
+                                    <input type="number"
+                                           class="mark-input locked-input"
+                                           value="{% if item.mark != None %}{{ item.mark }}{% endif %}"
+                                           disabled
+                                           readonly
+                                           aria-label="Read-only mark for {{ student.user.get_full_name }} in {{ item.subject.name }}"
+                                           title="You are not authorized to enter marks for this subject.">
+
+                                {% endif %}
+
                             </td>
 
                             <td class="rubric-cell">—</td>
                             <td class="points-cell">—</td>
+
                         {% endfor %}
 
                         <td class="total-cell"></td>
                         <td class="avg-cell"></td>
                         <td class="total-points-cell"></td>
+
                     </tr>
+
                 {% empty %}
+
                     <tr>
                         <td colspan="100%" class="text-center py-4">
                             No students found in this class.
                         </td>
                     </tr>
+
                 {% endfor %}
             </tbody>
 
             <tfoot>
                 <tr>
                     <th colspan="2">Class Total</th>
+
                     {% for subject in subjects %}
-                        <th class="subject-total" data-subject-id="{{ subject.id }}"></th>
+                        <th class="subject-total"
+                            data-subject-id="{{ subject.id }}"></th>
                         <th></th>
-                        <th class="subject-points-total" data-subject-id="{{ subject.id }}"></th>
+                        <th class="subject-points-total"
+                            data-subject-id="{{ subject.id }}"></th>
                     {% endfor %}
+
                     <th class="class-total"></th>
                     <th class="class-avg"></th>
                     <th class="class-total-points"></th>
@@ -162,16 +224,21 @@
 
                 <tr>
                     <th colspan="2">Class Mean</th>
+
                     {% for subject in subjects %}
-                        <th class="subject-mean" data-subject-id="{{ subject.id }}"></th>
+                        <th class="subject-mean"
+                            data-subject-id="{{ subject.id }}"></th>
                         <th></th>
-                        <th class="subject-points-mean" data-subject-id="{{ subject.id }}"></th>
+                        <th class="subject-points-mean"
+                            data-subject-id="{{ subject.id }}"></th>
                     {% endfor %}
+
                     <th class="class-total-mean"></th>
                     <th class="class-avg-mean"></th>
                     <th class="class-points-mean"></th>
                 </tr>
             </tfoot>
+
         </table>
     </div>
 
@@ -183,27 +250,38 @@
 
         {% if grade_bands %}
             <div class="legend-grid">
+
                 {% for band in grade_bands %}
-                    <div class="legend-item" title="{{ band.description|default:'' }}">
+                    <div class="legend-item"
+                         title="{{ band.description|default:'' }}">
+
                         <strong>{{ band.grade }}</strong>
                         <span>{{ band.minimum_score }}–{{ band.maximum_score }}%</span>
                         <span>{{ band.points|default:"—" }} pts</span>
+
                         {% if band.description %}
                             <small>{{ band.description }}</small>
                         {% endif %}
+
                     </div>
                 {% endfor %}
+
             </div>
         {% else %}
+
             <p class="text-danger mb-0">
                 No grading bands are configured for this academic year.
             </p>
+
         {% endif %}
     </div>
 
     <!-- CHART -->
     <div class="chart-wrapper mt-4">
-        <h6 class="chart-title text-center fw-bold">Subject Mean Scores</h6>
+        <h6 class="chart-title text-center fw-bold">
+            Subject Mean Scores
+        </h6>
+
         <div class="chart-container">
             <canvas id="summaryChart"></canvas>
         </div>
@@ -213,15 +291,22 @@
     <div class="mt-4 text-center page-footer">
         <p>
             <strong>School Motto:</strong>
-            <strong class="school-motto">{{ school_motto|default:"—" }}</strong>
+            <strong class="school-motto">
+                {{ school_motto|default:"—" }}
+            </strong>
         </p>
-        <p>Teacher Signature: ____________________ &nbsp;&nbsp; Date: ___________</p>
+
+        <p>
+            Teacher Signature: ____________________
+            &nbsp;&nbsp; Date: ___________
+        </p>
     </div>
 
 </div>
 
 
 <style>
+
 :root {
     --brand-navy:#1B2A4A;
     --brand-steel:#2E4A7D;
@@ -311,7 +396,79 @@ body {
     line-height:1.5;
 }
 
-.exam-info strong {color:var(--text-primary);}
+.exam-info strong {
+    color:var(--text-primary);
+}
+
+/* Permission indicators */
+
+.permission-status {
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+}
+
+.permission-badge {
+    display:inline-block;
+    padding:5px 10px;
+    border-radius:5px;
+    font-size:10px;
+    font-weight:800;
+    border:1px solid var(--border);
+}
+
+.class-teacher-badge {
+    background:#d1e7dd;
+    color:#0f5132;
+}
+
+.subject-teacher-badge {
+    background:#cfe2ff;
+    color:#084298;
+}
+
+.admin-badge {
+    background:#e2d9f3;
+    color:#432874;
+}
+
+.subject-permission-legend {
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:18px;
+    padding:8px 10px;
+    margin-bottom:10px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:5px;
+    font-size:11px;
+    font-weight:700;
+    color:var(--text-primary);
+}
+
+.subject-permission-legend span {
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+}
+
+.legend-dot {
+    display:inline-block;
+    width:10px;
+    height:10px;
+    border-radius:50%;
+}
+
+.editable-dot {
+    background:#198754;
+}
+
+.locked-dot {
+    background:#9ca3af;
+}
+
+/* Watermarks */
 
 .watermark {
     position:fixed!important;
@@ -341,6 +498,8 @@ body {
     transform:translateX(-50%);
 }
 
+/* Orientation */
+
 .orientation-selector {
     background:var(--surface-alt);
     padding:4px 10px;
@@ -365,6 +524,8 @@ body {
     background:var(--surface);
     color:var(--text-primary);
 }
+
+/* Marks table */
 
 .marks-table {
     width:100%;
@@ -425,8 +586,15 @@ body {
     color:var(--brand-steel);
 }
 
-.student-row:hover td {background:var(--row-hover)!important;}
-.student-row.active-row td {background:var(--row-active)!important;}
+.student-row:hover td {
+    background:var(--row-hover)!important;
+}
+
+.student-row.active-row td {
+    background:var(--row-active)!important;
+}
+
+/* Editable input */
 
 .mark-input {
     width:100%;
@@ -454,7 +622,36 @@ body {
     outline:2px solid var(--brand-gold);
 }
 
-.mark-input.invalid {background:var(--input-invalid)!important;}
+.mark-input.invalid {
+    background:var(--input-invalid)!important;
+}
+
+/* Locked input */
+
+.locked-cell {
+    background:#e9ecef!important;
+}
+
+.mark-input:disabled,
+.mark-input.locked-input {
+    background:#e9ecef!important;
+    color:#6c757d!important;
+    cursor:not-allowed;
+    opacity:1;
+    font-weight:700;
+}
+
+html[data-theme="dark"] .locked-cell {
+    background:#202a3d!important;
+}
+
+html[data-theme="dark"] .mark-input:disabled,
+html[data-theme="dark"] .mark-input.locked-input {
+    background:#293247!important;
+    color:#9aa8bd!important;
+}
+
+/* Rubric cells */
 
 .rubric-cell,
 .points-cell {
@@ -468,21 +665,53 @@ body {
     min-width:24px;
 }
 
-/* Configured grade colours */
-.rubric-cell.EE1,.points-cell.p-EE1 {background:#1E5631!important;color:#fff!important;}
-.rubric-cell.EE2,.points-cell.p-EE2 {background:#4C9A2A!important;color:#fff!important;}
-.rubric-cell.ME1,.points-cell.p-ME1 {background:#1F4E79!important;color:#fff!important;}
-.rubric-cell.ME2,.points-cell.p-ME2 {background:#A9C9E8!important;color:#1B2A4A!important;}
-.rubric-cell.AE1,.points-cell.p-AE1 {background:#C99A2E!important;color:#fff!important;}
-.rubric-cell.AE2,.points-cell.p-AE2 {background:#F2E1B5!important;color:#4A3B10!important;}
-.rubric-cell.BE1,.points-cell.p-BE1 {background:#8B1E3F!important;color:#fff!important;}
-.rubric-cell.BE2,.points-cell.p-BE2 {background:#E3B7C4!important;color:#5A0F27!important;}
+.rubric-cell.EE1,.points-cell.p-EE1 {
+    background:#1E5631!important;
+    color:#fff!important;
+}
+
+.rubric-cell.EE2,.points-cell.p-EE2 {
+    background:#4C9A2A!important;
+    color:#fff!important;
+}
+
+.rubric-cell.ME1,.points-cell.p-ME1 {
+    background:#1F4E79!important;
+    color:#fff!important;
+}
+
+.rubric-cell.ME2,.points-cell.p-ME2 {
+    background:#A9C9E8!important;
+    color:#1B2A4A!important;
+}
+
+.rubric-cell.AE1,.points-cell.p-AE1 {
+    background:#C99A2E!important;
+    color:#fff!important;
+}
+
+.rubric-cell.AE2,.points-cell.p-AE2 {
+    background:#F2E1B5!important;
+    color:#4A3B10!important;
+}
+
+.rubric-cell.BE1,.points-cell.p-BE1 {
+    background:#8B1E3F!important;
+    color:#fff!important;
+}
+
+.rubric-cell.BE2,.points-cell.p-BE2 {
+    background:#E3B7C4!important;
+    color:#5A0F27!important;
+}
 
 .rubric-cell.custom-grade,
 .points-cell.custom-grade {
     background:#E8EDF5!important;
     color:#1B2A4A!important;
 }
+
+/* Totals */
 
 .total-cell,.avg-cell,.total-points-cell,
 .subject-total,.subject-mean,
@@ -494,11 +723,32 @@ body {
     font-size:11px;
 }
 
-.total-points-cell.tp-high {background:#1E5631!important;color:#fff!important;}
-.total-points-cell.tp-mid-high {background:#4C9A2A!important;color:#fff!important;}
-.total-points-cell.tp-mid {background:#1F4E79!important;color:#fff!important;}
-.total-points-cell.tp-mid-low {background:#C99A2E!important;color:#fff!important;}
-.total-points-cell.tp-low {background:#8B1E3F!important;color:#fff!important;}
+.total-points-cell.tp-high {
+    background:#1E5631!important;
+    color:#fff!important;
+}
+
+.total-points-cell.tp-mid-high {
+    background:#4C9A2A!important;
+    color:#fff!important;
+}
+
+.total-points-cell.tp-mid {
+    background:#1F4E79!important;
+    color:#fff!important;
+}
+
+.total-points-cell.tp-mid-low {
+    background:#C99A2E!important;
+    color:#fff!important;
+}
+
+.total-points-cell.tp-low {
+    background:#8B1E3F!important;
+    color:#fff!important;
+}
+
+/* Grading legend */
 
 .rubric-legend {
     border:1px solid var(--border);
@@ -537,7 +787,12 @@ body {
     overflow-wrap:anywhere;
 }
 
-.legend-item small {font-size:9px;font-weight:500;}
+.legend-item small {
+    font-size:9px;
+    font-weight:500;
+}
+
+/* Chart */
 
 .chart-wrapper {
     width:100%;
@@ -568,6 +823,8 @@ body {
     height:100%!important;
 }
 
+/* Footer */
+
 .page-footer {
     border-top:1px solid var(--border);
     padding-top:12px;
@@ -580,13 +837,25 @@ body {
     color:var(--brand-navy);
 }
 
+/* Responsive */
+
 @media(max-width:768px) {
-    .school-logo {max-width:100%;max-height:80px;}
-    .legend-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+    .school-logo {
+        max-width:100%;
+        max-height:80px;
+    }
+
+    .legend-grid {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
 }
 
+/* Printing */
+
 @media print {
-    @page {margin:8mm;}
+    @page {
+        margin:8mm;
+    }
 
     html,body,.watermark-container,.container-fluid,
     .table-responsive,.chart-wrapper,.rubric-legend {
@@ -606,11 +875,27 @@ body {
         max-width:100%!important;
     }
 
-    .table-responsive {overflow:visible!important;width:100%!important;}
-    .marks-table {width:100%!important;max-width:100%!important;}
-    .marks-table thead {display:table-header-group;}
-    .marks-table tfoot {display:table-footer-group;}
-    .marks-table tr {page-break-inside:avoid;}
+    .table-responsive {
+        overflow:visible!important;
+        width:100%!important;
+    }
+
+    .marks-table {
+        width:100%!important;
+        max-width:100%!important;
+    }
+
+    .marks-table thead {
+        display:table-header-group;
+    }
+
+    .marks-table tfoot {
+        display:table-footer-group;
+    }
+
+    .marks-table tr {
+        page-break-inside:avoid;
+    }
 
     .marks-table th,.marks-table td,
     .rubric-cell,.points-cell,.total-points-cell,
@@ -619,7 +904,9 @@ body {
         print-color-adjust:exact!important;
     }
 
-    .watermark {opacity:.04!important;}
+    .watermark {
+        opacity:.04!important;
+    }
 
     .chart-wrapper {
         page-break-inside:avoid!important;
@@ -632,37 +919,70 @@ body {
         height:220px!important;
     }
 
-    .chart-container canvas {max-width:100%!important;}
-    .school-logo {max-width:70%!important;max-height:70px!important;}
+    .chart-container canvas {
+        max-width:100%!important;
+    }
+
+    .school-logo {
+        max-width:70%!important;
+        max-height:70px!important;
+    }
 }
 
 @media print and (orientation:portrait) {
-    .marks-table {font-size:8px!important;table-layout:fixed!important;}
+    .marks-table {
+        font-size:8px!important;
+        table-layout:fixed!important;
+    }
+
     .marks-table th,.marks-table td {
         padding:1px 2px!important;
         font-size:8px!important;
         height:auto!important;
     }
+
     .marks-table thead th {
         font-size:7px!important;
         word-break:break-word!important;
     }
-    .mark-input {height:20px!important;font-size:10px!important;}
-    .student-name {font-size:8px!important;}
-    .legend-grid {grid-template-columns:repeat(4,minmax(0,1fr));}
+
+    .mark-input {
+        height:20px!important;
+        font-size:10px!important;
+    }
+
+    .student-name {
+        font-size:8px!important;
+    }
+
+    .legend-grid {
+        grid-template-columns:repeat(4,minmax(0,1fr));
+    }
 }
 
 @media print and (orientation:landscape) {
-    .marks-table {table-layout:auto!important;font-size:10px!important;}
+    .marks-table {
+        table-layout:auto!important;
+        font-size:10px!important;
+    }
+
     .marks-table th,.marks-table td {
         padding:3px 4px!important;
         font-size:10px!important;
         white-space:normal!important;
         word-break:break-word!important;
     }
-    .student-name {font-size:10px!important;}
-    .mark-input {height:24px!important;font-size:12px!important;}
+
+    .student-name {
+        font-size:10px!important;
+    }
+
+    .mark-input {
+        height:24px!important;
+        font-size:12px!important;
+    }
 }
+
 </style>
 
 
@@ -671,11 +991,7 @@ body {
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
 
 
-<!--
-    IMPORTANT:
-    Do not use json_script directly on model instances.
-    Explicitly serialize the configured GradeBand fields.
--->
+<!-- GRADING BANDS DATA -->
 <script id="grading-bands-data" type="application/json">
 [
     {% for band in grade_bands %}
@@ -695,6 +1011,10 @@ body {
 (function () {
     "use strict";
 
+    /* -----------------------------------------------------
+       NAVIGATION
+    ----------------------------------------------------- */
+
     function goBack() {
         if (
             window.history.length > 1 &&
@@ -709,6 +1029,10 @@ body {
 
     window.goBack = goBack;
 
+
+    /* -----------------------------------------------------
+       PRINTING
+    ----------------------------------------------------- */
 
     function printWithOrientation() {
         const selector = document.getElementById("orientationSelect");
@@ -740,6 +1064,7 @@ body {
         }
 
         setTimeout(function () {
+
             if (window.summaryChartObj) {
                 window.summaryChartObj.resize();
                 window.summaryChartObj.update("none");
@@ -748,47 +1073,82 @@ body {
             window.print();
 
             setTimeout(function () {
+
                 if (wasDark) {
+
                     if (oldHtmlTheme) {
-                        document.documentElement.setAttribute("data-theme", oldHtmlTheme);
+                        document.documentElement.setAttribute(
+                            "data-theme",
+                            oldHtmlTheme
+                        );
                     } else {
                         document.documentElement.removeAttribute("data-theme");
                     }
 
                     if (oldBodyTheme) {
-                        document.body.setAttribute("data-theme", oldBodyTheme);
+                        document.body.setAttribute(
+                            "data-theme",
+                            oldBodyTheme
+                        );
                     } else {
                         document.body.removeAttribute("data-theme");
                     }
                 }
+
             }, 500);
+
         }, 150);
     }
 
     window.printWithOrientation = printWithOrientation;
 
 
+    /* -----------------------------------------------------
+       MAIN MARKS SYSTEM
+    ----------------------------------------------------- */
+
     document.addEventListener("DOMContentLoaded", function () {
+
         const table = document.getElementById("marks-table");
+
         if (!table) return;
 
         const tbody = table.tBodies[0];
+
         if (!tbody) return;
 
-        const inputs = Array.from(table.querySelectorAll(".mark-input"));
+        /*
+         * CRITICAL:
+         * Only enabled inputs are included.
+         * Restricted subjects cannot be edited or saved.
+         */
+        const inputs = Array.from(
+            table.querySelectorAll(".mark-input:not(:disabled)")
+        );
+
         const maxMark = Number("{{ exam.max_mark|default:100 }}");
 
-        /* Read and normalize the actual configured grade bands. */
+
+        /* -------------------------------------------------
+           LOAD GRADING BANDS
+        ------------------------------------------------- */
+
         let gradingBands = [];
 
         try {
-            const jsonElement = document.getElementById("grading-bands-data");
-            gradingBands = JSON.parse(jsonElement ? jsonElement.textContent : "[]");
+            const jsonElement =
+                document.getElementById("grading-bands-data");
+
+            gradingBands = JSON.parse(
+                jsonElement ? jsonElement.textContent : "[]"
+            );
+
         } catch (error) {
             console.error("Could not parse grading bands:", error);
         }
 
         gradingBands = gradingBands.map(function (band) {
+
             return {
                 minimum_score: Number(band.minimum_score),
                 maximum_score: Number(band.maximum_score),
@@ -796,20 +1156,30 @@ body {
                 points: Number(band.points) || 0,
                 description: String(band.description || "")
             };
+
         }).filter(function (band) {
+
             return Number.isFinite(band.minimum_score) &&
                    Number.isFinite(band.maximum_score) &&
                    band.grade !== "";
+
         }).sort(function (a, b) {
+
             return a.minimum_score - b.minimum_score;
+
         });
+
 
         console.log("SmartHub grading bands:", gradingBands);
         console.log("Exam maximum mark:", maxMark);
 
 
-        /* Match an entered mark against the configured percentage ranges. */
+        /* -------------------------------------------------
+           FIND GRADE BAND
+        ------------------------------------------------- */
+
         function getGradeBand(mark) {
+
             if (
                 mark === null ||
                 mark === undefined ||
@@ -826,13 +1196,20 @@ body {
             );
 
             return gradingBands.find(function (band) {
+
                 return percentage >= band.minimum_score &&
                        percentage <= band.maximum_score;
+
             }) || null;
         }
 
 
+        /* -------------------------------------------------
+           GRADE CSS CLASS
+        ------------------------------------------------- */
+
         function gradeClass(grade) {
+
             const safeGrade = String(grade || "")
                 .trim()
                 .toUpperCase()
@@ -849,6 +1226,10 @@ body {
         }
 
 
+        /* -------------------------------------------------
+           SUBJECT TOTALS
+        ------------------------------------------------- */
+
         const subjectTotals = {};
         const subjectPointsTotals = {};
         const subjectCounts = {};
@@ -860,113 +1241,189 @@ body {
         {% endfor %}
 
 
+        /* -------------------------------------------------
+           ACTIVE ROW
+        ------------------------------------------------- */
+
         function highlightRow(input) {
+
             table.querySelectorAll(".student-row").forEach(function (row) {
                 row.classList.remove("active-row");
             });
 
             const row = input.closest(".student-row");
-            if (row) row.classList.add("active-row");
+
+            if (row) {
+                row.classList.add("active-row");
+            }
         }
 
 
+        /* -------------------------------------------------
+           CALCULATIONS
+        ------------------------------------------------- */
+
         function calculate() {
+
             let classTotal = 0;
             let classTotalPoints = 0;
             let totalFilled = 0;
             let studentCount = 0;
 
             Object.keys(subjectTotals).forEach(function (id) {
+
                 subjectTotals[id] = 0;
                 subjectPointsTotals[id] = 0;
                 subjectCounts[id] = 0;
+
             });
 
-            Array.from(tbody.querySelectorAll(".student-row")).forEach(function (row) {
+
+            Array.from(
+                tbody.querySelectorAll(".student-row")
+            ).forEach(function (row) {
+
                 let studentTotal = 0;
                 let studentPoints = 0;
                 let filledCount = 0;
 
+                /*
+                 * All displayed marks contribute to the
+                 * totals, including previously saved locked
+                 * marks. Only editable fields can be changed.
+                 */
                 row.querySelectorAll(".mark-input").forEach(function (input) {
+
                     const raw = String(input.value || "").trim();
-                    const hasValue = raw !== "" && Number.isFinite(Number(raw));
+
+                    const hasValue =
+                        raw !== "" &&
+                        Number.isFinite(Number(raw));
+
                     const mark = hasValue ? Number(raw) : null;
 
                     const markCell = input.closest("td");
-                    const rubricCell = markCell ? markCell.nextElementSibling : null;
-                    const pointsCell = rubricCell ? rubricCell.nextElementSibling : null;
+
+                    const rubricCell = markCell
+                        ? markCell.nextElementSibling
+                        : null;
+
+                    const pointsCell = rubricCell
+                        ? rubricCell.nextElementSibling
+                        : null;
 
                     if (!rubricCell || !pointsCell) {
-                        console.error("Rubric or points cell missing for:", input.name);
+                        console.error(
+                            "Rubric or points cell missing:",
+                            input.name
+                        );
                         return;
                     }
 
                     rubricCell.className = "rubric-cell";
                     pointsCell.className = "points-cell";
+
                     rubricCell.title = "";
                     pointsCell.title = "";
 
                     if (!hasValue) {
-                        rubricCell.textContent = "";
-                        pointsCell.textContent = "";
-                        input.classList.remove("invalid");
+
+                        rubricCell.textContent = "—";
+                        pointsCell.textContent = "—";
+
+                        if (!input.disabled) {
+                            input.classList.remove("invalid");
+                        }
+
                         return;
                     }
 
                     if (mark < 0 || mark > maxMark) {
-                        input.classList.add("invalid");
+
+                        if (!input.disabled) {
+                            input.classList.add("invalid");
+                        }
+
                     } else {
-                        input.classList.remove("invalid");
+
+                        if (!input.disabled) {
+                            input.classList.remove("invalid");
+                        }
                     }
 
                     studentTotal += mark;
                     filledCount++;
 
                     const subjectId = input.dataset.subjectId;
+
                     const band = getGradeBand(mark);
 
                     if (!band) {
+
                         rubricCell.textContent = "—";
                         pointsCell.textContent = "—";
+
                         rubricCell.title =
                             "No configured grade band covers " +
                             ((mark / maxMark) * 100).toFixed(2) + "%.";
+
                         pointsCell.title = rubricCell.title;
+
                         return;
                     }
 
                     const grade = band.grade;
                     const points = band.points;
+
                     const cssGrade = gradeClass(grade);
 
                     rubricCell.textContent = grade;
                     rubricCell.classList.add(cssGrade);
-                    rubricCell.title = band.description ||
-                        grade + " (" + ((mark / maxMark) * 100).toFixed(2) + "%)";
+
+                    rubricCell.title =
+                        band.description ||
+                        grade + " (" +
+                        ((mark / maxMark) * 100).toFixed(2) +
+                        "%)";
 
                     pointsCell.textContent = Number.isInteger(points)
                         ? points
                         : points.toFixed(2);
 
                     pointsCell.classList.add("p-" + cssGrade);
-                    pointsCell.title = band.description || (points + " points");
+
+                    pointsCell.title =
+                        band.description || (points + " points");
 
                     studentPoints += points;
 
-                    if (subjectId && Object.prototype.hasOwnProperty.call(subjectTotals, subjectId)) {
+                    if (
+                        subjectId &&
+                        Object.prototype.hasOwnProperty.call(
+                            subjectTotals,
+                            subjectId
+                        )
+                    ) {
+
                         subjectTotals[subjectId] += mark;
                         subjectPointsTotals[subjectId] += points;
                         subjectCounts[subjectId]++;
+
                     }
+
                 });
 
 
                 const totalCell = row.querySelector(".total-cell");
                 const avgCell = row.querySelector(".avg-cell");
-                const totalPointsCell = row.querySelector(".total-points-cell");
+                const totalPointsCell =
+                    row.querySelector(".total-points-cell");
+
 
                 if (totalCell) {
-                    totalCell.textContent = filledCount ? studentTotal.toFixed(2) : "";
+                    totalCell.textContent = filledCount
+                        ? studentTotal.toFixed(2)
+                        : "";
                 }
 
                 if (avgCell) {
@@ -976,17 +1433,26 @@ body {
                 }
 
                 if (totalPointsCell) {
-                    totalPointsCell.textContent = filledCount ? studentPoints : "";
+
+                    totalPointsCell.textContent =
+                        filledCount ? studentPoints : "";
+
                     totalPointsCell.className = "total-points-cell";
 
                     if (filledCount) {
+
                         const maxPoints = gradingBands.length
-                            ? Math.max.apply(null, gradingBands.map(function (b) {
-                                return b.points;
-                            }))
+                            ? Math.max.apply(
+                                null,
+                                gradingBands.map(function (b) {
+                                    return b.points;
+                                })
+                            )
                             : 0;
 
-                        const possiblePoints = filledCount * maxPoints;
+                        const possiblePoints =
+                            filledCount * maxPoints;
+
                         const ratio = possiblePoints > 0
                             ? studentPoints / possiblePoints
                             : 0;
@@ -1002,6 +1468,7 @@ body {
                         } else {
                             totalPointsCell.classList.add("tp-low");
                         }
+
                     }
                 }
 
@@ -1013,49 +1480,83 @@ body {
                 classTotalPoints += studentPoints;
                 totalFilled += filledCount;
 
-                if (filledCount) studentCount++;
+                if (filledCount) {
+                    studentCount++;
+                }
+
             });
 
 
-            /* Subject totals and means */
+            /* SUBJECT TOTALS */
+
             table.querySelectorAll(".subject-total").forEach(function (cell) {
+
                 const id = cell.dataset.subjectId;
+
                 cell.textContent = subjectCounts[id]
                     ? subjectTotals[id].toFixed(2)
                     : "";
+
             });
 
+
             table.querySelectorAll(".subject-points-total").forEach(function (cell) {
+
                 const id = cell.dataset.subjectId;
+
                 cell.textContent = subjectCounts[id]
                     ? subjectPointsTotals[id]
                     : "";
+
             });
 
+
             table.querySelectorAll(".subject-mean").forEach(function (cell) {
+
                 const id = cell.dataset.subjectId;
+
                 const count = subjectCounts[id] || 0;
+
                 cell.textContent = count
                     ? (subjectTotals[id] / count).toFixed(2)
                     : "";
+
             });
 
+
             table.querySelectorAll(".subject-points-mean").forEach(function (cell) {
+
                 const id = cell.dataset.subjectId;
+
                 const count = subjectCounts[id] || 0;
+
                 cell.textContent = count
                     ? (subjectPointsTotals[id] / count).toFixed(2)
                     : "";
+
             });
 
 
-            /* Class totals */
-            const classTotalCell = table.querySelector(".class-total");
-            const classAvgCell = table.querySelector(".class-avg");
-            const classPointsCell = table.querySelector(".class-total-points");
-            const classTotalMeanCell = table.querySelector(".class-total-mean");
-            const classAvgMeanCell = table.querySelector(".class-avg-mean");
-            const classPointsMeanCell = table.querySelector(".class-points-mean");
+            /* CLASS TOTALS */
+
+            const classTotalCell =
+                table.querySelector(".class-total");
+
+            const classAvgCell =
+                table.querySelector(".class-avg");
+
+            const classPointsCell =
+                table.querySelector(".class-total-points");
+
+            const classTotalMeanCell =
+                table.querySelector(".class-total-mean");
+
+            const classAvgMeanCell =
+                table.querySelector(".class-avg-mean");
+
+            const classPointsMeanCell =
+                table.querySelector(".class-points-mean");
+
 
             if (classTotalCell) {
                 classTotalCell.textContent = classTotal.toFixed(2);
@@ -1088,36 +1589,62 @@ body {
                     ? (classTotalPoints / studentCount).toFixed(2)
                     : "";
             }
+
         }
 
 
+        /* -------------------------------------------------
+           STUDENT RANKING
+        ------------------------------------------------- */
+
         function rankStudents() {
+
             const rows = Array.from(
                 tbody.querySelectorAll(".student-row")
             ).map(function (row) {
+
                 return {
                     row: row,
                     points: Number(row.dataset.totalPoints) || 0,
                     total: Number(row.dataset.total) || 0
                 };
+
             });
 
             rows.sort(function (a, b) {
-                return b.points - a.points || b.total - a.total;
+
+                return b.points - a.points ||
+                       b.total - a.total;
+
             });
 
             rows.forEach(function (item, index) {
-                const rankCell = item.row.querySelector(".rank-cell");
-                if (rankCell) rankCell.textContent = index + 1;
+
+                const rankCell =
+                    item.row.querySelector(".rank-cell");
+
+                if (rankCell) {
+                    rankCell.textContent = index + 1;
+                }
+
                 tbody.appendChild(item.row);
+
             });
+
         }
 
 
+        /* -------------------------------------------------
+           CHART
+        ------------------------------------------------- */
+
         function drawChart() {
+
             if (typeof Chart === "undefined") return;
 
-            const canvas = document.getElementById("summaryChart");
+            const canvas =
+                document.getElementById("summaryChart");
+
             if (!canvas) return;
 
             const labels = [
@@ -1153,9 +1680,12 @@ body {
             const gridColor = dark ? "#2A344A" : "#E2E6EC";
 
             window.summaryChartObj = new Chart(canvas, {
+
                 type: "bar",
+
                 data: {
                     labels: labels,
+
                     datasets: [{
                         data: data,
                         backgroundColor: dark ? "#7FA6C9" : "#2E4A7D",
@@ -1164,144 +1694,280 @@ body {
                         borderRadius: 3
                     }]
                 },
+
                 options: {
+
                     responsive: true,
                     maintainAspectRatio: false,
                     animation: false,
+
                     plugins: {
-                        legend: {display: false},
+
+                        legend: {
+                            display: false
+                        },
+
                         datalabels: {
+
                             anchor: "end",
                             align: "top",
                             color: labelColor,
-                            font: {weight: "bold", size: 11},
+
+                            font: {
+                                weight: "bold",
+                                size: 11
+                            },
+
                             formatter: function (value) {
                                 return value || "";
                             }
+
                         }
+
                     },
+
                     scales: {
+
                         y: {
                             beginAtZero: true,
                             max: maxMark,
                             grid: {color: gridColor},
                             ticks: {color: labelColor}
                         },
+
                         x: {
                             grid: {display: false},
                             ticks: {color: labelColor}
                         }
+
                     }
+
                 }
+
             });
+
         }
 
         window.drawChart = drawChart;
 
 
-        /* Save marks */
+        /* -------------------------------------------------
+           SAVE MARKS THROUGH AJAX
+        ------------------------------------------------- */
+
         function saveMark(input) {
+
+            /*
+             * Final frontend protection.
+             * Never submit a disabled or locked field.
+             */
+            if (input.disabled || !input.classList.contains("editable-input")) {
+                return;
+            }
+
             const studentId = input.dataset.studentId;
             const subjectId = input.dataset.subjectId;
 
+            const rawMark = String(input.value || "").trim();
+
+            if (rawMark === "") {
+                return;
+            }
+
+            const mark = Number(rawMark);
+
+            if (
+                !Number.isFinite(mark) ||
+                !Number.isInteger(mark) ||
+                mark < 0 ||
+                mark > maxMark
+            ) {
+                input.classList.add("invalid");
+                return;
+            }
+
             fetch("{% url 'academics:save_mark_ajax' %}", {
+
                 method: "POST",
+
                 headers: {
                     "Content-Type": "application/json",
                     "X-CSRFToken": "{{ csrf_token }}"
                 },
+
                 body: JSON.stringify({
+
                     student_id: studentId,
                     subject_id: subjectId,
                     exam_id: {{ exam.id }},
-                    mark: input.value
+                    mark: rawMark
+
                 })
+
             })
+
             .then(function (response) {
-                if (!response.ok) {
-                    throw new Error("The server could not save the mark.");
-                }
-                return response.json();
+
+                return response.json().then(function (data) {
+
+                    if (!response.ok) {
+                        throw new Error(
+                            data.message ||
+                            "The server could not save the mark."
+                        );
+                    }
+
+                    return data;
+
+                });
+
             })
+
             .then(function (data) {
+
                 if (data.status !== "ok") {
-                    console.error("Mark save failed:", data);
+
+                    throw new Error(
+                        data.message || "Mark save failed."
+                    );
+
                 }
+
+                input.classList.remove("invalid");
+
+                input.dataset.savedValue = data.mark;
+
             })
+
             .catch(function (error) {
+
                 console.error("Mark save error:", error);
+
+                alert(
+                    "Could not save this mark: " + error.message
+                );
+
             });
+
         }
 
 
-        /* Input events */
+        /* -------------------------------------------------
+           INPUT EVENTS
+        ------------------------------------------------- */
+
         inputs.forEach(function (input) {
+
             input.addEventListener("input", function () {
+
                 highlightRow(input);
+
                 calculate();
+
                 drawChart();
+
             });
+
 
             input.addEventListener("change", function () {
+
                 calculate();
+
                 rankStudents();
+
                 drawChart();
+
                 saveMark(input);
+
             });
 
+
             input.addEventListener("keydown", function (event) {
+
                 if (event.key !== "Enter") return;
 
                 event.preventDefault();
 
-                input.dispatchEvent(new Event("change"));
+                input.dispatchEvent(
+                    new Event("change")
+                );
 
                 const currentCell = input.closest("td");
+
                 const currentRow = input.closest("tr");
+
                 const cellIndex = currentCell.cellIndex;
 
                 let nextRow = currentRow.nextElementSibling;
 
                 while (nextRow) {
+
                     if (nextRow.classList.contains("student-row")) {
+
                         const nextInput = nextRow.cells[cellIndex]
-                            ? nextRow.cells[cellIndex].querySelector(".mark-input")
+                            ? nextRow.cells[cellIndex].querySelector(
+                                ".mark-input:not(:disabled)"
+                            )
                             : null;
 
                         if (nextInput && nextInput.value.trim() === "") {
+
                             nextInput.focus();
+
                             highlightRow(nextInput);
+
                             nextInput.select();
+
                             return;
                         }
                     }
+
                     nextRow = nextRow.nextElementSibling;
+
                 }
+
             });
+
         });
 
 
-        /* Refresh chart when theme changes */
+        /* -------------------------------------------------
+           THEME CHANGE
+        ------------------------------------------------- */
+
         const observer = new MutationObserver(function () {
+
             drawChart();
+
         });
 
         observer.observe(document.documentElement, {
+
             attributes: true,
             attributeFilter: ["data-theme"]
+
         });
 
         observer.observe(document.body, {
+
             attributes: true,
             attributeFilter: ["data-theme"]
+
         });
 
 
-        /* Initial calculations: important for existing saved marks */
+        /* -------------------------------------------------
+           INITIAL CALCULATIONS
+        ------------------------------------------------- */
+
         calculate();
+
         rankStudents();
+
         drawChart();
+
     });
+
 })();
 </script>
 

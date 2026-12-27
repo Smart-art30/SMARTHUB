@@ -1,0 +1,834 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Messages | SmartHub{% endblock %}
+
+{% block content %}
+
+<style>
+/* ============================================================
+   SMART HUB MESSAGES - THEME VARIABLES
+   ============================================================ */
+
+.messages-page {
+    --msg-bg: var(--bs-body-bg, #ffffff);
+    --msg-card-bg: var(--bs-tertiary-bg, #f8f9fc);
+    --msg-text: var(--bs-body-color, #212529);
+    --msg-muted: var(--bs-secondary-color, #6c757d);
+    --msg-border: var(--bs-border-color, #dee2e6);
+    --msg-hover: rgba(85, 70, 232, 0.06);
+    --msg-shadow: 0 5px 18px rgba(0, 0, 0, 0.07);
+    --msg-avatar-bg: linear-gradient(135deg, #5546e8, #7c6cff);
+    --msg-accent: #5546e8;
+    --msg-unread: #198754;
+    --msg-unread-bg: rgba(25, 135, 84, 0.07);
+    --msg-alert-bg: #cfe2ff;
+    --msg-alert-text: #084298;
+    --msg-alert-border: #b6d4fe;
+
+    max-width: 1100px;
+    margin: auto;
+    padding: 25px 15px;
+    color: var(--msg-text);
+    transition: background-color .2s ease, color .2s ease;
+}
+
+/* ============================================================
+   DARK MODE
+   ============================================================ */
+
+[data-bs-theme="dark"] .messages-page,
+.dark .messages-page,
+.dark-mode .messages-page,
+[data-theme="dark"] .messages-page {
+    --msg-bg: #14171d;
+    --msg-card-bg: #1c212a;
+    --msg-text: #e6e9ef;
+    --msg-muted: #9aa4b2;
+    --msg-border: rgba(255,255,255,.10);
+    --msg-hover: rgba(165,148,255,.10);
+    --msg-shadow: 0 5px 20px rgba(0,0,0,.25);
+    --msg-avatar-bg: linear-gradient(135deg, #6b5cff, #8a7cff);
+    --msg-accent: #a594ff;
+    --msg-unread: #36c98a;
+    --msg-unread-bg: rgba(54,201,138,.09);
+    --msg-alert-bg: #202e45;
+    --msg-alert-text: #d7e6ff;
+    --msg-alert-border: #344c70;
+}
+
+/* System dark mode fallback */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-bs-theme="light"]):not(.light):not(.light-mode)
+    .messages-page {
+        --msg-bg: #14171d;
+        --msg-card-bg: #1c212a;
+        --msg-text: #e6e9ef;
+        --msg-muted: #9aa4b2;
+        --msg-border: rgba(255,255,255,.10);
+        --msg-hover: rgba(165,148,255,.10);
+        --msg-shadow: 0 5px 20px rgba(0,0,0,.25);
+        --msg-avatar-bg: linear-gradient(135deg, #6b5cff, #8a7cff);
+        --msg-accent: #a594ff;
+        --msg-unread: #36c98a;
+        --msg-unread-bg: rgba(54,201,138,.09);
+        --msg-alert-bg: #202e45;
+        --msg-alert-text: #d7e6ff;
+        --msg-alert-border: #344c70;
+    }
+}
+
+/* ============================================================
+   PAGE HEADER
+   ============================================================ */
+
+.messages-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.messages-header h2 {
+    font-weight: 800;
+    margin-bottom: 5px;
+    color: var(--msg-text);
+}
+
+.messages-header p {
+    color: var(--msg-muted);
+}
+
+.messages-header .btn {
+    background: linear-gradient(135deg, #5546e8, #7c6cff);
+    border: none;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(85,70,232,.22);
+}
+
+.messages-header .btn:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+/* ============================================================
+   CONVERSATION CARDS
+   ============================================================ */
+
+.message-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px;
+    margin-bottom: 12px;
+    border-radius: 15px;
+    border: 1px solid var(--msg-border);
+    background: var(--msg-card-bg);
+    text-decoration: none;
+    color: var(--msg-text);
+    transition: transform .2s ease, box-shadow .2s ease,
+                background-color .2s ease, border-color .2s ease;
+    min-width: 0;
+}
+
+.message-card:hover,
+.message-card:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: var(--msg-shadow);
+    background: var(--msg-hover);
+    color: var(--msg-text);
+    outline: none;
+}
+
+.message-card.unread {
+    border-left: 4px solid var(--msg-unread);
+    background: var(--msg-unread-bg);
+}
+
+.message-card.unread:hover {
+    background: var(--msg-hover);
+}
+
+/* ============================================================
+   PROFILE AVATAR
+   ============================================================ */
+
+.message-avatar {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--msg-avatar-bg);
+    color: #ffffff;
+    font-size: 19px;
+    font-weight: 800;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.message-avatar-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 50%;
+}
+
+/* ============================================================
+   MESSAGE DETAILS
+   ============================================================ */
+
+.message-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.message-info h5 {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 5px;
+    color: var(--msg-text);
+    overflow-wrap: anywhere;
+}
+
+.message-info p {
+    color: var(--msg-muted);
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .9rem;
+}
+
+.message-info p strong {
+    color: var(--msg-text);
+}
+
+/* ============================================================
+   DATE AND UNREAD INDICATOR
+   ============================================================ */
+
+.message-date {
+    font-size: 12px;
+    color: var(--msg-muted);
+    white-space: nowrap;
+}
+
+.message-unread {
+    width: 10px;
+    height: 10px;
+    background: var(--msg-unread);
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 0 3px var(--msg-unread-bg);
+}
+
+.message-card .badge.bg-success {
+    background: var(--msg-unread) !important;
+    color: #ffffff;
+}
+
+/* ============================================================
+   CONVERSATION HEADING
+   ============================================================ */
+
+.conversation-heading {
+    color: var(--msg-text);
+}
+
+#unreadMessageCount {
+    font-weight: 700;
+}
+
+/* ============================================================
+   LIVE MESSAGE ALERT
+   ============================================================ */
+
+#messageAlert {
+    border-radius: 12px;
+    background: var(--msg-alert-bg);
+    color: var(--msg-alert-text);
+    border: 1px solid var(--msg-alert-border);
+}
+
+#messageAlert strong,
+#messageAlert span,
+#messageAlert .alert-link {
+    color: var(--msg-alert-text);
+}
+
+#messageAlertLink {
+    font-weight: 700;
+}
+
+#closeMessageAlert {
+    filter: none;
+}
+
+[data-bs-theme="dark"] #closeMessageAlert,
+.dark #closeMessageAlert,
+.dark-mode #closeMessageAlert,
+[data-theme="dark"] #closeMessageAlert {
+    filter: invert(1);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-bs-theme="light"]):not(.light):not(.light-mode)
+    #closeMessageAlert {
+        filter: invert(1);
+    }
+}
+
+/* ============================================================
+   EMPTY STATE
+   ============================================================ */
+
+.empty-messages {
+    padding: 65px 20px;
+    text-align: center;
+    border: 1px dashed var(--msg-border);
+    border-radius: 18px;
+    background: var(--msg-card-bg);
+    color: var(--msg-text);
+}
+
+.empty-messages h5 {
+    color: var(--msg-text);
+}
+
+.empty-messages p {
+    color: var(--msg-muted);
+}
+
+/* ============================================================
+   REFRESH STATUS
+   ============================================================ */
+
+#messageRefreshStatus {
+    color: var(--msg-muted);
+}
+
+/* ============================================================
+   TABLET RESPONSIVENESS
+   ============================================================ */
+
+@media (max-width: 768px) {
+    .messages-page {
+        padding: 20px 12px;
+    }
+
+    .message-card {
+        gap: 12px;
+        padding: 15px;
+    }
+
+    .messages-header {
+        align-items: flex-start;
+    }
+}
+
+/* ============================================================
+   MOBILE RESPONSIVENESS
+   ============================================================ */
+
+@media (max-width: 576px) {
+    .messages-page {
+        padding: 18px 10px;
+    }
+
+    .messages-header {
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .messages-header h2 {
+        font-size: 1.45rem;
+    }
+
+    .messages-header .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .message-card {
+        gap: 10px;
+        padding: 13px;
+        border-radius: 12px;
+    }
+
+    .message-avatar {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        font-size: 16px;
+    }
+
+    .message-info h5 {
+        font-size: 13px;
+    }
+
+    .message-info p {
+        font-size: 12px;
+        max-width: 100%;
+    }
+
+    .message-date {
+        font-size: 10px;
+    }
+
+    .message-card > .text-end {
+        flex-shrink: 0;
+    }
+
+    .empty-messages {
+        padding: 45px 15px;
+    }
+
+    #messageAlert {
+        font-size: 13px;
+    }
+
+    #messageAlertLink {
+        display: inline-block;
+        margin-top: 5px;
+    }
+}
+
+/* ============================================================
+   VERY SMALL SCREENS
+   ============================================================ */
+
+@media (max-width: 360px) {
+    .message-card {
+        gap: 8px;
+        padding: 10px;
+    }
+
+    .message-avatar {
+        width: 35px;
+        height: 35px;
+        min-width: 35px;
+    }
+
+    .message-info h5 {
+        font-size: 12px;
+    }
+
+    .message-date {
+        font-size: 9px;
+    }
+}
+
+/* Reduce motion for accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .message-card,
+    .messages-header .btn {
+        transition: none;
+    }
+
+    .message-card:hover {
+        transform: none;
+    }
+}
+</style>
+
+
+<div class="messages-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="messages-header">
+
+        <div>
+            <h2>
+                <i class="bi bi-chat-dots"></i>
+                Messages
+            </h2>
+
+            <p class="mb-0">
+                Communicate privately with your school.
+            </p>
+        </div>
+
+        <a href="{% url 'notifications:new_message' %}"
+           class="btn rounded-pill px-4">
+
+            <i class="bi bi-plus-lg"></i>
+            New Message
+
+        </a>
+
+    </div>
+
+
+    <!-- LIVE NEW MESSAGE ALERT -->
+
+    <div id="messageAlert"
+         class="alert d-none"
+         role="alert">
+
+        <i class="bi bi-bell-fill me-2"></i>
+
+        <strong>New message received!</strong>
+
+        <span id="messageAlertText"></span>
+
+        <a href="#"
+           id="messageAlertLink"
+           class="alert-link ms-2">
+
+            Open message
+
+        </a>
+
+        <button type="button"
+                class="btn-close float-end"
+                id="closeMessageAlert"
+                aria-label="Close">
+        </button>
+
+    </div>
+
+
+    <!-- CONVERSATION HEADING -->
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+
+        <span class="fw-bold conversation-heading">
+            Your conversations
+        </span>
+
+        <span class="badge bg-primary rounded-pill"
+              id="unreadMessageCount">
+
+            {{ unread_count }} unread
+
+        </span>
+
+    </div>
+
+
+    <!-- CONVERSATIONS -->
+
+    <div id="conversationList">
+
+        {% for conversation in conversations %}
+
+            {% with last_message=conversation.messages.last %}
+            {% with unread=conversation.messages.all %}
+
+                <a href="{% url 'notifications:conversation_detail' conversation.id %}#latest"
+                   class="message-card {% for message in unread %}{% if message.recipient_id == request.user.id and not message.read_at %}unread{% endif %}{% endfor %}">
+
+                    <!-- AVATAR -->
+
+                    <div class="message-avatar">
+
+                        {% if last_message and last_message.sender.profile_image %}
+
+                            <img
+                                src="{{ last_message.sender.profile_image.url }}"
+                                alt="{{ last_message.sender.username }}"
+                                class="message-avatar-image"
+                            >
+
+                        {% elif last_message %}
+
+                            {{ last_message.sender.first_name|default:last_message.sender.username|slice:":1"|upper }}
+
+                        {% else %}
+
+                            <i class="bi bi-person"></i>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- MESSAGE DETAILS -->
+
+                    <div class="message-info">
+
+                        <h5>
+
+                            {{ conversation.subject }}
+
+                            {% for message in unread %}
+
+                                {% if message.recipient_id == request.user.id and not message.read_at %}
+
+                                    <span class="badge bg-success ms-2">
+                                        New
+                                    </span>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                        </h5>
+
+                        {% if last_message %}
+
+                            <p>
+
+                                <strong>
+                                    {{ last_message.sender.first_name|default:last_message.sender.username }}:
+                                </strong>
+
+                                {{ last_message.body }}
+
+                            </p>
+
+                        {% else %}
+
+                            <p>No messages yet.</p>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- DATE AND UNREAD INDICATOR -->
+
+                    <div class="text-end">
+
+                        <div class="message-date mb-2">
+
+                            {{ conversation.updated_at|date:"d M, H:i" }}
+
+                        </div>
+
+                        {% for message in unread %}
+
+                            {% if message.recipient_id == request.user.id and not message.read_at %}
+
+                                <span class="message-unread"></span>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                    </div>
+
+                </a>
+
+            {% endwith %}
+            {% endwith %}
+
+        {% empty %}
+
+            <div class="empty-messages">
+
+                <i class="bi bi-chat-square-text display-3 text-secondary"></i>
+
+                <h5 class="mt-3 fw-bold">
+                    No conversations yet
+                </h5>
+
+                <p>
+                    Start a conversation with your school administrator or teacher.
+                </p>
+
+                <a href="{% url 'notifications:new_message' %}"
+                   class="btn btn-primary rounded-pill">
+
+                    <i class="bi bi-plus-lg"></i>
+                    Start a conversation
+
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- AUTOMATIC REFRESH STATUS -->
+
+    <div class="text-center mt-4">
+
+        <small id="messageRefreshStatus">
+            <i class="bi bi-arrow-repeat"></i>
+            Checking for new messages automatically
+        </small>
+
+    </div>
+
+</div>
+
+
+<!-- =============================================================
+     LIVE MESSAGE NOTIFICATION
+     ============================================================= -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const statusUrl =
+        "{% url 'notifications:message_notification_status' %}";
+
+    const countElement =
+        document.getElementById("unreadMessageCount");
+
+    const alertElement =
+        document.getElementById("messageAlert");
+
+    const alertText =
+        document.getElementById("messageAlertText");
+
+    const alertLink =
+        document.getElementById("messageAlertLink");
+
+    const closeAlert =
+        document.getElementById("closeMessageAlert");
+
+    const refreshStatus =
+        document.getElementById("messageRefreshStatus");
+
+    let knownMessageIds = new Set();
+    let firstCheck = true;
+    let checkingMessages = false;
+
+    closeAlert.addEventListener("click", function () {
+        alertElement.classList.add("d-none");
+    });
+
+
+    async function checkNewMessages() {
+
+        if (checkingMessages) return;
+
+        checkingMessages = true;
+
+        try {
+
+            const response = await fetch(statusUrl, {
+                method: "GET",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                credentials: "same-origin"
+            });
+
+            if (!response.ok) {
+                throw new Error("Unable to retrieve messages.");
+            }
+
+            const data = await response.json();
+
+
+            /* UPDATE UNREAD MESSAGE COUNT */
+
+            countElement.textContent =
+                data.unread_count + " unread";
+
+            if (data.unread_count > 0) {
+
+                countElement.classList.remove("bg-primary");
+                countElement.classList.add("bg-danger");
+
+            } else {
+
+                countElement.classList.remove("bg-danger");
+                countElement.classList.add("bg-primary");
+
+            }
+
+
+            /* DETECT NEW UNREAD MESSAGES */
+
+            for (const message of data.new_messages) {
+
+                if (!knownMessageIds.has(message.id)) {
+
+                    if (!firstCheck) {
+
+                        alertText.textContent =
+                            " From " + message.sender +
+                            ": " + message.body;
+
+                        alertLink.href = message.url;
+
+                        alertElement.classList.remove("d-none");
+
+
+                        /* BROWSER NOTIFICATION */
+
+                        if (
+                            "Notification" in window &&
+                            Notification.permission === "granted"
+                        ) {
+
+                            const notification = new Notification(
+                                "New SmartHub Message",
+                                {
+                                    body: "Message from " + message.sender,
+                                    tag: "smarthub-message-" + message.id
+                                }
+                            );
+
+                            notification.onclick = function () {
+
+                                window.focus();
+
+                                window.location.href = message.url;
+
+                            };
+
+                        }
+
+                    }
+
+                    knownMessageIds.add(message.id);
+
+                }
+
+            }
+
+            firstCheck = false;
+
+            refreshStatus.innerHTML =
+                '<i class="bi bi-check-circle text-success"></i> ' +
+                'Last checked: ' + new Date().toLocaleTimeString();
+
+        } catch (error) {
+
+            console.error("Message notification error:", error);
+
+            refreshStatus.innerHTML =
+                '<i class="bi bi-exclamation-circle text-warning"></i> ' +
+                'Unable to check messages. Retrying shortly.';
+
+        } finally {
+
+            checkingMessages = false;
+
+        }
+
+    }
+
+
+    /* CHECK WHEN PAGE OPENS */
+
+    checkNewMessages();
+
+
+    /* CHECK EVERY 10 SECONDS */
+
+    setInterval(function () {
+
+        if (!document.hidden) {
+            checkNewMessages();
+        }
+
+    }, 10000);
+
+});
+</script>
+
+{% endblock %}

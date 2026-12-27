@@ -8,6 +8,8 @@ from django.views.decorators.http import require_POST
 from academics.models import StudentMark
 from attendance.models import StudentAttendance
 from .forms import UserRegistrationForm
+from django.contrib.auth import get_user_model
+from django.shortcuts import get_object_or_404
 
 
 # =========================================================
@@ -88,7 +90,7 @@ def register_view(request):
 
     if request.method == "POST":
 
-        form = UserRegistrationForm(request.POST)
+        form = UserRegistrationForm(request.POST, request.FILES)
 
         if form.is_valid():
 
@@ -241,3 +243,34 @@ def student_attendance_summary(student):
         "absent": absent,
         "late": late,
     }
+# =========================================================
+# USER PROFILE
+# =========================================================
+# =========================================================
+# USER PROFILE
+# =========================================================
+
+from django.contrib.auth import get_user_model
+from django.shortcuts import get_object_or_404
+
+
+@login_required
+def user_profile(request, username):
+
+    User = get_user_model()
+
+    profile_user = get_object_or_404(
+        User,
+        username=username
+    )
+
+    context = {
+        "profile_user": profile_user,
+        "is_own_profile": request.user == profile_user,
+    }
+
+    return render(
+        request,
+        "user_profile.html",
+        context
+    )

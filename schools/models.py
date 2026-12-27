@@ -1,5 +1,5 @@
 from django.db import models
-
+from django.db.models import Q
 
        
 class SubscriptionPlan(models.Model):
@@ -29,23 +29,37 @@ class School(models.Model):
 
 
 
-
 class SchoolClass(models.Model):
-    school = models.ForeignKey('School', on_delete=models.CASCADE)
+    school = models.ForeignKey(
+        'School', on_delete=models.CASCADE, related_name='classes'
+    )
     name = models.CharField(max_length=50)
     stream = models.CharField(max_length=100)
     section = models.CharField(max_length=10, blank=True, null=True)
-
     class_teacher = models.ForeignKey(
         'teachers.Teacher',
         on_delete=models.PROTECT,
-        related_name='class_teacher_for',
+        related_name='classes_led',
         null=True,
-        blank=True
+        blank=True,
     )
-
     subjects = models.ManyToManyField('academics.Subject', blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        ordering = ['school', 'name', 'stream', 'section']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['school', 'name', 'stream', 'section'],
+                name='unique_class_per_school',
+            ),
+            models.UniqueConstraint(
+                fields=['class_teacher'],
+                condition=Q(class_teacher__isnull=False),
+                name='one_main_class_per_teacher',
+            ),
+        ]
+
     def __str__(self):
-        return f'{self.name}{self.section} {self.stream} ({self.school.name})'
+        section = self.section or ''
+        return f'{self.name}{section} {self.stream} ({self.school.name})'.strip()

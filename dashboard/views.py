@@ -1,23 +1,33 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
-from django.db.models import Sum, Count
+from django.db.models import Sum, Count, Q
 from django.core.exceptions import PermissionDenied
+from django.db.models import Q
+from django.utils import timezone
+from notifications.models import Notification
+from academics.models import (
+    StudentMark,
+    Exam,
+    Subject,
+    AcademicTerm,
+)
 
-from academics.models import StudentMark, Exam, Subject, AcademicTerm
 from attendance.models import (
     StudentAttendance,
     TeacherAttendance,
-    SchoolClass,
 )
+from django.db.models import Q
+from django.utils import timezone
+
+from notifications.models import NotificationRecipient
 from finance.models import Invoice, Payment
 from notifications.models import Notification
-from schools.models import School
+from schools.models import School, SchoolClass
 from students.models import Student, Parent
 from teachers.models import Teacher, TeacherSubjectAssignment
 
 from accounts.decorators import role_required
-
 
 User = get_user_model()
 
@@ -273,10 +283,14 @@ def schooladmin_dashboard(request):
 # TEACHER DASHBOARD
 # ============================================================
 
+
+
 @login_required
 @role_required("teacher")
 def teacher_dashboard(request):
-
+    # --------------------------------------------------------
+    # CHECK TEACHER PROFILE
+    # --------------------------------------------------------
     teacher = getattr(request.user, "teacher", None)
 
     if teacher is None:
@@ -291,76 +305,163 @@ def teacher_dashboard(request):
             },
         )
 
-    active_term = (
-        AcademicTerm.objects
-        .filter(is_active=True)
+    now = timezone.now()
+
+    # --------------------------------------------------------
+    # LATEST ACADEMIC TERM
+    # --------------------------------------------------------
+    latest_exam = (
+        Exam.objects
+        .filter(school=teacher.school)
+        .select_related("term")
+        .order_by("-year", "-created_at")
         .first()
     )
 
+    active_term = None
+
+    if latest_exam and latest_exam.term:
+        active_term = latest_exam.term
+    else:
+        term_qs = Term.objects.filter(school=teacher.school)
+
+        active_term = (
+            term_qs.filter(is_active=True)
+            .order_by("-year", "-created_at")
+            .first()
+            or term_qs.order_by("-year", "-created_at").first()
+        )
+
+    # --------------------------------------------------------
+    # SUBJECT ASSIGNMENTS
+    # --------------------------------------------------------
     assignments = (
         TeacherSubjectAssignment.objects
-        .filter(teacher=teacher)
-        .select_related(
-            "school_class",
-            "subject",
+        .filter(
+            teacher=teacher,
+            school_class__school=teacher.school,
+            subject__school=teacher.school,
         )
-        .annotate(
-            student_count=Count(
-                "school_class__student",
-                distinct=True,
-            )
-        )
+        .select_related("school_class", "subject")
         .order_by(
             "school_class__name",
+            "school_class__stream",
             "subject__name",
         )
     )
 
-    # Group assignments by class
-    classes_dict = {}
+    # --------------------------------------------------------
+    # GET ALL CLASSES
+    # --------------------------------------------------------
+    assigned_class_ids = assignments.values_list(
+        "school_class_id",
+        flat=True,
+    )
 
-    for assignment in assignments:
+    classes_queryset = (
+        SchoolClass.objects
+        .filter(school=teacher.school)
+        .filter(
+            Q(class_teacher=teacher)
+            | Q(id__in=assigned_class_ids)
+        )
+        .annotate(
+            student_count=Count("student", distinct=True)
+        )
+        .order_by("name", "section", "stream")
+    )
 
-        class_id = assignment.school_class_id
+    classes = [
+        {
+            "class": school_class,
+            "student_count": school_class.student_count,
+            "is_class_teacher": (
+                school_class.class_teacher_id == teacher.id
+            ),
+        }
+        for school_class in classes_queryset
+    ]
 
-        if class_id not in classes_dict:
+    # --------------------------------------------------------
+    # OVERALL TEACHER ROLE
+    # --------------------------------------------------------
+    is_class_teacher = SchoolClass.objects.filter(
+        school=teacher.school,
+        class_teacher=teacher,
+    ).exists()
 
-            classes_dict[class_id] = {
-                "class": assignment.school_class,
-                "student_count": assignment.student_count,
-            }
-
-    classes = list(classes_dict.values())
-
+    # --------------------------------------------------------
+    # DASHBOARD STATISTICS
+    # --------------------------------------------------------
     total_classes = len(classes)
 
     total_subjects = (
-        assignments
-        .values("subject")
+        assignments.values("subject_id")
         .distinct()
         .count()
     )
 
     workload = assignments.count()
 
-    notifications = (
-        Notification.objects
+    # --------------------------------------------------------
+    # NOTIFICATIONS
+    # NotificationRecipient is the source of truth.
+    #
+    # read_at = None       -> Unread
+    # read_at has a date   -> Read
+    # --------------------------------------------------------
+    notification_recipients = (
+        NotificationRecipient.objects
         .filter(
             user=request.user,
-            school=teacher.school,
+            notification__school=teacher.school,
+            notification__channel="in_app",
+            notification__status="sent",
         )
-        .order_by("-created_at")[:5]
+        .filter(
+            Q(notification__scheduled_for__isnull=True)
+            | Q(notification__scheduled_for__lte=now)
+        )
+        .select_related("notification")
+        .order_by(
+            "-notification__sent_at",
+            "-created_at",
+        )
     )
 
+    # Count unread notifications using read_at.
+    unread_notifications_count = (
+        notification_recipients
+        .filter(read_at__isnull=True)
+        .count()
+    )
+
+    # Latest six notifications for the navbar dropdown.
+    recent_notifications = notification_recipients[:6]
+
+    # --------------------------------------------------------
+    # DASHBOARD CONTEXT
+    # --------------------------------------------------------
     context = {
         "teacher": teacher,
         "assignments": assignments,
         "classes": classes,
-        "notifications": notifications,
+
+        # Notification data
+        "notifications": recent_notifications,
+        "unread_notifications_count": unread_notifications_count,
+
+        # Academic information
         "active_term": active_term,
+        "latest_exam": latest_exam,
+
+        # Statistics
         "total_classes": total_classes,
         "total_subjects": total_subjects,
         "workload": workload,
+
+        # Permissions / role information
+        "is_class_teacher": is_class_teacher,
     }
 
     return render(
