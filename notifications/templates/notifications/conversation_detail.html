@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}{{ conversation.subject }} | SmartHub{% endblock %}
@@ -5,919 +6,990 @@
 {% block content %}
 
 <style>
-    /* ============================================================
-       THEME TOKENS
-       ============================================================ */
+/* =========================================================
+   SMARTHUB MESSAGING — CLASSIC RESPONSIVE INTERFACE
+   ========================================================= */
 
-    :root {
-        --chat-surface: #ffffff;
-        --chat-body-bg: #f4f6fb;
-        --chat-border: rgba(0, 0, 0, 0.07);
-        --chat-shadow: 0 10px 40px rgba(20, 20, 50, 0.08);
+:root {
+    --chat-bg: #f3f5fa;
+    --chat-surface: #ffffff;
+    --chat-border: #e8eaf0;
+    --chat-text: #202536;
+    --chat-muted: #8a91a2;
 
-        --chat-header-bg: #ffffff;
-        --chat-header-name: #1c1f2b;
-        --chat-header-sub: #6b7280;
+    --chat-primary: #5546e8;
+    --chat-primary-light: #796aff;
 
-        --chat-avatar-bg: linear-gradient(135deg, #5546e8, #7c6cff);
-        --chat-avatar-color: #ffffff;
+    --chat-mine: linear-gradient(135deg, #5546e8, #7163f5);
+    --chat-mine-text: #ffffff;
 
-        --chat-bubble-mine-bg: linear-gradient(135deg, #5546e8, #6b5cff);
-        --chat-bubble-mine-color: #ffffff;
-        --chat-bubble-mine-shadow: 0 4px 14px rgba(85, 70, 232, 0.30);
+    --chat-theirs: #ffffff;
+    --chat-theirs-text: #252a38;
 
-        --chat-bubble-theirs-bg: #ffffff;
-        --chat-bubble-theirs-color: #1c1f2b;
-        --chat-bubble-theirs-shadow: 0 2px 10px rgba(20, 20, 50, 0.07);
+    --chat-input-bg: #f5f6fa;
+    --chat-input-border: #e5e7ef;
 
-        --chat-sender: #6b7280;
-        --chat-time-theirs: #9aa0ab;
+    --chat-shadow: 0 8px 35px rgba(25,35,70,.08);
 
-        --chat-day-divider-bg: rgba(0, 0, 0, 0.04);
-        --chat-day-divider-color: #6b7280;
+    --chat-typing-bg: #ffffff;
+    --chat-typing-text: #737b8c;
 
-        --chat-compose-bg: #ffffff;
-        --chat-input-bg: #f4f6fb;
-        --chat-input-border: rgba(0, 0, 0, 0.08);
-        --chat-input-color: #1c1f2b;
-        --chat-input-placeholder: #9aa0ab;
+    --chat-danger: #dc3545;
+}
 
-        --chat-send-from: #5546e8;
-        --chat-send-to: #7c6cff;
-        --chat-send-shadow: 0 4px 14px rgba(85, 70, 232, 0.35);
+/* DARK MODE */
 
-        --chat-back-bg: #f4f6fb;
-        --chat-back-color: #1c1f2b;
-        --chat-empty: #9aa0ab;
+[data-bs-theme="dark"],
+.dark,
+.dark-mode,
+[data-theme="dark"] {
+    --chat-bg: #0e1117;
+    --chat-surface: #151a23;
+    --chat-border: #282e3a;
+    --chat-text: #edf0f6;
+    --chat-muted: #9199aa;
 
-        --chat-failed-color: #dc3545;
+    --chat-theirs: #222936;
+    --chat-theirs-text: #edf0f6;
 
-        --chat-typing-bg: #ffffff;
-        --chat-typing-color: #6b7280;
-        --chat-typing-dot: #9aa0ab;
+    --chat-input-bg: #202733;
+    --chat-input-border: #303948;
 
-        --emoji-panel-bg: #ffffff;
-        --emoji-panel-border: rgba(0, 0, 0, 0.08);
-        --emoji-panel-shadow: 0 12px 40px rgba(20, 20, 50, 0.15);
-        --emoji-item-hover: #f4f6fb;
+    --chat-shadow: 0 8px 35px rgba(0,0,0,.3);
 
-        --profile-link-hover: #5546e8;
-        --profile-link-bg-hover: rgba(85, 70, 232, 0.08);
+    --chat-typing-bg: #222936;
+    --chat-typing-text: #b2bac9;
+}
 
-        --chat-read-receipt-color: #2196f3;
+@media (prefers-color-scheme: dark) {
+    :root:not([data-bs-theme="light"]):not(.light):not(.light-mode) {
+        --chat-bg: #0e1117;
+        --chat-surface: #151a23;
+        --chat-border: #282e3a;
+        --chat-text: #edf0f6;
+        --chat-muted: #9199aa;
+        --chat-theirs: #222936;
+        --chat-theirs-text: #edf0f6;
+        --chat-input-bg: #202733;
+        --chat-input-border: #303948;
+        --chat-shadow: 0 8px 35px rgba(0,0,0,.3);
+        --chat-typing-bg: #222936;
+        --chat-typing-text: #b2bac9;
+    }
+}
+
+/* =========================================================
+   MAIN LAYOUT
+   ========================================================= */
+
+.chat-page {
+    width: 100%;
+    padding: 12px 15px;
+}
+
+.chat-container {
+    max-width: 950px;
+    width: 100%;
+    height: calc(100vh - 105px);
+    height: calc(100dvh - 105px);
+    min-height: 430px;
+    max-height: 900px;
+
+    margin: 12px auto;
+
+    display: flex;
+    flex-direction: column;
+
+    background: var(--chat-surface);
+
+    border: 1px solid var(--chat-border);
+    border-radius: 18px;
+
+    overflow: hidden;
+
+    box-shadow: var(--chat-shadow);
+
+    color: var(--chat-text);
+}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+.chat-header {
+    min-height: 76px;
+
+    padding: 13px 20px;
+
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    flex-shrink: 0;
+
+    background: var(--chat-surface);
+
+    border-bottom: 1px solid var(--chat-border);
+
+    position: relative;
+    z-index: 5;
+}
+
+.chat-back {
+    width: 40px;
+    height: 40px;
+
+    flex-shrink: 0;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 12px;
+
+    background: var(--chat-bg);
+    color: var(--chat-text);
+
+    text-decoration: none;
+    font-size: 17px;
+
+    transition: .2s ease;
+}
+
+.chat-back:hover {
+    background: var(--chat-primary);
+    color: white;
+}
+
+.chat-header-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    flex: 1;
+    min-width: 0;
+
+    text-decoration: none;
+    color: inherit;
+
+    border-radius: 12px;
+}
+
+.chat-header-profile:hover {
+    color: inherit;
+}
+
+.chat-avatar {
+    width: 45px;
+    height: 45px;
+
+    flex-shrink: 0;
+
+    display: grid;
+    place-items: center;
+
+    overflow: hidden;
+
+    border-radius: 50%;
+
+    background: linear-gradient(135deg,#5546e8,#958aff);
+    color: white;
+
+    font-weight: 800;
+    font-size: 18px;
+}
+
+.chat-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.chat-header-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.chat-header-name {
+    margin: 0;
+
+    font-size: 15px;
+    font-weight: 750;
+
+    color: var(--chat-text);
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.chat-header-sub {
+    margin-top: 3px;
+
+    color: var(--chat-muted);
+    font-size: 12px;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.chat-header-chevron {
+    color: var(--chat-muted);
+    font-size: 13px;
+}
+
+/* =========================================================
+   MESSAGE AREA
+   ========================================================= */
+
+.chat-body {
+    flex: 1 1 0;
+    min-height: 0;
+
+    padding: 22px 24px 12px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    background: var(--chat-bg);
+
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+
+    scroll-behavior: smooth;
+}
+
+.chat-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.chat-body::-webkit-scrollbar-thumb {
+    background: var(--chat-border);
+    border-radius: 20px;
+}
+
+.chat-day-divider {
+    align-self: center;
+
+    margin: 15px 0 10px;
+
+    padding: 6px 13px;
+
+    border-radius: 20px;
+
+    background: var(--chat-surface);
+    border: 1px solid var(--chat-border);
+
+    color: var(--chat-muted);
+
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.chat-row {
+    max-width: 75%;
+
+    display: flex;
+    flex-direction: column;
+
+    animation: chatEnter .2s ease;
+}
+
+.chat-row.mine {
+    align-self: flex-end;
+    align-items: flex-end;
+}
+
+.chat-row.theirs {
+    align-self: flex-start;
+    align-items: flex-start;
+}
+
+.chat-row.group-start {
+    margin-top: 12px;
+}
+
+.chat-sender {
+    display: none;
+
+    align-items: center;
+    gap: 6px;
+
+    margin: 0 4px 5px;
+
+    color: var(--chat-muted);
+
+    font-size: 11px;
+    font-weight: 700;
+
+    text-decoration: none;
+}
+
+.chat-row.group-start.theirs .chat-sender {
+    display: inline-flex;
+}
+
+.chat-sender:hover {
+    color: var(--chat-primary);
+}
+
+.chat-sender-mini-avatar {
+    width: 20px;
+    height: 20px;
+
+    display: grid;
+    place-items: center;
+
+    overflow: hidden;
+
+    border-radius: 50%;
+
+    background: linear-gradient(135deg,#5546e8,#958aff);
+    color: white;
+
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.chat-sender-mini-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.chat-bubble {
+    padding: 11px 15px;
+
+    border-radius: 17px;
+
+    font-size: 14px;
+    line-height: 1.55;
+
+    overflow-wrap: anywhere;
+    word-break: break-word;
+
+    transition: opacity .2s ease;
+}
+
+.chat-row.mine .chat-bubble {
+    background: var(--chat-mine);
+    color: var(--chat-mine-text);
+
+    border-bottom-right-radius: 5px;
+
+    box-shadow: 0 3px 10px rgba(85,70,232,.18);
+}
+
+.chat-row.theirs .chat-bubble {
+    background: var(--chat-theirs);
+    color: var(--chat-theirs-text);
+
+    border: 1px solid var(--chat-border);
+
+    border-bottom-left-radius: 5px;
+}
+
+.chat-row.mine:not(.group-start) .chat-bubble {
+    border-top-right-radius: 5px;
+}
+
+.chat-row.theirs:not(.group-start) .chat-bubble {
+    border-top-left-radius: 5px;
+}
+
+/* MESSAGE TIME */
+
+.chat-time {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    margin-top: 4px;
+    padding: 0 4px;
+
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.chat-row.mine .chat-time {
+    color: var(--chat-muted);
+}
+
+.chat-row.theirs .chat-time {
+    color: var(--chat-muted);
+}
+
+.chat-read-receipt {
+    display: inline-flex !important;
+
+    align-items: center;
+
+    color: #2196f3 !important;
+
+    font-family: Arial,sans-serif !important;
+    font-size: 15px !important;
+    font-weight: 900 !important;
+
+    letter-spacing: -4px;
+    padding-right: 4px;
+    margin-left: 3px;
+
+    line-height: 1;
+
+    white-space: nowrap;
+}
+
+.chat-empty {
+    margin: auto;
+
+    text-align: center;
+
+    color: var(--chat-muted);
+
+    font-size: 14px;
+}
+
+/* FAILED MESSAGES */
+
+.chat-row.is-sending .chat-bubble {
+    opacity: .65;
+}
+
+.chat-row.is-failed .chat-bubble {
+    outline: 2px solid var(--chat-danger);
+    cursor: pointer;
+}
+
+.chat-row.is-failed .chat-time::after {
+    content: "Not sent — tap to retry";
+
+    color: var(--chat-danger);
+
+    font-weight: 700;
+    margin-left: 5px;
+}
+
+/* =========================================================
+   DEDICATED TYPING INDICATOR AREA
+   IMPORTANT: OUTSIDE CHAT BODY
+   ========================================================= */
+
+.chat-typing-strip {
+    display: none;
+
+    flex-shrink: 0;
+
+    min-height: 0;
+
+    padding: 0 20px;
+
+    background: var(--chat-surface);
+
+    border-top: 1px solid var(--chat-border);
+
+    position: relative;
+    z-index: 10;
+}
+
+.chat-typing-strip.is-visible {
+    display: flex;
+    align-items: center;
+
+    min-height: 43px;
+}
+
+.chat-typing {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    max-width: 100%;
+}
+
+.chat-typing-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+
+    padding: 8px 11px;
+
+    border-radius: 15px;
+
+    background: var(--chat-bg);
+    border: 1px solid var(--chat-border);
+}
+
+.chat-typing-dots span {
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+
+    background: var(--chat-primary);
+
+    animation: typingBounce 1.3s infinite ease-in-out;
+}
+
+.chat-typing-dots span:nth-child(2) {
+    animation-delay: .15s;
+}
+
+.chat-typing-dots span:nth-child(3) {
+    animation-delay: .3s;
+}
+
+.chat-typing-label {
+    font-size: 12px;
+    font-weight: 600;
+
+    color: var(--chat-typing-text);
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@keyframes typingBounce {
+    0%, 80%, 100% {
+        transform: translateY(0);
+        opacity: .5;
     }
 
+    40% {
+        transform: translateY(-4px);
+        opacity: 1;
+    }
+}
 
-    /* ============================================================
-       DARK MODE
-       ============================================================ */
+/* =========================================================
+   MESSAGE COMPOSER
+   ========================================================= */
 
-    [data-bs-theme="dark"],
-    .dark,
-    .dark-mode,
-    [data-theme="dark"] {
+.chat-compose {
+    flex-shrink: 0;
 
-        --chat-surface: #14171d;
-        --chat-body-bg: #0e1116;
-        --chat-border: rgba(255, 255, 255, 0.07);
-        --chat-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+    position: relative;
+    z-index: 20;
 
-        --chat-header-bg: #14171d;
-        --chat-header-name: #f1f3f5;
-        --chat-header-sub: #8b949e;
+    padding: 13px 18px;
 
-        --chat-avatar-bg: linear-gradient(135deg, #6b5cff, #8a7cff);
-        --chat-avatar-color: #ffffff;
+    background: var(--chat-surface);
 
-        --chat-bubble-mine-bg: linear-gradient(135deg, #5546e8, #7c6cff);
-        --chat-bubble-mine-color: #ffffff;
-        --chat-bubble-mine-shadow: 0 4px 16px rgba(85, 70, 232, 0.45);
+    border-top: 1px solid var(--chat-border);
 
-        --chat-bubble-theirs-bg: #1c212a;
-        --chat-bubble-theirs-color: #e6e9ef;
-        --chat-bubble-theirs-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    padding-bottom: max(13px, env(safe-area-inset-bottom));
+}
 
-        --chat-sender: #8b949e;
-        --chat-time-theirs: #6e7781;
+.chat-compose-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+}
 
-        --chat-day-divider-bg: rgba(255, 255, 255, 0.06);
-        --chat-day-divider-color: #8b949e;
+.chat-input-wrap {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+}
 
-        --chat-compose-bg: #14171d;
-        --chat-input-bg: #1c212a;
-        --chat-input-border: rgba(255, 255, 255, 0.08);
-        --chat-input-color: #e6e9ef;
-        --chat-input-placeholder: #6e7781;
+.chat-input {
+    display: block;
 
-        --chat-send-from: #6b5cff;
-        --chat-send-to: #8a7cff;
-        --chat-send-shadow: 0 4px 16px rgba(107, 92, 255, 0.50);
+    width: 100%;
 
-        --chat-back-bg: #1c212a;
-        --chat-back-color: #e6e9ef;
-        --chat-empty: #6e7781;
+    min-height: 46px;
+    max-height: 125px;
 
-        --chat-failed-color: #ff8a95;
+    resize: none;
 
-        --chat-typing-bg: #1c212a;
-        --chat-typing-color: #8b949e;
-        --chat-typing-dot: #6e7781;
+    padding: 12px 45px 12px 16px;
 
-        --emoji-panel-bg: #1c212a;
-        --emoji-panel-border: rgba(255, 255, 255, 0.08);
-        --emoji-panel-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
-        --emoji-item-hover: #252b36;
+    border: 1px solid var(--chat-input-border);
+    border-radius: 24px;
 
-        --profile-link-hover: #a594ff;
-        --profile-link-bg-hover: rgba(165, 148, 255, 0.12);
+    outline: none;
 
-        --chat-read-receipt-color: #ffffff;
+    background: var(--chat-input-bg);
+    color: var(--chat-text);
+
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.45;
+
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.chat-input::placeholder {
+    color: var(--chat-muted);
+}
+
+.chat-input:focus {
+    border-color: var(--chat-primary);
+
+    box-shadow: 0 0 0 3px rgba(85,70,232,.12);
+}
+
+.chat-emoji-toggle {
+    position: absolute;
+
+    right: 10px;
+    bottom: 8px;
+
+    width: 30px;
+    height: 30px;
+
+    display: grid;
+    place-items: center;
+
+    border: none;
+    border-radius: 50%;
+
+    background: transparent;
+
+    color: var(--chat-muted);
+
+    font-size: 19px;
+
+    cursor: pointer;
+}
+
+.chat-emoji-toggle:hover {
+    color: var(--chat-primary);
+}
+
+.chat-send {
+    width: 46px;
+    height: 46px;
+
+    flex-shrink: 0;
+
+    display: grid;
+    place-items: center;
+
+    border: none;
+    border-radius: 50%;
+
+    background: linear-gradient(135deg,#5546e8,#8275ff);
+
+    color: white;
+
+    font-size: 16px;
+
+    box-shadow: 0 4px 12px rgba(85,70,232,.25);
+
+    cursor: pointer;
+
+    transition: .2s ease;
+}
+
+.chat-send:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+.chat-send:active:not(:disabled) {
+    transform: scale(.95);
+}
+
+.chat-send:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* =========================================================
+   EMOJI PICKER
+   ========================================================= */
+
+.emoji-panel {
+    display: none;
+
+    position: absolute;
+
+    bottom: calc(100% + 10px);
+    right: 15px;
+
+    width: 300px;
+    max-width: calc(100vw - 30px);
+
+    padding: 12px;
+
+    background: var(--chat-surface);
+
+    border: 1px solid var(--chat-border);
+    border-radius: 17px;
+
+    box-shadow: var(--chat-shadow);
+
+    z-index: 100;
+}
+
+.emoji-panel.is-open {
+    display: block;
+    animation: emojiPop .15s ease;
+}
+
+.emoji-panel-grid {
+    display: grid;
+    grid-template-columns: repeat(8,1fr);
+    gap: 4px;
+
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.emoji-item {
+    border: none;
+    border-radius: 8px;
+
+    background: transparent;
+
+    padding: 5px;
+
+    font-size: 21px;
+
+    cursor: pointer;
+}
+
+.emoji-item:hover {
+    background: var(--chat-bg);
+}
+
+@keyframes emojiPop {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
     }
 
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
 
-    /* ============================================================
-       SYSTEM DARK MODE
-       ============================================================ */
+/* =========================================================
+   ANIMATIONS & ACCESSIBILITY
+   ========================================================= */
 
-    @media (prefers-color-scheme: dark) {
-
-        :root:not([data-bs-theme="light"]):not(.light):not(.light-mode) {
-
-            --chat-surface: #14171d;
-            --chat-body-bg: #0e1116;
-            --chat-border: rgba(255, 255, 255, 0.07);
-            --chat-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
-
-            --chat-header-bg: #14171d;
-            --chat-header-name: #f1f3f5;
-            --chat-header-sub: #8b949e;
-
-            --chat-avatar-bg: linear-gradient(135deg, #6b5cff, #8a7cff);
-            --chat-avatar-color: #ffffff;
-
-            --chat-bubble-mine-bg: linear-gradient(135deg, #5546e8, #7c6cff);
-            --chat-bubble-mine-color: #ffffff;
-            --chat-bubble-mine-shadow: 0 4px 16px rgba(85, 70, 232, 0.45);
-
-            --chat-bubble-theirs-bg: #1c212a;
-            --chat-bubble-theirs-color: #e6e9ef;
-            --chat-bubble-theirs-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
-
-            --chat-sender: #8b949e;
-            --chat-time-theirs: #6e7781;
-
-            --chat-day-divider-bg: rgba(255, 255, 255, 0.06);
-            --chat-day-divider-color: #8b949e;
-
-            --chat-compose-bg: #14171d;
-            --chat-input-bg: #1c212a;
-            --chat-input-border: rgba(255, 255, 255, 0.08);
-            --chat-input-color: #e6e9ef;
-            --chat-input-placeholder: #6e7781;
-
-            --chat-send-from: #6b5cff;
-            --chat-send-to: #8a7cff;
-            --chat-send-shadow: 0 4px 16px rgba(107, 92, 255, 0.50);
-
-            --chat-back-bg: #1c212a;
-            --chat-back-color: #e6e9ef;
-            --chat-empty: #6e7781;
-
-            --chat-failed-color: #ff8a95;
-
-            --chat-typing-bg: #1c212a;
-            --chat-typing-color: #8b949e;
-            --chat-typing-dot: #6e7781;
-
-            --emoji-panel-bg: #1c212a;
-            --emoji-panel-border: rgba(255, 255, 255, 0.08);
-            --emoji-panel-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
-            --emoji-item-hover: #252b36;
-
-            --profile-link-hover: #a594ff;
-            --profile-link-bg-hover: rgba(165, 148, 255, 0.12);
-
-            --chat-read-receipt-color: #ffffff;
-        }
+@keyframes chatEnter {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
     }
 
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
 
-    /* ============================================================
-       LAYOUT
-       ============================================================ */
+.sr-only-live {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    padding: 0;
+    margin: -1px;
+
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+
+    white-space: nowrap;
+    border: 0;
+}
+
+/* =========================================================
+   MOBILE RESPONSIVENESS
+   ========================================================= */
+
+@media (max-width: 576px) {
+
+    .chat-page {
+        padding: 0;
+    }
 
     .chat-container {
-        max-width: 900px;
-        margin: 28px auto;
-        border-radius: 22px;
-        overflow: hidden;
-        background: var(--chat-surface);
-        border: 1px solid var(--chat-border);
-        box-shadow: var(--chat-shadow);
-        display: flex;
-        flex-direction: column;
-        height: calc(100vh - 120px);
-        min-height: 560px;
-        max-height: 820px;
-    }
-
-    .chat-header {
-        padding: 16px 20px;
-        background: var(--chat-header-bg);
-        border-bottom: 1px solid var(--chat-border);
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        flex-shrink: 0;
-    }
-
-    .chat-back {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        background: var(--chat-back-bg);
-        color: var(--chat-back-color);
-        display: grid;
-        place-items: center;
-        text-decoration: none;
-        font-size: 1.05rem;
-        transition: transform 0.2s ease, background 0.2s ease;
-        border: none;
-        flex-shrink: 0;
-    }
-
-    .chat-back:hover {
-        transform: translateX(-2px);
-        color: var(--chat-back-color);
-    }
-
-    .chat-header-profile {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        text-decoration: none;
-        color: inherit;
-        min-width: 0;
-        flex: 1;
-        padding: 4px 8px 4px 4px;
-        margin-left: -4px;
-        border-radius: 14px;
-        transition: background 0.2s ease;
-    }
-
-    .chat-header-profile:hover,
-    .chat-header-profile:focus-visible {
-        background: var(--profile-link-bg-hover);
-        color: inherit;
-        outline: none;
-    }
-
-    .chat-header-profile:hover .chat-avatar,
-    .chat-header-profile:focus-visible .chat-avatar {
-        transform: scale(1.04);
-        box-shadow: 0 6px 18px rgba(85, 70, 232, 0.45);
-    }
-
-    .chat-header-profile:hover .chat-header-name,
-    .chat-header-profile:focus-visible .chat-header-name {
-        color: var(--profile-link-hover);
-    }
-
-    .chat-avatar {
-        width: 46px;
-        height: 46px;
-        border-radius: 50%;
-        display: grid;
-        place-items: center;
-        background: var(--chat-avatar-bg);
-        color: var(--chat-avatar-color);
-        font-weight: 800;
-        font-size: 18px;
-        flex-shrink: 0;
-        box-shadow: 0 4px 12px rgba(85, 70, 232, 0.35);
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-        overflow: hidden;
-    }
-
-    .chat-avatar img {
         width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-    }
+        max-width: 100%;
 
-    .chat-header-info {
-        min-width: 0;
-        flex: 1;
-    }
+        height: calc(var(--chat-viewport-height, 100dvh) - 56px);
 
-    .chat-header-name {
-        font-size: 1rem;
-        font-weight: 700;
-        color: var(--chat-header-name);
-        margin: 0;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        transition: color 0.2s ease;
-    }
-
-    .chat-header-sub {
-        font-size: 0.8rem;
-        color: var(--chat-header-sub);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    .chat-header-chevron {
-        color: var(--chat-header-sub);
-        font-size: 0.85rem;
-        opacity: 0;
-        transform: translateX(-4px);
-        transition: opacity 0.2s ease, transform 0.2s ease;
-        flex-shrink: 0;
-    }
-
-    .chat-header-profile:hover .chat-header-chevron,
-    .chat-header-profile:focus-visible .chat-header-chevron {
-        opacity: 1;
-        transform: translateX(0);
-    }
-
-
-    /* ============================================================
-       CHAT BODY
-       ============================================================ */
-
-    .chat-body {
-        flex: 1;
         min-height: 0;
-        overflow-y: auto;
-        padding: 22px 20px;
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        background: var(--chat-body-bg);
-        overscroll-behavior: contain;
-    }
+        max-height: none;
 
-    .chat-body::-webkit-scrollbar {
-        width: 8px;
-    }
+        margin: 0;
 
-    .chat-body::-webkit-scrollbar-track {
-        background: transparent;
-    }
-
-    .chat-body::-webkit-scrollbar-thumb {
-        background: var(--chat-border);
-        border-radius: 999px;
-    }
-
-    .chat-body::-webkit-scrollbar-thumb:hover {
-        background: var(--chat-header-sub);
-    }
-
-    .chat-day-divider {
-        align-self: center;
-        margin: 14px 0 6px;
-        padding: 4px 14px;
-        border-radius: 999px;
-        background: var(--chat-day-divider-bg);
-        color: var(--chat-day-divider-color);
-        font-size: 0.72rem;
-        font-weight: 600;
-        letter-spacing: 0.02em;
-    }
-
-    .chat-row {
-        display: flex;
-        flex-direction: column;
-        max-width: 78%;
-        animation: chatFadeIn 0.25s ease both;
-    }
-
-    .chat-row.mine {
-        align-self: flex-end;
-        align-items: flex-end;
-    }
-
-    .chat-row.theirs {
-        align-self: flex-start;
-        align-items: flex-start;
-    }
-
-    .chat-row + .chat-row {
-        margin-top: 2px;
-    }
-
-    .chat-row.group-start {
-        margin-top: 14px;
-    }
-
-    .chat-row.group-start.theirs .chat-sender {
-        display: inline-flex;
-    }
-
-    .chat-sender {
-        display: none;
-        font-size: 0.72rem;
-        font-weight: 700;
-        color: var(--chat-sender);
-        margin: 0 4px 4px;
-        letter-spacing: 0.01em;
-        align-items: center;
-        gap: 4px;
-        text-decoration: none;
-        padding: 2px 6px;
-        border-radius: 8px;
-        transition: color 0.15s ease, background 0.15s ease;
-    }
-
-    a.chat-sender:hover,
-    a.chat-sender:focus-visible {
-        color: var(--profile-link-hover);
-        background: var(--profile-link-bg-hover);
-        outline: none;
-    }
-
-    .chat-sender:hover .chat-sender-mini-avatar {
-        transform: scale(1.1);
-    }
-
-    .chat-sender-mini-avatar {
-        width: 18px;
-        height: 18px;
-        border-radius: 50%;
-        display: inline-grid;
-        place-items: center;
-        background: var(--chat-avatar-bg);
-        color: var(--chat-avatar-color);
-        font-size: 0.6rem;
-        font-weight: 800;
-        overflow: hidden;
-        flex-shrink: 0;
-        transition: transform 0.15s ease;
-    }
-
-    .chat-sender-mini-avatar img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-    }
-
-    .chat-bubble {
-        padding: 10px 15px;
-        border-radius: 18px;
-        word-wrap: break-word;
-        overflow-wrap: anywhere;
-        font-size: 0.95rem;
-        line-height: 1.5;
-        position: relative;
-        transition: transform 0.15s ease;
-    }
-
-    .chat-bubble:hover {
-        transform: translateY(-1px);
-    }
-
-    .chat-row.mine .chat-bubble {
-        background: var(--chat-bubble-mine-bg);
-        color: var(--chat-bubble-mine-color);
-        box-shadow: var(--chat-bubble-mine-shadow);
-        border-bottom-right-radius: 6px;
-    }
-
-    .chat-row.theirs .chat-bubble {
-        background: var(--chat-bubble-theirs-bg);
-        color: var(--chat-bubble-theirs-color);
-        box-shadow: var(--chat-bubble-theirs-shadow);
-        border-bottom-left-radius: 6px;
-    }
-
-    .chat-row.mine:not(.group-start) .chat-bubble {
-        border-top-right-radius: 6px;
-    }
-
-    .chat-row.theirs:not(.group-start) .chat-bubble {
-        border-top-left-radius: 6px;
-    }
-
-
-    /* ============================================================
-       MESSAGE TIME AND READ RECEIPTS
-       ============================================================ */
-
-    .chat-time {
-        font-size: 0.68rem;
-        margin-top: 4px;
-        padding: 0 4px;
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        line-height: 1.4;
-    }
-
-    .chat-row.mine .chat-time {
-        color: rgba(255, 255, 255, 0.88);
-    }
-
-    .chat-row.theirs .chat-time {
-        color: var(--chat-time-theirs);
-    }
-
-    .chat-message-time {
-        display: inline-block;
-    }
-
-    .chat-read-receipt {
-        display: inline-flex !important;
-        align-items: center;
-        justify-content: center;
-        color: var(--chat-read-receipt-color, #2196f3) !important;
-        font-family: Arial, Helvetica, sans-serif !important;
-        font-size: 15px !important;
-        font-weight: 900 !important;
-        letter-spacing: -4px;
-        line-height: 1;
-        opacity: 1 !important;
-        visibility: visible !important;
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
-        margin-left: 3px;
-        padding-right: 4px;
-        white-space: nowrap;
-        flex-shrink: 0;
-    }
-
-    [data-bs-theme="dark"] .chat-read-receipt,
-    .dark .chat-read-receipt,
-    .dark-mode .chat-read-receipt,
-    [data-theme="dark"] .chat-read-receipt {
-        color: #ffffff !important;
-        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-    }
-
-    @media (prefers-color-scheme: dark) {
-        :root:not([data-bs-theme="light"]):not(.light):not(.light-mode)
-        .chat-read-receipt {
-            color: #ffffff !important;
-        }
-    }
-
-    .chat-empty {
-        color: var(--chat-empty);
-        text-align: center;
-        margin: auto;
-        font-size: 0.9rem;
-    }
-
-    .chat-row.is-sending .chat-bubble {
-        opacity: 0.75;
-    }
-
-    .chat-row.is-failed .chat-bubble {
-        box-shadow: 0 0 0 2px var(--chat-failed-color);
-        cursor: pointer;
-    }
-
-    .chat-row.is-failed .chat-time::after {
-        content: "Not sent — tap to retry";
-        color: var(--chat-failed-color);
-        font-weight: 600;
-        margin-left: 4px;
-    }
-
-    @keyframes chatFadeIn {
-        from {
-            opacity: 0;
-            transform: translateY(6px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-
-    /* ============================================================
-       TYPING INDICATOR
-       ============================================================ */
-
-    .chat-typing {
-        align-self: flex-start;
-        display: none;
-        align-items: center;
-        gap: 8px;
-        margin-top: 6px;
-    }
-
-    .chat-typing.is-visible {
-        display: inline-flex;
-    }
-
-    .chat-typing-dots {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 12px 15px;
-        border-radius: 18px;
-        border-bottom-left-radius: 6px;
-        background: var(--chat-typing-bg);
-        box-shadow: 0 2px 10px rgba(20, 20, 50, 0.07);
-    }
-
-    .chat-typing-dots span {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--chat-typing-dot);
-        animation: typingBounce 1.4s infinite ease-in-out both;
-    }
-
-    .chat-typing-dots span:nth-child(1) {
-        animation-delay: 0s;
-    }
-
-    .chat-typing-dots span:nth-child(2) {
-        animation-delay: 0.2s;
-    }
-
-    .chat-typing-dots span:nth-child(3) {
-        animation-delay: 0.4s;
-    }
-
-    @keyframes typingBounce {
-        0%, 80%, 100% {
-            transform: translateY(0);
-            opacity: 0.5;
-        }
-        40% {
-            transform: translateY(-5px);
-            opacity: 1;
-        }
-    }
-
-    .chat-typing-label {
-        font-size: 0.75rem;
-        color: var(--chat-typing-color);
-        font-style: italic;
-    }
-
-
-    /* ============================================================
-       MESSAGE COMPOSER
-       ============================================================ */
-
-    .chat-compose {
-        padding: 14px 16px;
-        background: var(--chat-compose-bg);
-        border-top: 1px solid var(--chat-border);
-        flex-shrink: 0;
-        position: relative;
-    }
-
-    .chat-compose-form {
-        display: flex;
-        align-items: flex-end;
-        gap: 8px;
-    }
-
-    .chat-input-wrap {
-        flex: 1;
-        position: relative;
-        min-width: 0;
-    }
-
-    .chat-input {
-        width: 100%;
-        resize: none;
-        border: 1px solid var(--chat-input-border);
-        background: var(--chat-input-bg);
-        color: var(--chat-input-color);
-        border-radius: 22px;
-        padding: 11px 44px 11px 16px;
-        font-size: 0.95rem;
-        line-height: 1.45;
-        min-height: 46px;
-        max-height: 140px;
-        transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        outline: none;
-        font-family: inherit;
-    }
-
-    .chat-input::placeholder {
-        color: var(--chat-input-placeholder);
-    }
-
-    .chat-input:focus {
-        border-color: #7c6cff;
-        box-shadow: 0 0 0 4px rgba(124, 108, 255, 0.18);
-    }
-
-    .chat-emoji-toggle {
-        position: absolute;
-        right: 10px;
-        bottom: 9px;
-        width: 30px;
-        height: 30px;
-        border-radius: 50%;
         border: none;
-        background: transparent;
-        color: var(--chat-input-placeholder);
-        display: grid;
-        place-items: center;
-        font-size: 1.1rem;
-        cursor: pointer;
-        transition: color 0.15s ease, transform 0.15s ease;
-    }
+        border-radius: 0;
 
-    .chat-emoji-toggle:hover {
-        color: var(--chat-input-color);
-        transform: scale(1.1);
-    }
-
-    .chat-send {
-        width: 46px;
-        height: 46px;
-        border-radius: 50%;
-        border: none;
-        background: linear-gradient(135deg, var(--chat-send-from), var(--chat-send-to));
-        color: #ffffff;
-        display: grid;
-        place-items: center;
-        font-size: 1.05rem;
-        box-shadow: var(--chat-send-shadow);
-        transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-        flex-shrink: 0;
-        cursor: pointer;
-    }
-
-    .chat-send:hover:not(:disabled) {
-        transform: translateY(-2px) scale(1.04);
-    }
-
-    .chat-send:active:not(:disabled) {
-        transform: translateY(0) scale(0.97);
-    }
-
-    .chat-send:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
         box-shadow: none;
     }
 
+    .chat-header {
+        min-height: 65px;
 
-    /* ============================================================
-       EMOJI PICKER
-       ============================================================ */
-
-    .emoji-panel {
-        position: absolute;
-        bottom: calc(100% + 10px);
-        right: 16px;
-        width: 300px;
-        max-width: calc(100vw - 32px);
-        background: var(--emoji-panel-bg);
-        border: 1px solid var(--emoji-panel-border);
-        border-radius: 16px;
-        box-shadow: var(--emoji-panel-shadow);
-        padding: 10px;
-        display: none;
-        z-index: 1000;
-        animation: emojiPop 0.15s ease-out;
+        padding: 9px 12px;
+        gap: 10px;
     }
 
-    .emoji-panel.is-open {
-        display: block;
+    .chat-back {
+        width: 37px;
+        height: 37px;
+        border-radius: 11px;
+    }
+
+    .chat-avatar {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+    }
+
+    .chat-header-profile {
+        gap: 10px;
+    }
+
+    .chat-header-name {
+        font-size: 14px;
+    }
+
+    .chat-header-sub {
+        font-size: 11px;
+    }
+
+    .chat-header-chevron {
+        display: none;
+    }
+
+    .chat-body {
+        padding: 15px 12px 10px;
+        gap: 3px;
+    }
+
+    .chat-row {
+        max-width: 87%;
+    }
+
+    .chat-row.group-start {
+        margin-top: 10px;
+    }
+
+    .chat-bubble {
+        padding: 10px 13px;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .chat-day-divider {
+        font-size: 10px;
+        padding: 5px 11px;
+        margin: 12px 0 8px;
+    }
+
+    .chat-time {
+        font-size: 10px;
+    }
+
+    /* Dedicated typing strip */
+    .chat-typing-strip {
+        padding: 0 12px;
+    }
+
+    .chat-typing-strip.is-visible {
+        min-height: 42px;
+    }
+
+    .chat-typing-label {
+        font-size: 11px;
+    }
+
+    /* Composer */
+    .chat-compose {
+        padding: 9px 10px;
+        padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+
+    .chat-compose-form {
+        gap: 8px;
+    }
+
+    .chat-input {
+        min-height: 44px;
+        max-height: 105px;
+
+        padding: 11px 42px 11px 14px;
+
+        font-size: 16px;
+    }
+
+    .chat-send {
+        width: 43px;
+        height: 43px;
+    }
+
+    .chat-emoji-toggle {
+        right: 8px;
+        bottom: 7px;
+    }
+
+    .emoji-panel {
+        right: 10px;
+        width: calc(100vw - 20px);
+        bottom: calc(100% + 8px);
     }
 
     .emoji-panel-grid {
-        display: grid;
-        grid-template-columns: repeat(8, 1fr);
-        gap: 2px;
-        max-height: min(220px, 40vh);
-        overflow-y: auto;
+        grid-template-columns: repeat(7,1fr);
+    }
+}
+
+@media (max-width: 360px) {
+
+    .chat-body {
+        padding-left: 9px;
+        padding-right: 9px;
     }
 
-    .emoji-panel-grid::-webkit-scrollbar {
-        width: 6px;
+    .chat-row {
+        max-width: 91%;
     }
 
-    .emoji-panel-grid::-webkit-scrollbar-thumb {
-        background: var(--chat-border);
-        border-radius: 999px;
+    .chat-compose {
+        padding-left: 8px;
+        padding-right: 8px;
     }
 
-    .emoji-item {
-        border: none;
-        background: transparent;
-        font-size: 1.35rem;
-        padding: 4px;
-        border-radius: 8px;
-        cursor: pointer;
-        transition: background 0.12s ease, transform 0.12s ease;
-        line-height: 1;
+    .chat-header {
+        padding-left: 9px;
+        padding-right: 9px;
     }
+}
 
-    .emoji-item:hover {
-        background: var(--emoji-item-hover);
-        transform: scale(1.15);
+@media (prefers-reduced-motion: reduce) {
+    .chat-container *,
+    .chat-container *::before,
+    .chat-container *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
     }
-
-    @keyframes emojiPop {
-        from {
-            opacity: 0;
-            transform: translateY(6px) scale(0.97);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
-    }
-
-    .sr-only-live {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
-        border: 0;
-    }
-
-
-    /* ============================================================
-       MOBILE RESPONSIVENESS
-       ============================================================ */
-
-    @media (max-width: 576px) {
-
-        .chat-container {
-            margin: 0;
-            border-radius: 0;
-            height: calc(100dvh - 56px);
-            min-height: 0;
-            max-height: none;
-            border-left: none;
-            border-right: none;
-            border-bottom: none;
-        }
-
-        .chat-row {
-            max-width: 88%;
-        }
-
-        .chat-body {
-            padding: 16px 12px;
-        }
-
-        .chat-header {
-            padding: 12px 14px;
-            gap: 10px;
-        }
-
-        .chat-avatar {
-            width: 40px;
-            height: 40px;
-            font-size: 16px;
-        }
-
-        .chat-compose {
-            padding: 10px 12px;
-        }
-
-        .chat-send {
-            width: 42px;
-            height: 42px;
-        }
-
-        .emoji-panel {
-            width: calc(100vw - 24px);
-            right: 12px;
-        }
-
-        .emoji-panel-grid {
-            grid-template-columns: repeat(7, 1fr);
-        }
-
-        .chat-header-chevron {
-            display: none;
-        }
-    }
+}
 </style>
 
 
-<div class="container-fluid px-0 px-sm-3">
+<!-- =========================================================
+     CHAT PAGE
+     ========================================================= -->
 
-    <div class="chat-container">
+<div class="chat-page">
 
-        <!-- CHAT HEADER -->
+    <div class="chat-container" id="chatContainer">
 
-        <div class="chat-header">
+        <!-- HEADER -->
+
+        <header class="chat-header">
 
             <a href="{% url 'notifications:message_inbox' %}"
                class="chat-back"
@@ -929,87 +1001,88 @@
 
             {% if other_participant %}
 
-                <a href="{% url 'accounts:user_profile' other_participant.username %}"
-                   class="chat-header-profile"
-                   title="View {{ other_participant.get_full_name|default:other_participant.username }}'s profile"
-                   aria-label="View {{ other_participant.username }}'s profile">
+            <a href="{% url 'accounts:user_profile' other_participant.username %}"
+               class="chat-header-profile">
 
             {% else %}
 
-                <div class="chat-header-profile" style="cursor: default;">
+            <div class="chat-header-profile">
 
             {% endif %}
 
-                    <div class="chat-avatar">
+                <div class="chat-avatar">
 
-                        {% if other_participant and other_participant.profile_image %}
+                    {% if other_participant and other_participant.profile_image %}
 
-                            <img src="{{ other_participant.profile_image.url }}"
-                                 alt="{{ other_participant.get_full_name|default:other_participant.username }}">
+                        <img src="{{ other_participant.profile_image.url }}"
+                             alt="Profile photo">
 
-                        {% elif other_participant %}
+                    {% elif other_participant %}
 
-                            {{ other_participant.first_name|default:other_participant.username|slice:":1"|upper }}
+                        {{ other_participant.first_name|default:other_participant.username|slice:":1"|upper }}
 
-                        {% else %}
+                    {% else %}
 
-                            ?
-
-                        {% endif %}
-
-                    </div>
-
-                    <div class="chat-header-info">
-
-                        <h5 class="chat-header-name">
-
-                            {% if other_participant %}
-
-                                {{ other_participant.get_full_name|default:other_participant.username }}
-
-                            {% else %}
-
-                                Conversation
-
-                            {% endif %}
-
-                        </h5>
-
-                        <div class="chat-header-sub" id="chatHeaderSub">
-                            {{ conversation.subject }}
-                        </div>
-
-                    </div>
-
-                    {% if other_participant %}
-
-                        <i class="bi bi-chevron-right chat-header-chevron"></i>
+                        ?
 
                     {% endif %}
 
-            {% if other_participant %}
+                </div>
 
-                </a>
+                <div class="chat-header-info">
 
-            {% else %}
+                    <h5 class="chat-header-name">
+
+                        {% if other_participant %}
+
+                            {{ other_participant.get_full_name|default:other_participant.username }}
+
+                        {% else %}
+
+                            Conversation
+
+                        {% endif %}
+
+                    </h5>
+
+                    <div class="chat-header-sub" id="chatHeaderSub">
+                        {{ conversation.subject }}
+                    </div>
 
                 </div>
 
+                {% if other_participant %}
+                    <i class="bi bi-chevron-right chat-header-chevron"></i>
+                {% endif %}
+
+            {% if other_participant %}
+            </a>
+            {% else %}
+            </div>
             {% endif %}
 
-        </div>
+        </header>
 
 
-        <!-- MESSAGES -->
+        <!-- =================================================
+             MESSAGES
+             ================================================= -->
 
-        <div class="chat-body" id="chatBody" role="log" aria-live="polite" aria-label="Conversation messages">
+        <main class="chat-body"
+              id="chatBody"
+              role="log"
+              aria-live="polite"
+              aria-label="Conversation messages">
 
             {% regroup conversation_messages by created_at|date:"Y-m-d" as day_groups %}
 
             {% for day in day_groups %}
 
-                <div class="chat-day-divider" data-date-key="{{ day.grouper|date:'Y-m-d' }}">
+                <div class="chat-day-divider"
+                     data-date-key="{{ day.grouper }}">
+
                     {{ day.grouper|date:"l, d M Y" }}
+
                 </div>
 
                 {% for message in day.list %}
@@ -1028,15 +1101,14 @@
                         {% else %}
 
                             <a href="{% url 'accounts:user_profile' message.sender.username %}"
-                               class="chat-sender"
-                               title="View {{ message.sender.get_full_name|default:message.sender.username }}'s profile"
-                               aria-label="View {{ message.sender.username }}'s profile">
+                               class="chat-sender">
 
                                 <span class="chat-sender-mini-avatar">
 
                                     {% if message.sender.profile_image %}
 
-                                        <img src="{{ message.sender.profile_image.url }}" alt="">
+                                        <img src="{{ message.sender.profile_image.url }}"
+                                             alt="">
 
                                     {% else %}
 
@@ -1081,31 +1153,56 @@
             {% if not conversation_messages %}
 
                 <div class="chat-empty">
-                    No messages in this conversation yet. Say hi 👋
+                    <div style="font-size:35px;margin-bottom:10px;">
+                        <i class="bi bi-chat-heart"></i>
+                    </div>
+
+                    <strong>No messages yet</strong>
+
+                    <div style="margin-top:5px;">
+                        Start the conversation. Say hello!
+                    </div>
                 </div>
 
             {% endif %}
 
-            <!-- TYPING INDICATOR -->
+        </main>
 
-            <div class="chat-typing" id="typingIndicator" aria-live="polite">
 
-                <div class="chat-typing-dots">
+        <!-- =================================================
+             DEDICATED TYPING INDICATOR
+             OUTSIDE THE SCROLLING MESSAGE AREA
+             ================================================= -->
+
+        <div class="chat-typing-strip"
+             id="typingIndicator"
+             aria-live="polite"
+             aria-atomic="true">
+
+            <div class="chat-typing">
+
+                <div class="chat-typing-dots" aria-hidden="true">
                     <span></span>
                     <span></span>
                     <span></span>
                 </div>
 
-                <span class="chat-typing-label" id="typingLabel"></span>
+                <span class="chat-typing-label" id="typingLabel">
+                    Typing...
+                </span>
 
             </div>
 
         </div>
 
 
-        <!-- MESSAGE COMPOSER -->
+        <!-- =================================================
+             COMPOSER
+             ================================================= -->
 
-        <div class="chat-compose">
+        <footer class="chat-compose">
+
+            <!-- EMOJI PICKER -->
 
             <div class="emoji-panel"
                  id="emojiPanel"
@@ -1115,6 +1212,7 @@
                 <div class="emoji-panel-grid" id="emojiGrid"></div>
 
             </div>
+
 
             <form method="POST"
                   class="chat-compose-form"
@@ -1134,6 +1232,7 @@
                               rows="1"
                               maxlength="4000"
                               placeholder="Write your message..."
+                              aria-label="Write your message"
                               required></textarea>
 
                     <button type="button"
@@ -1160,26 +1259,37 @@
 
             </form>
 
-        </div>
+        </footer>
 
     </div>
 
 </div>
 
-<!-- Accessible live region for new incoming messages -->
-<div class="sr-only-live" id="chatLiveRegion" aria-live="polite" aria-atomic="true"></div>
+
+<!-- ACCESSIBLE LIVE REGION -->
+
+<div class="sr-only-live"
+     id="chatLiveRegion"
+     aria-live="polite"
+     aria-atomic="true"></div>
 
 
-<!-- JAVASCRIPT -->
+<!-- =========================================================
+     JAVASCRIPT
+     ========================================================= -->
+
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
     "use strict";
 
+    const chatContainer = document.getElementById("chatContainer");
     const chatBody = document.getElementById("chatBody");
+
     const chatInput = document.getElementById("chatInput");
     const chatSend = document.getElementById("chatSend");
     const chatForm = document.getElementById("chatForm");
+
     const chatLiveRegion = document.getElementById("chatLiveRegion");
 
     const typingIndicator = document.getElementById("typingIndicator");
@@ -1189,90 +1299,168 @@ document.addEventListener("DOMContentLoaded", function () {
     const emojiPanel = document.getElementById("emojiPanel");
     const emojiGrid = document.getElementById("emojiGrid");
 
-    if (!chatBody || !chatForm || !chatInput || !chatSend) {
-        console.error("Chat init failed: missing required elements", {
-            chatBody: !!chatBody,
-            chatForm: !!chatForm,
-            chatInput: !!chatInput,
-            chatSend: !!chatSend
-        });
+    if (!chatContainer || !chatBody || !chatInput || !chatForm || !chatSend) {
+        console.error("SmartHub chat initialization failed.");
         return;
     }
 
     const typingUrl = chatForm.dataset.typingUrl;
     const messagesUrl = chatForm.dataset.messagesUrl;
 
-    const otherName = "{{ other_participant.get_full_name|default:other_participant.username|escapejs|default:'They' }}";
+    const otherName = "{{ other_participant.get_full_name|default:other_participant.username|default:'They'|escapejs }}";
 
     let lastMessageId = 0;
+    let latestDateKey = "";
+
     let sendingMessage = false;
-    let pollMessagesTimer = null;
-    let pollTypingTimer = null;
-    let typingTimer = null;
-    let typingInterval = null;
-    let typingActive = false;
     let pollingMessages = false;
     let pollingTyping = false;
 
-    let latestDateKey = "";
+    let pollMessagesTimer = null;
+    let pollTypingTimer = null;
 
-    chatBody.querySelectorAll(".chat-row[data-message-id]").forEach(row => {
-        const id = Number(row.dataset.messageId || 0);
-        if (id > lastMessageId) lastMessageId = id;
-    });
+    let typingTimer = null;
+    let typingInterval = null;
 
-    const existingDividers = chatBody.querySelectorAll(".chat-day-divider");
-    if (existingDividers.length) {
-        const last = existingDividers[existingDividers.length - 1];
-        latestDateKey = last.dataset.dateKey || "";
+    let typingActive = false;
+
+    let keyboardResizeTimer = null;
+
+    /* =====================================================
+       VIEWPORT / MOBILE KEYBOARD
+       ===================================================== */
+
+    function updateViewport() {
+
+        if (!window.visualViewport) return;
+
+        const viewport = window.visualViewport;
+
+        chatContainer.style.setProperty(
+            "--chat-viewport-height",
+            viewport.height + "px"
+        );
     }
 
-    /* SCROLL TO LATEST */
+    if (window.visualViewport) {
+
+        updateViewport();
+
+        window.visualViewport.addEventListener("resize", function () {
+
+            updateViewport();
+
+            clearTimeout(keyboardResizeTimer);
+
+            keyboardResizeTimer = setTimeout(function () {
+
+                if (document.activeElement === chatInput) {
+                    scrollToLatest(false);
+                }
+
+            }, 150);
+
+        });
+
+        window.visualViewport.addEventListener("scroll", updateViewport);
+    }
+
+    /* =====================================================
+       INITIAL MESSAGE STATE
+       ===================================================== */
+
+    chatBody.querySelectorAll(".chat-row[data-message-id]").forEach(row => {
+
+        const id = Number(row.dataset.messageId || 0);
+
+        if (id > lastMessageId) {
+            lastMessageId = id;
+        }
+
+    });
+
+    const dividers = chatBody.querySelectorAll(".chat-day-divider");
+
+    if (dividers.length) {
+
+        latestDateKey = dividers[dividers.length - 1].dataset.dateKey || "";
+
+    }
+
+    /* =====================================================
+       SCROLL TO LATEST
+       ===================================================== */
 
     function scrollToLatest(smooth) {
+
         chatBody.scrollTo({
+
             top: chatBody.scrollHeight,
+
             behavior: smooth ? "smooth" : "auto"
+
         });
+
     }
 
     if (!window.location.hash || window.location.hash === "#latest") {
+
         requestAnimationFrame(() => {
+
             requestAnimationFrame(() => {
+
                 scrollToLatest(false);
 
                 if (window.location.hash === "#latest") {
+
                     history.replaceState(
                         null,
                         "",
                         window.location.pathname + window.location.search
                     );
+
                 }
+
             });
+
         });
+
     }
 
-    /* TEXTAREA RESIZE */
+    /* =====================================================
+       TEXTAREA RESIZING
+       ===================================================== */
 
     function autoResize() {
+
         chatInput.style.height = "auto";
+
         chatInput.style.height =
-            Math.min(chatInput.scrollHeight, 140) + "px";
+            Math.min(chatInput.scrollHeight, 125) + "px";
+
     }
 
-    /* ESCAPE */
+    /* =====================================================
+       SAFE HTML ESCAPING
+       ===================================================== */
 
     function escapeHTML(value) {
+
         return String(value == null ? "" : value).replace(/[&<>"']/g, char => ({
+
             "&": "&amp;",
             "<": "&lt;",
             ">": "&gt;",
             '"': "&quot;",
             "'": "&#039;"
+
         })[char]);
+
     }
 
-    /* BUILD MESSAGE ROW */
+    /* =====================================================
+       BUILD MESSAGE ROW
+       ===================================================== */
 
     function buildMessageRow(message) {
 
@@ -1292,8 +1480,8 @@ document.addEventListener("DOMContentLoaded", function () {
             const sender = document.createElement("a");
 
             sender.className = "chat-sender";
+
             sender.href = message.sender_profile_url || "#";
-            sender.title = "View " + (message.sender_name || "user") + "'s profile";
 
             const avatar = document.createElement("span");
 
@@ -1317,17 +1505,21 @@ document.addEventListener("DOMContentLoaded", function () {
             sender.appendChild(avatar);
 
             sender.appendChild(
-                document.createTextNode(" " + (message.sender_name || "User"))
+                document.createTextNode(
+                    " " + (message.sender_name || "User")
+                )
             );
 
             row.appendChild(sender);
+
         }
 
         const bubble = document.createElement("div");
 
         bubble.className = "chat-bubble";
 
-        bubble.innerHTML = escapeHTML(message.body).replace(/\n/g, "<br>");
+        bubble.innerHTML =
+            escapeHTML(message.body).replace(/\n/g, "<br>");
 
         const time = document.createElement("div");
 
@@ -1345,20 +1537,23 @@ document.addEventListener("DOMContentLoaded", function () {
             const receipt = document.createElement("span");
 
             receipt.className = "chat-read-receipt";
-            receipt.title = "Message read";
-            receipt.setAttribute("aria-label", "Message read");
             receipt.textContent = "✓✓";
+            receipt.title = "Message read";
 
             time.appendChild(receipt);
+
         }
 
         row.appendChild(bubble);
         row.appendChild(time);
 
         return row;
+
     }
 
-    /* DAY DIVIDERS */
+    /* =====================================================
+       DAY DIVIDERS
+       ===================================================== */
 
     function appendDayDivider(message) {
 
@@ -1369,38 +1564,53 @@ document.addEventListener("DOMContentLoaded", function () {
         const divider = document.createElement("div");
 
         divider.className = "chat-day-divider";
-        divider.dataset.dateKey = message.date_key;
-        divider.textContent = message.date_label || message.date_key;
 
-        chatBody.insertBefore(divider, typingIndicator);
+        divider.dataset.dateKey = message.date_key;
+
+        divider.textContent =
+            message.date_label || message.date_key;
+
+        chatBody.appendChild(divider);
 
         latestDateKey = message.date_key;
+
     }
 
-    /* ADD MESSAGE */
+    /* =====================================================
+       APPEND MESSAGE
+       ===================================================== */
 
     function appendMessage(message) {
 
         const id = Number(message.id || 0);
 
-        if (!id || chatBody.querySelector(
+        if (!id) return;
+
+        if (chatBody.querySelector(
             '.chat-row[data-message-id="' + id + '"]'
         )) {
             return;
         }
+
+        /* Match locally sent pending message */
 
         if (message.is_mine) {
 
             const pending = Array.from(
                 chatBody.querySelectorAll(".chat-row.mine.is-sending")
             ).find(row => {
+
                 const bubble = row.querySelector(".chat-bubble");
-                return bubble && bubble.textContent === message.body;
+
+                return bubble &&
+                    bubble.textContent === message.body;
+
             });
 
             if (pending) {
 
                 pending.dataset.messageId = id;
+
                 pending.classList.remove("is-sending");
 
                 const time = pending.querySelector(".chat-message-time");
@@ -1410,7 +1620,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
 
                 return;
+
             }
+
         }
 
         const empty = chatBody.querySelector(".chat-empty");
@@ -1421,22 +1633,28 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const row = buildMessageRow(message);
 
-        chatBody.insertBefore(row, typingIndicator);
+        chatBody.appendChild(row);
 
         if (id > lastMessageId) {
             lastMessageId = id;
         }
 
         if (!message.is_mine && chatLiveRegion) {
-            const sender = message.sender_name || "Someone";
-            const snippet = String(message.body || "").slice(0, 120);
-            chatLiveRegion.textContent = sender + ": " + snippet;
+
+            chatLiveRegion.textContent =
+                (message.sender_name || "Someone") +
+                ": " +
+                String(message.body || "").slice(0, 120);
+
         }
 
         scrollToLatest(true);
+
     }
 
-    /* UPDATE READ RECEIPTS */
+    /* =====================================================
+       READ RECEIPTS
+       ===================================================== */
 
     function updateReadReceipts(ids) {
 
@@ -1459,15 +1677,20 @@ document.addEventListener("DOMContentLoaded", function () {
             const receipt = document.createElement("span");
 
             receipt.className = "chat-read-receipt";
-            receipt.title = "Message read";
-            receipt.setAttribute("aria-label", "Message read");
+
             receipt.textContent = "✓✓";
 
+            receipt.title = "Message read";
+
             time.appendChild(receipt);
+
         });
+
     }
 
-    /* POLL FOR NEW MESSAGES */
+    /* =====================================================
+       POLL FOR NEW MESSAGES
+       ===================================================== */
 
     async function pollMessages() {
 
@@ -1484,12 +1707,16 @@ document.addEventListener("DOMContentLoaded", function () {
             url.searchParams.set("after", lastMessageId);
 
             const response = await fetch(url.toString(), {
+
                 method: "GET",
+
                 headers: {
                     "X-Requested-With": "XMLHttpRequest"
                 },
+
                 credentials: "same-origin",
                 cache: "no-store"
+
             });
 
             if (!response.ok) return;
@@ -1509,7 +1736,9 @@ document.addEventListener("DOMContentLoaded", function () {
                     if (id > lastMessageId) {
                         lastMessageId = id;
                     }
+
                 });
+
             }
 
             updateReadReceipts(data.read_message_ids);
@@ -1521,7 +1750,9 @@ document.addEventListener("DOMContentLoaded", function () {
         } finally {
 
             pollingMessages = false;
+
         }
+
     }
 
     if (messagesUrl) {
@@ -1529,19 +1760,183 @@ document.addEventListener("DOMContentLoaded", function () {
         pollMessages();
 
         pollMessagesTimer = setInterval(pollMessages, 2000);
+
     }
 
-    /* SEND MESSAGE */
+    /* =====================================================
+       TYPING HEARTBEAT
+       ===================================================== */
+
+    async function pingTyping(isTyping) {
+
+        if (!typingUrl) return;
+
+        try {
+
+            const csrf = chatForm.querySelector(
+                "[name=csrfmiddlewaretoken]"
+            )?.value || "";
+
+            await fetch(typingUrl, {
+
+                method: "POST",
+
+                headers: {
+
+                    "X-CSRFToken": csrf,
+
+                    "Content-Type": "application/json",
+
+                    "X-Requested-With": "XMLHttpRequest"
+
+                },
+
+                body: JSON.stringify({
+                    typing: isTyping
+                }),
+
+                credentials: "same-origin",
+                keepalive: true
+
+            });
+
+        } catch (error) {
+
+            // Typing updates are non-critical.
+
+        }
+
+    }
+
+    function stopTypingHeartbeat() {
+
+        clearTimeout(typingTimer);
+
+        if (typingInterval) {
+
+            clearInterval(typingInterval);
+
+            typingInterval = null;
+
+        }
+
+        if (typingActive) {
+
+            typingActive = false;
+
+            pingTyping(false);
+
+        }
+
+    }
+
+    function queueTypingHeartbeat() {
+
+        if (!typingUrl) return;
+
+        if (!typingActive) {
+
+            typingActive = true;
+
+            pingTyping(true);
+
+            typingInterval = setInterval(() => {
+
+                pingTyping(true);
+
+            }, 4000);
+
+        }
+
+        clearTimeout(typingTimer);
+
+        typingTimer = setTimeout(
+            stopTypingHeartbeat,
+            3000
+        );
+
+    }
+
+    /* =====================================================
+       POLL OTHER PERSON'S TYPING STATUS
+       ===================================================== */
+
+    async function pollTyping() {
+
+        if (!typingUrl || document.hidden || pollingTyping) {
+            return;
+        }
+
+        pollingTyping = true;
+
+        try {
+
+            const response = await fetch(typingUrl, {
+
+                method: "GET",
+
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+
+                credentials: "same-origin",
+                cache: "no-store"
+
+            });
+
+            if (!response.ok) return;
+
+            const data = await response.json();
+
+            if (data.typing) {
+
+                typingLabel.textContent =
+                    (data.name || otherName) + " is typing...";
+
+                typingIndicator.classList.add("is-visible");
+
+            } else {
+
+                typingIndicator.classList.remove("is-visible");
+
+            }
+
+        } catch (error) {
+
+            // Ignore temporary network failures.
+
+        } finally {
+
+            pollingTyping = false;
+
+        }
+
+    }
+
+    if (typingUrl) {
+
+        pollTyping();
+
+        pollTypingTimer = setInterval(pollTyping, 2000);
+
+    }
+
+    /* =====================================================
+       SEND MESSAGE
+       ===================================================== */
 
     async function sendMessage(overrideText) {
 
         if (sendingMessage) return;
 
-        const text = String(overrideText == null ? chatInput.value : overrideText).trim();
+        const text = String(
+            overrideText == null ? chatInput.value : overrideText
+        ).trim();
 
         if (!text) return;
 
         sendingMessage = true;
+
         chatSend.disabled = true;
 
         let row = null;
@@ -1553,14 +1948,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (empty) empty.remove();
 
+            /* Optimistic message */
+
             row = document.createElement("div");
 
-            row.className = "chat-row mine group-start is-sending";
+            row.className =
+                "chat-row mine group-start is-sending";
 
             const bubble = document.createElement("div");
 
             bubble.className = "chat-bubble";
-            bubble.innerHTML = escapeHTML(text).replace(/\n/g, "<br>");
+
+            bubble.innerHTML =
+                escapeHTML(text).replace(/\n/g, "<br>");
 
             const time = document.createElement("div");
 
@@ -1582,13 +1982,16 @@ document.addEventListener("DOMContentLoaded", function () {
             row.appendChild(bubble);
             row.appendChild(time);
 
-            chatBody.insertBefore(row, typingIndicator);
+            chatBody.appendChild(row);
 
             scrollToLatest(true);
 
             if (overrideText == null) {
+
                 chatInput.value = "";
+
                 chatInput.style.height = "auto";
+
             }
 
             stopTypingHeartbeat();
@@ -1600,35 +2003,55 @@ document.addEventListener("DOMContentLoaded", function () {
             const response = await fetch(
                 chatForm.action || window.location.href,
                 {
+
                     method: "POST",
+
                     body: formData,
+
                     headers: {
                         "X-Requested-With": "XMLHttpRequest"
                     },
+
                     credentials: "same-origin"
+
                 }
             );
 
             if (!response.ok) {
-                throw new Error("Server returned " + response.status);
+
+                throw new Error(
+                    "Server returned " + response.status
+                );
+
             }
 
-            const contentType = response.headers.get("content-type") || "";
+            const contentType =
+                response.headers.get("content-type") || "";
 
             if (!contentType.includes("application/json")) {
-                throw new Error("Server did not return JSON (got " + contentType + ")");
+
+                throw new Error(
+                    "Server did not return JSON."
+                );
+
             }
 
             const data = await response.json();
 
             if (!data.success || !data.message) {
-                throw new Error("The server did not confirm the message.");
+
+                throw new Error(
+                    "The server did not confirm the message."
+                );
+
             }
 
             row.dataset.messageId = data.message.id;
 
             if (data.message.time && timeText) {
+
                 timeText.textContent = data.message.time;
+
             }
 
             row.classList.remove("is-sending");
@@ -1644,45 +2067,46 @@ document.addEventListener("DOMContentLoaded", function () {
             console.error("Message sending failed:", error);
 
             if (row) {
+
                 row.classList.remove("is-sending");
+
                 row.classList.add("is-failed");
+
                 row.dataset.failedText = text;
+
             }
 
             if (overrideText == null) {
+
                 chatInput.value = text;
+
                 autoResize();
+
             }
 
         } finally {
 
             sendingMessage = false;
-            chatSend.disabled = chatInput.value.trim().length === 0;
+
+            chatSend.disabled =
+                chatInput.value.trim().length === 0;
 
             pollMessages();
+
         }
+
     }
 
-    /* RETRY FAILED MESSAGES ON CLICK */
-
-    chatBody.addEventListener("click", function (event) {
-
-        const failedRow = event.target.closest(".chat-row.is-failed");
-
-        if (!failedRow || sendingMessage) return;
-
-        const text = failedRow.dataset.failedText;
-
-        if (!text) return;
-
-        failedRow.remove();
-
-        sendMessage(text);
-    });
+    /* =====================================================
+       FORM EVENTS
+       ===================================================== */
 
     chatForm.addEventListener("submit", function (event) {
+
         event.preventDefault();
+
         sendMessage();
+
     });
 
     chatInput.addEventListener("input", function () {
@@ -1693,140 +2117,63 @@ document.addEventListener("DOMContentLoaded", function () {
             chatInput.value.trim().length === 0;
 
         queueTypingHeartbeat();
+
     });
 
     chatInput.addEventListener("keydown", function (event) {
 
-        if (event.key === "Enter" && !event.shiftKey) {
+        if (
+            event.key === "Enter" &&
+            !event.shiftKey &&
+            !event.isComposing
+        ) {
 
             event.preventDefault();
 
             if (chatInput.value.trim()) {
                 sendMessage();
             }
+
         }
+
     });
 
+    /* Desktop autofocus only */
+
     if (window.matchMedia("(min-width: 768px)").matches) {
+
         chatInput.focus();
+
     }
 
-    /* TYPING HEARTBEAT */
+    /* =====================================================
+       RETRY FAILED MESSAGES
+       ===================================================== */
 
-    async function pingTyping(isTyping) {
+    chatBody.addEventListener("click", function (event) {
 
-        if (!typingUrl) return;
+        const failedRow = event.target.closest(
+            ".chat-row.is-failed"
+        );
 
-        try {
+        if (!failedRow || sendingMessage) return;
 
-            const csrf =
-                document.querySelector("[name=csrfmiddlewaretoken]")?.value || "";
+        const text = failedRow.dataset.failedText;
 
-            await fetch(typingUrl, {
-                method: "POST",
-                headers: {
-                    "X-CSRFToken": csrf,
-                    "Content-Type": "application/json",
-                    "X-Requested-With": "XMLHttpRequest"
-                },
-                body: JSON.stringify({ typing: isTyping }),
-                credentials: "same-origin",
-                keepalive: true
-            });
+        if (!text) return;
 
-        } catch (error) {
-            // Typing status is non-critical.
-        }
-    }
+        failedRow.remove();
 
-    function queueTypingHeartbeat() {
+        sendMessage(text);
 
-        if (!typingUrl) return;
+    });
 
-        if (!typingActive) {
-
-            typingActive = true;
-
-            pingTyping(true);
-
-            typingInterval = setInterval(
-                () => pingTyping(true),
-                4000
-            );
-        }
-
-        clearTimeout(typingTimer);
-
-        typingTimer = setTimeout(stopTypingHeartbeat, 3000);
-    }
-
-    function stopTypingHeartbeat() {
-
-        clearTimeout(typingTimer);
-
-        if (typingInterval) {
-            clearInterval(typingInterval);
-            typingInterval = null;
-        }
-
-        if (typingActive) {
-            typingActive = false;
-            pingTyping(false);
-        }
-    }
-
-    /* POLL OTHER PERSON'S TYPING STATUS */
-
-    async function pollTyping() {
-
-        if (!typingUrl || document.hidden || pollingTyping) return;
-
-        pollingTyping = true;
-
-        try {
-
-            const response = await fetch(typingUrl, {
-                headers: {
-                    "X-Requested-With": "XMLHttpRequest"
-                },
-                credentials: "same-origin",
-                cache: "no-store"
-            });
-
-            if (!response.ok) return;
-
-            const data = await response.json();
-
-            if (data.typing) {
-
-                typingLabel.textContent =
-                    data.name || otherName + " is typing";
-
-                typingIndicator.classList.add("is-visible");
-
-            } else {
-
-                typingIndicator.classList.remove("is-visible");
-            }
-
-        } catch (error) {
-            // Ignore temporary polling errors.
-        } finally {
-
-            pollingTyping = false;
-        }
-    }
-
-    if (typingUrl) {
-
-        pollTyping();
-
-        pollTypingTimer = setInterval(pollTyping, 2000);
-    }
-
-    /* EMOJI PICKER */
+    /* =====================================================
+       EMOJI PICKER
+       ===================================================== */
 
     const EMOJIS = [
+
         "😀","😃","😄","😁","😆","😅","😂","🤣",
         "😊","😇","🙂","🙃","😉","😌","😍","🥰",
         "😘","😗","😙","😚","😋","😛","😝","😜",
@@ -1841,6 +2188,7 @@ document.addEventListener("DOMContentLoaded", function () {
         "👏","🙌","🤝","🙏","💪","👋","🤚","🖐️",
         "❤️","🧡","💛","💚","💙","💜","🖤","🤍",
         "🔥","✨","🎉","🎊","💯","⭐","🌟","💫"
+
     ];
 
     function renderEmojis() {
@@ -1854,23 +2202,38 @@ document.addEventListener("DOMContentLoaded", function () {
             const button = document.createElement("button");
 
             button.type = "button";
+
             button.className = "emoji-item";
+
             button.textContent = emoji;
 
-            button.addEventListener("click", () => {
+            button.setAttribute("aria-label", emoji);
+
+            button.addEventListener("click", function () {
+
                 insertEmoji(emoji);
+
             });
 
             fragment.appendChild(button);
+
         });
 
         emojiGrid.appendChild(fragment);
+
     }
 
     function insertEmoji(emoji) {
 
-        const start = chatInput.selectionStart == null ? chatInput.value.length : chatInput.selectionStart;
-        const end = chatInput.selectionEnd == null ? chatInput.value.length : chatInput.selectionEnd;
+        const start =
+            chatInput.selectionStart == null
+                ? chatInput.value.length
+                : chatInput.selectionStart;
+
+        const end =
+            chatInput.selectionEnd == null
+                ? chatInput.value.length
+                : chatInput.selectionEnd;
 
         chatInput.value =
             chatInput.value.slice(0, start) +
@@ -1890,6 +2253,7 @@ document.addEventListener("DOMContentLoaded", function () {
             chatInput.value.trim().length === 0;
 
         queueTypingHeartbeat();
+
     }
 
     if (emojiToggle && emojiPanel && emojiGrid) {
@@ -1900,23 +2264,33 @@ document.addEventListener("DOMContentLoaded", function () {
 
             event.stopPropagation();
 
-            const open = emojiPanel.classList.toggle("is-open");
+            const open =
+                emojiPanel.classList.toggle("is-open");
 
-            emojiToggle.setAttribute("aria-expanded", String(open));
+            emojiToggle.setAttribute(
+                "aria-expanded",
+                String(open)
+            );
+
         });
 
         document.addEventListener("click", function (event) {
 
-            if (!emojiPanel.classList.contains("is-open")) return;
+            if (!emojiPanel.classList.contains("is-open")) {
+                return;
+            }
 
             if (
                 emojiPanel.contains(event.target) ||
                 emojiToggle.contains(event.target)
-            ) return;
+            ) {
+                return;
+            }
 
             emojiPanel.classList.remove("is-open");
 
             emojiToggle.setAttribute("aria-expanded", "false");
+
         });
 
         document.addEventListener("keydown", function (event) {
@@ -1931,32 +2305,63 @@ document.addEventListener("DOMContentLoaded", function () {
                 emojiToggle.setAttribute("aria-expanded", "false");
 
                 chatInput.focus();
+
             }
+
         });
+
     }
 
-    /* RECHECK WHEN TAB BECOMES VISIBLE */
+    /* =====================================================
+       VISIBILITY HANDLING
+       ===================================================== */
 
     document.addEventListener("visibilitychange", function () {
 
         if (!document.hidden) {
+
             pollMessages();
+
             pollTyping();
+
         }
+
     });
 
-    /* CLEAN UP */
+    /* =====================================================
+       CLEANUP
+       ===================================================== */
 
     window.addEventListener("pagehide", function () {
 
-        if (pollMessagesTimer) clearInterval(pollMessagesTimer);
-        if (pollTypingTimer) clearInterval(pollTypingTimer);
-        if (typingInterval) clearInterval(typingInterval);
-        if (typingTimer) clearTimeout(typingTimer);
+        if (pollMessagesTimer) {
+            clearInterval(pollMessagesTimer);
+        }
+
+        if (pollTypingTimer) {
+            clearInterval(pollTypingTimer);
+        }
+
+        if (typingInterval) {
+            clearInterval(typingInterval);
+        }
+
+        if (typingTimer) {
+            clearTimeout(typingTimer);
+        }
+
+        if (keyboardResizeTimer) {
+            clearTimeout(keyboardResizeTimer);
+        }
 
         if (typingActive) {
+
+            typingActive = false;
+
             pingTyping(false);
+
         }
+
     });
 
 });
