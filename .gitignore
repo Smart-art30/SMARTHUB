@@ -63,3 +63,13 @@ Desktop.ini
 # SmartMind backups and logs
 backups/
 logs/
+
+# Python virtual environments and backups
+son/
+son_linux_backup/
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
