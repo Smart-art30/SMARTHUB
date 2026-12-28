@@ -18,4 +18,9 @@ urlpatterns = [
     path("messages/<int:conversation_id>/updates/", views.conversation_messages, name="conversation_messages"),
     path("messages/notification-status/", views.message_notification_status, name="message_notification_status"),
     path("messages/<int:conversation_id>/typing/", views.typing_status, name="typing_status"),
+   
+    path("dashboard/live-status/",views.dashboard_live_status,
+    name="dashboard_live_status"
+),
+
 ]
