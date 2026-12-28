@@ -1,61 +1,735 @@
+
 {% extends "base.html" %}
-{% block title %}Add Parent{% endblock %}
+
+{% block title %}Add Parent | SmartHub{% endblock %}
 
 {% block content %}
-<div class="container-fluid">
-    <h3 class="mb-4">Add Parent</h3>
 
-    <form method="post" class="card shadow-sm p-4">
-        {% csrf_token %}
+<style>
+.add-parent-page {
+    --ap-primary: #4f46e5;
+    --ap-primary-hover: #4338ca;
+    --ap-success: #059669;
+    --ap-card: #ffffff;
+    --ap-text: #1e293b;
+    --ap-muted: #64748b;
+    --ap-border: #e2e8f0;
+    --ap-field: #ffffff;
+    --ap-hover: #f1f5f9;
+    --ap-shadow: 0 8px 25px rgba(15, 23, 42, .06);
 
-        <div class="row g-3">
-            <div class="col-md-6">
-                <label>First Name</label>
-                <input type="text" name="first_name" class="form-control" required>
-            </div>
+    color: var(--ap-text);
+    padding-bottom: 35px;
+}
 
-            <div class="col-md-6">
-                <label>Last Name</label>
-                <input type="text" name="last_name" class="form-control" required>
-            </div>
+body[data-theme="dark"] .add-parent-page {
+    --ap-card: #1f2937;
+    --ap-text: #f1f5f9;
+    --ap-muted: #9ca3af;
+    --ap-border: #374151;
+    --ap-field: #111827;
+    --ap-hover: #273449;
+    --ap-shadow: 0 8px 25px rgba(0, 0, 0, .2);
+}
 
-            <div class="col-md-6">
-                <label>Email (Username)</label>
-                <input type="email" name="email" class="form-control" required>
-            </div>
+/* HEADER */
 
-            <div class="col-md-6">
-                <label>Phone</label>
-                <input type="text" name="phone" class="form-control" required>
-            </div>
+.ap-header {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 25px;
+}
 
-            <div class="col-md-12">
-                <label>Address</label>
-                <input type="text" name="address" class="form-control">
-            </div>
+.ap-header-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(79, 70, 229, .12);
+    color: var(--ap-primary);
+    font-size: 23px;
+    flex-shrink: 0;
+}
 
-            <div class="col-md-12">
-                <label>Assign Students</label>
-                <select name="students" class="form-select" multiple>
-                    {% for student in students %}
-                        <option value="{{ student.id }}">
-                            {{ student.user.get_full_name }} — {{ student.school_class }}
-                        </option>
-                    {% endfor %}
-                </select>
-                <small class="text-muted">Hold CTRL to select multiple</small>
-            </div>
+.ap-header h3 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--ap-text);
+}
+
+.ap-header p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--ap-muted);
+}
+
+/* CARD */
+
+.ap-card {
+    background: var(--ap-card);
+    border: 1px solid var(--ap-border);
+    border-radius: 16px;
+    box-shadow: var(--ap-shadow);
+    overflow: hidden;
+}
+
+.ap-card-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--ap-border);
+}
+
+.ap-card-header h5 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 750;
+    color: var(--ap-text);
+}
+
+.ap-card-header p {
+    margin: 5px 0 0;
+    font-size: 12px;
+    color: var(--ap-muted);
+}
+
+.ap-card-body {
+    padding: 25px;
+}
+
+/* FORM FIELDS */
+
+.ap-label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--ap-text);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.ap-label .required {
+    color: #ef4444;
+}
+
+.ap-input {
+    width: 100%;
+    min-height: 45px;
+    padding: 10px 13px;
+    border: 1px solid var(--ap-border);
+    border-radius: 9px;
+    background: var(--ap-field);
+    color: var(--ap-text);
+    font-size: 13px;
+    outline: none;
+    transition: .2s ease;
+}
+
+.ap-input::placeholder {
+    color: var(--ap-muted);
+    opacity: .8;
+}
+
+.ap-input:focus {
+    border-color: var(--ap-primary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, .12);
+}
+
+/* STUDENT SELECTOR */
+
+.ap-student-section {
+    background: var(--ap-hover);
+    border: 1px solid var(--ap-border);
+    border-radius: 13px;
+    padding: 18px;
+}
+
+.ap-student-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+.ap-student-heading h6 {
+    margin: 0;
+    color: var(--ap-text);
+    font-weight: 800;
+    font-size: 14px;
+}
+
+.ap-student-heading h6 i {
+    color: var(--ap-primary);
+    margin-right: 7px;
+}
+
+.ap-selected-count {
+    background: rgba(79, 70, 229, .12);
+    color: var(--ap-primary);
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+/* SEARCH */
+
+.ap-search-wrapper {
+    position: relative;
+    margin-bottom: 13px;
+}
+
+.ap-search-wrapper i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ap-muted);
+    pointer-events: none;
+}
+
+.ap-search {
+    padding-left: 40px;
+    min-height: 46px;
+}
+
+/* TOOLBAR */
+
+.ap-student-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.ap-student-toolbar small {
+    color: var(--ap-muted);
+    font-size: 11px;
+}
+
+.ap-toolbar-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.ap-toolbar-btn {
+    border: none;
+    background: transparent;
+    color: var(--ap-primary);
+    font-size: 11px;
+    font-weight: 750;
+    cursor: pointer;
+    padding: 4px;
+}
+
+.ap-toolbar-btn:hover {
+    text-decoration: underline;
+}
+
+/* LEARNER LIST */
+
+.ap-student-list {
+    max-height: 330px;
+    overflow-y: auto;
+    border: 1px solid var(--ap-border);
+    border-radius: 10px;
+    background: var(--ap-card);
+}
+
+.ap-student-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--ap-border);
+    cursor: pointer;
+    transition: background .15s ease;
+}
+
+.ap-student-item:last-child {
+    border-bottom: none;
+}
+
+.ap-student-item:hover {
+    background: var(--ap-hover);
+}
+
+.ap-student-item[hidden] {
+    display: none !important;
+}
+
+.ap-student-checkbox {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: var(--ap-primary);
+    cursor: pointer;
+}
+
+.ap-student-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.ap-student-name {
+    display: block;
+    color: var(--ap-text);
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.ap-student-admission {
+    display: block;
+    margin-top: 3px;
+    color: var(--ap-muted);
+    font-size: 11px;
+}
+
+.ap-student-class {
+    color: var(--ap-muted);
+    font-size: 11px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.ap-no-results {
+    display: none;
+    text-align: center;
+    padding: 28px 15px;
+    color: var(--ap-muted);
+    font-size: 13px;
+}
+
+.ap-no-results i {
+    display: block;
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.ap-student-help {
+    display: block;
+    margin-top: 10px;
+    color: var(--ap-muted);
+    font-size: 11px;
+}
+
+/* FOOTER */
+
+.ap-form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 22px;
+    margin-top: 23px;
+    border-top: 1px solid var(--ap-border);
+}
+
+.ap-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 10px 18px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 750;
+    text-decoration: none;
+    border: none;
+    transition: .2s ease;
+    cursor: pointer;
+}
+
+.ap-save {
+    background: var(--ap-success);
+    color: #fff !important;
+}
+
+.ap-save:hover {
+    background: #047857;
+}
+
+.ap-cancel {
+    background: var(--ap-hover);
+    color: var(--ap-text) !important;
+    border: 1px solid var(--ap-border);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 767px) {
+    .ap-header h3 {
+        font-size: 21px;
+    }
+
+    .ap-card-body {
+        padding: 18px;
+    }
+
+    .ap-card-header {
+        padding: 17px 18px;
+    }
+
+    .ap-form-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .ap-button {
+        width: 100%;
+    }
+
+    .ap-student-class {
+        display: none;
+    }
+}
+
+@media (max-width: 420px) {
+    .ap-header-icon {
+        width: 44px;
+        height: 44px;
+        font-size: 19px;
+    }
+
+    .ap-header h3 {
+        font-size: 19px;
+    }
+
+    .ap-card-body {
+        padding: 14px;
+    }
+
+    .ap-student-section {
+        padding: 12px;
+    }
+}
+</style>
+
+<div class="container-fluid add-parent-page mt-3">
+
+    <!-- HEADER -->
+    <div class="ap-header">
+        <div class="ap-header-icon">
+            <i class="bi bi-person-plus-fill"></i>
         </div>
 
-        <div class="mt-4">
-            <button class="btn btn-success">
-                <i class="bi bi-save"></i> Save Parent
-            </button>
-<a href="{% url 'students:parent_list' %}" class="btn btn-secondary">Cancel</a>
+        <div>
+            <h3>Add New Parent</h3>
+            <p>Register a parent or guardian and link their learners.</p>
+        </div>
+    </div>
 
+    <!-- FORM CARD -->
+    <div class="ap-card">
 
+        <div class="ap-card-header">
+            <h5><i class="bi bi-person-vcard me-2"></i>Parent Information</h5>
+            <p>Enter the parent's details and select their associated learners.</p>
+        </div>
+
+        <div class="ap-card-body">
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="row g-4">
+
+                    <!-- FIRST NAME -->
+                    <div class="col-md-6">
+                        <label for="first_name" class="ap-label">
+                            First Name <span class="required">*</span>
+                        </label>
+                        <input type="text" id="first_name" name="first_name"
+                               class="ap-input" placeholder="Enter first name"
+                               autocomplete="given-name" required>
+                    </div>
+
+                    <!-- LAST NAME -->
+                    <div class="col-md-6">
+                        <label for="last_name" class="ap-label">
+                            Last Name <span class="required">*</span>
+                        </label>
+                        <input type="text" id="last_name" name="last_name"
+                               class="ap-input" placeholder="Enter last name"
+                               autocomplete="family-name" required>
+                    </div>
+
+                    <!-- EMAIL -->
+                    <div class="col-md-6">
+                        <label for="email" class="ap-label">
+                            Email Address / Username <span class="required">*</span>
+                        </label>
+                        <input type="email" id="email" name="email"
+                               class="ap-input" placeholder="example@email.com"
+                               autocomplete="email" required>
+                    </div>
+
+                    <!-- PHONE -->
+                    <div class="col-md-6">
+                        <label for="phone" class="ap-label">
+                            Phone Number <span class="required">*</span>
+                        </label>
+                        <input type="tel" id="phone" name="phone"
+                               class="ap-input" placeholder="Enter phone number"
+                               autocomplete="tel" required>
+                    </div>
+
+                    <!-- ADDRESS -->
+                    <div class="col-12">
+                        <label for="address" class="ap-label">
+                            Residential Address
+                        </label>
+                        <input type="text" id="address" name="address"
+                               class="ap-input" placeholder="Enter residential address"
+                               autocomplete="street-address">
+                    </div>
+
+                    <!-- LEARNER SELECTION -->
+                    <div class="col-12">
+
+                        <div class="ap-student-section">
+
+                            <div class="ap-student-heading">
+                                <h6>
+                                    <i class="bi bi-mortarboard-fill"></i>
+                                    Assign Learners
+                                </h6>
+
+                                <span class="ap-selected-count">
+                                    <span id="selectedStudentCount">0</span> Selected
+                                </span>
+                            </div>
+
+                            <label for="studentSearch" class="ap-label">
+                                Search by learner name or admission number
+                            </label>
+
+                            <!-- SEARCH INPUT -->
+                            <div class="ap-search-wrapper">
+                                <i class="bi bi-search"></i>
+                                <input
+                                    type="search"
+                                    id="studentSearch"
+                                    class="ap-input ap-search"
+                                    placeholder="Type a name or admission number..."
+                                    autocomplete="off"
+                                >
+                            </div>
+
+                            <!-- TOOLBAR -->
+                            <div class="ap-student-toolbar">
+                                <small>
+                                    <span id="visibleStudentCount">{{ students|length }}</span>
+                                    learners displayed
+                                </small>
+
+                                <div class="ap-toolbar-actions">
+                                    <button type="button" class="ap-toolbar-btn"
+                                            id="selectVisibleStudents">
+                                        Select visible
+                                    </button>
+
+                                    <button type="button" class="ap-toolbar-btn"
+                                            id="clearStudentSelection">
+                                        Clear selection
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- CHECKBOX LIST -->
+                            <div class="ap-student-list" id="studentList">
+
+                                {% for student in students %}
+
+                                    <label class="ap-student-item"
+                                           data-search="{{ student.user.get_full_name|default:student.user.username|lower }} {{ student.admission_number|default:''|lower }}">
+
+                                        <input
+                                            type="checkbox"
+                                            class="ap-student-checkbox"
+                                            name="students"
+                                            value="{{ student.id }}"
+                                        >
+
+                                        <span class="ap-student-info">
+
+                                            <span class="ap-student-name">
+                                                {{ student.user.get_full_name|default:student.user.username }}
+                                            </span>
+
+                                            <span class="ap-student-admission">
+                                                Admission No:
+                                                {{ student.admission_number|default:"Not available" }}
+                                            </span>
+
+                                        </span>
+
+                                        <span class="ap-student-class">
+                                            {{ student.school_class|default:"No class" }}
+                                        </span>
+
+                                    </label>
+
+                                {% empty %}
+
+                                    <div class="ap-no-results" style="display:block;">
+                                        <i class="bi bi-people"></i>
+                                        No learners are currently available.
+                                    </div>
+
+                                {% endfor %}
+
+                                <div class="ap-no-results" id="noStudentResults">
+                                    <i class="bi bi-search"></i>
+                                    No learners match your search.
+                                    <br>
+                                    Try another name or admission number.
+                                </div>
+
+                            </div>
+
+                            <small class="ap-student-help">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Tick every learner belonging to this parent.
+                                You can select multiple learners.
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="ap-form-footer">
+
+                    <a href="{% url 'students:parent_list' %}"
+                       class="ap-button ap-cancel">
+                        <i class="bi bi-arrow-left"></i>
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="ap-button ap-save">
+                        <i class="bi bi-check-circle-fill"></i>
+                        Save Parent
+                    </button>
+
+                </div>
+
+            </form>
 
         </div>
-    </form>
+    </div>
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("studentSearch");
+    const studentItems = Array.from(
+        document.querySelectorAll(".ap-student-item")
+    );
+
+    const checkboxes = Array.from(
+        document.querySelectorAll(".ap-student-checkbox")
+    );
+
+    const selectedCount = document.getElementById("selectedStudentCount");
+    const visibleCount = document.getElementById("visibleStudentCount");
+    const noResults = document.getElementById("noStudentResults");
+
+    const selectVisibleButton = document.getElementById(
+        "selectVisibleStudents"
+    );
+
+    const clearButton = document.getElementById(
+        "clearStudentSelection"
+    );
+
+    function updateSelectedCount() {
+        const totalSelected = checkboxes.filter(
+            checkbox => checkbox.checked
+        ).length;
+
+        selectedCount.textContent = totalSelected;
+    }
+
+    function filterStudents() {
+
+        const searchTerm = searchInput.value
+            .trim()
+            .toLowerCase();
+
+        let visible = 0;
+
+        studentItems.forEach(function (item) {
+
+            const searchableText = item.dataset.search || "";
+
+            const matches = searchableText.includes(searchTerm);
+
+            item.hidden = !matches;
+
+            if (matches) {
+                visible++;
+            }
+
+        });
+
+        visibleCount.textContent = visible;
+
+        if (noResults) {
+            noResults.style.display = visible === 0 ? "block" : "none";
+        }
+    }
+
+    // Search learners by name or admission number
+    searchInput.addEventListener("input", filterStudents);
+
+    // Update selected learner count
+    checkboxes.forEach(function (checkbox) {
+        checkbox.addEventListener("change", updateSelectedCount);
+    });
+
+    // Select all learners currently visible after filtering
+    selectVisibleButton.addEventListener("click", function () {
+
+        studentItems.forEach(function (item) {
+
+            if (!item.hidden) {
+                const checkbox = item.querySelector(
+                    ".ap-student-checkbox"
+                );
+
+                checkbox.checked = true;
+            }
+
+        });
+
+        updateSelectedCount();
+    });
+
+    // Clear all selected learners
+    clearButton.addEventListener("click", function () {
+
+        checkboxes.forEach(function (checkbox) {
+            checkbox.checked = false;
+        });
+
+        updateSelectedCount();
+    });
+
+    updateSelectedCount();
+    filterStudents();
+
+});
+</script>
+
 {% endblock %}

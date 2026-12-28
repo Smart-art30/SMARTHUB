@@ -1,4 +1,4 @@
-
+```django
 {% extends "base.html" %}
 
 {% block title %}Class Teacher Management | SmartHub{% endblock %}
@@ -6,92 +6,261 @@
 {% block content %}
 
 <style>
+/* =========================================================
+   CLASS TEACHER MANAGEMENT
+   Fully responsive: Light Mode + Dark Mode
+   ========================================================= */
+
+/* Theme variables */
 .ct-wrapper {
+    --ct-card-bg: var(--bs-body-bg);
+    --ct-text: var(--bs-body-color);
+    --ct-muted: var(--bs-secondary-color);
+    --ct-border: var(--bs-border-color);
+    --ct-input-bg: var(--bs-body-bg);
+    --ct-table-hover: rgba(100, 116, 139, .07);
+
+    width: 100%;
     max-width: 1250px;
-    margin: 30px auto;
+    margin: 25px auto;
     padding: 0 16px;
+    color: var(--ct-text);
 }
+
+/* Explicit dark theme support */
+body[data-theme="dark"] .ct-wrapper {
+    --ct-card-bg: #172033;
+    --ct-text: #e5e7eb;
+    --ct-muted: #a1aaba;
+    --ct-border: #334155;
+    --ct-input-bg: #111827;
+    --ct-table-hover: rgba(148, 163, 184, .08);
+}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
 
 .ct-header {
     background: linear-gradient(120deg, #173b70, #2563eb);
-    color: white;
-    padding: 25px;
-    border-radius: 16px;
+    color: #ffffff;
+    padding: 28px;
+    border-radius: 17px;
     margin-bottom: 25px;
+    box-shadow: 0 8px 22px rgba(37, 99, 235, .15);
 }
 
 .ct-header h2 {
+    font-size: clamp(21px, 3vw, 29px);
     font-weight: 800;
-    margin-bottom: 7px;
+    margin-bottom: 8px;
 }
 
 .ct-header p {
     margin: 0;
-    opacity: .9;
+    line-height: 1.6;
+    opacity: .93;
+    font-size: 14px;
 }
+
+/* =========================================================
+   STATISTICS
+   ========================================================= */
 
 .ct-stats {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 15px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
     margin-bottom: 25px;
 }
 
 .ct-stat {
-    background: var(--bs-body-bg, white);
-    border: 1px solid var(--bs-border-color, #dee2e6);
-    border-radius: 13px;
-    padding: 20px;
+    background: var(--ct-card-bg);
+    color: var(--ct-text);
+    border: 1px solid var(--ct-border);
+    border-radius: 15px;
+    padding: 22px;
+    min-width: 0;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .035);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.ct-stat:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(0, 0, 0, .07);
 }
 
 .ct-stat small {
-    color: var(--bs-secondary-color, #6c757d);
+    color: var(--ct-muted);
     display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 7px;
 }
 
 .ct-stat strong {
-    font-size: 28px;
+    display: block;
+    font-size: clamp(25px, 3vw, 32px);
     font-weight: 800;
+    line-height: 1.2;
 }
 
+/* =========================================================
+   CARDS
+   ========================================================= */
+
 .ct-card {
-    background: var(--bs-body-bg, white);
-    border: 1px solid var(--bs-border-color, #dee2e6);
-    border-radius: 15px;
-    padding: 22px;
+    background: var(--ct-card-bg);
+    color: var(--ct-text);
+    border: 1px solid var(--ct-border);
+    border-radius: 16px;
+    padding: 24px;
     margin-bottom: 25px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .035);
 }
 
 .ct-card h5 {
+    font-size: 17px;
     font-weight: 750;
-    margin-bottom: 18px;
+    margin-bottom: 22px;
+    color: var(--ct-text);
 }
 
-.ct-table th {
-    white-space: nowrap;
+.ct-card h5 i {
+    color: #3b82f6;
+}
+
+/* =========================================================
+   FORM FIELDS
+   ========================================================= */
+
+.ct-wrapper .form-label {
+    color: var(--ct-text);
     font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.ct-wrapper .form-select {
+    background-color: var(--ct-input-bg);
+    color: var(--ct-text);
+    border: 1px solid var(--ct-border);
+    border-radius: 9px;
+    min-height: 45px;
+    font-size: 14px;
+    width: 100%;
+    box-shadow: none;
+}
+
+.ct-wrapper .form-select:focus {
+    background-color: var(--ct-input-bg);
+    color: var(--ct-text);
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 .2rem rgba(59, 130, 246, .17);
+}
+
+.ct-wrapper .form-select option {
+    background-color: var(--ct-input-bg);
+    color: var(--ct-text);
+}
+
+body[data-theme="dark"] .ct-wrapper .form-select {
+    color-scheme: dark;
+}
+
+body[data-theme="light"] .ct-wrapper .form-select {
+    color-scheme: light;
+}
+
+.ct-wrapper .form-select option:disabled {
+    color: var(--ct-muted);
+}
+
+.ct-help-text {
+    display: block;
+    color: var(--ct-muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 7px;
+}
+
+/* Save button */
+.ct-save-btn {
+    min-height: 45px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 10px 16px;
+    white-space: nowrap;
+}
+
+/* =========================================================
+   TABLE
+   ========================================================= */
+
+.ct-table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--ct-text);
+    --bs-table-border-color: var(--ct-border);
+    --bs-table-hover-bg: var(--ct-table-hover);
+    --bs-table-hover-color: var(--ct-text);
+
+    color: var(--ct-text);
+    margin-bottom: 0;
+    width: 100%;
+}
+
+.ct-table thead th {
+    background: rgba(100, 116, 139, .07);
+    color: var(--ct-muted);
+    white-space: nowrap;
+    font-size: 11px;
     text-transform: uppercase;
-    color: var(--bs-secondary-color, #6c757d);
+    letter-spacing: .5px;
+    font-weight: 800;
+    padding: 15px 13px;
+    border-bottom: 1px solid var(--ct-border);
 }
 
 .ct-table td {
+    color: var(--ct-text);
     vertical-align: middle;
+    padding: 15px 13px;
+    font-size: 13px;
+    border-color: var(--ct-border);
+}
+
+.ct-table tbody tr {
+    transition: background .2s ease;
+}
+
+.ct-table tbody tr:hover {
+    background: var(--ct-table-hover);
 }
 
 .ct-teacher {
-    font-weight: 700;
+    font-weight: 750;
+    color: var(--ct-text);
 }
 
 .ct-sub {
     font-size: 12px;
-    color: var(--bs-secondary-color, #6c757d);
+    color: var(--ct-muted);
+    margin-top: 4px;
 }
 
+/* =========================================================
+   STATUS BADGES
+   ========================================================= */
+
 .ct-badge {
-    padding: 6px 10px;
-    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 11px;
+    border-radius: 30px;
     font-size: 11px;
     font-weight: 750;
+    white-space: nowrap;
 }
 
 .ct-assigned {
@@ -104,57 +273,162 @@
     color: #92400e;
 }
 
-.ct-form {
+body[data-theme="dark"] .ct-assigned {
+    background: rgba(34, 197, 94, .16);
+    color: #86efac;
+    border: 1px solid rgba(34, 197, 94, .25);
+}
+
+body[data-theme="dark"] .ct-unassigned {
+    background: rgba(245, 158, 11, .15);
+    color: #fcd34d;
+    border: 1px solid rgba(245, 158, 11, .25);
+}
+
+/* =========================================================
+   ALERTS
+   ========================================================= */
+
+.ct-wrapper .alert {
+    border-radius: 11px;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+/* =========================================================
+   INFORMATION FOOTER
+   ========================================================= */
+
+.ct-information {
     display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    min-width: 290px;
+    align-items: flex-start;
+    gap: 9px;
+    color: var(--ct-muted);
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 5px 0 25px;
 }
 
-.ct-form select {
-    flex: 1;
-    min-width: 160px;
+.ct-information i {
+    color: #3b82f6;
+    font-size: 15px;
+    margin-top: 2px;
+    flex-shrink: 0;
 }
 
-@media(max-width: 700px) {
+/* =========================================================
+   RESPONSIVE DESIGN
+   ========================================================= */
+
+@media (max-width: 991px) {
+    .ct-wrapper {
+        margin-top: 18px;
+    }
+}
+
+@media (max-width: 767px) {
+    .ct-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .ct-stat {
+        padding: 17px;
+    }
+
+    .ct-card {
+        padding: 18px;
+    }
+
+    .ct-header {
+        padding: 22px;
+    }
+
+    .ct-save-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .ct-wrapper {
+        padding: 0 11px;
+        margin: 14px auto;
+    }
+
     .ct-stats {
         grid-template-columns: 1fr;
     }
 
     .ct-header {
-        padding: 20px;
+        padding: 19px;
+        border-radius: 13px;
     }
 
     .ct-card {
-        padding: 14px;
+        padding: 15px;
+        border-radius: 13px;
+    }
+
+    .ct-card h5 {
+        font-size: 15px;
+        line-height: 1.5;
+    }
+
+    .ct-table th,
+    .ct-table td {
+        padding: 12px 10px;
+    }
+
+    .ct-badge {
+        font-size: 10px;
+        padding: 6px 8px;
+    }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .ct-stat,
+    .ct-table tbody tr {
+        transition: none;
     }
 }
 </style>
 
+
 <div class="ct-wrapper">
 
+    <!-- PAGE HEADER -->
     <div class="ct-header">
         <h2>
             <i class="bi bi-mortarboard-fill me-2"></i>
             Class Teacher Management
         </h2>
+
         <p>
             Assign one main class teacher to each class.
             Each teacher can be the main class teacher of only one class.
         </p>
     </div>
 
+
+    <!-- DJANGO MESSAGES -->
     {% if messages %}
         {% for message in messages %}
-            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show">
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                 role="alert">
+
                 {{ message }}
+
                 <button type="button"
                         class="btn-close"
-                        data-bs-dismiss="alert"></button>
+                        data-bs-dismiss="alert"
+                        aria-label="Close"></button>
             </div>
         {% endfor %}
     {% endif %}
 
+
+    <!-- STATISTICS -->
     <div class="ct-stats">
 
         <div class="ct-stat">
@@ -174,6 +448,8 @@
 
     </div>
 
+
+    <!-- ASSIGNMENT FORM -->
     <div class="ct-card">
 
         <h5>
@@ -188,7 +464,9 @@
 
             <div class="row g-3">
 
-                <div class="col-md-5">
+                <!-- SELECT CLASS -->
+                <div class="col-12 col-md-5">
+
                     <label class="form-label fw-semibold">
                         Select class
                     </label>
@@ -201,15 +479,20 @@
 
                         {% for class in classes %}
                             <option value="{{ class.id }}">
-                                {{ class.name }} {{ class.section|default:"" }}
-                                {{ class.stream }}
+                                {{ class.name }}
+                                {{ class.section|default:"" }}
+                                {{ class.stream|default:"" }}
                             </option>
                         {% endfor %}
 
                     </select>
+
                 </div>
 
-                <div class="col-md-5">
+
+                <!-- SELECT TEACHER -->
+                <div class="col-12 col-md-5">
+
                     <label class="form-label fw-semibold">
                         Select main class teacher
                     </label>
@@ -230,18 +513,25 @@
 
                     </select>
 
-                    <small class="text-muted">
+                    <small class="ct-help-text">
                         Select a teacher to assign, or leave blank to
                         remove the assignment from the selected class.
                     </small>
+
                 </div>
 
-                <div class="col-md-2 d-flex align-items-end">
+
+                <!-- SAVE BUTTON -->
+                <div class="col-12 col-md-2 d-flex align-items-end">
+
                     <button type="submit"
-                            class="btn btn-primary w-100">
+                            class="btn btn-primary ct-save-btn w-100">
+
                         <i class="bi bi-check-circle me-1"></i>
                         Save
+
                     </button>
+
                 </div>
 
             </div>
@@ -250,6 +540,8 @@
 
     </div>
 
+
+    <!-- CURRENT ASSIGNMENTS -->
     <div class="ct-card">
 
         <h5>
@@ -280,38 +572,55 @@
 
                             <td>
                                 <div class="fw-bold">
-                                    {{ class.name }} {{ class.section|default:"" }}
+                                    {{ class.name }}
+                                    {{ class.section|default:"" }}
                                 </div>
+
                                 <div class="ct-sub">
-                                    {{ class.stream }}
+                                    {{ class.stream|default:"" }}
                                 </div>
                             </td>
 
                             <td>
+
                                 {% if class.class_teacher %}
+
                                     <div class="ct-teacher">
                                         {{ class.class_teacher.user.get_full_name|default:class.class_teacher.user.username }}
                                     </div>
+
                                     <div class="ct-sub">
                                         {{ class.class_teacher.employee_id }}
                                     </div>
+
                                 {% else %}
-                                    <span class="text-muted">
+
+                                    <span class="ct-sub">
                                         Not assigned
                                     </span>
+
                                 {% endif %}
+
                             </td>
 
                             <td>
+
                                 {% if class.class_teacher %}
+
                                     <span class="ct-badge ct-assigned">
+                                        <i class="bi bi-check-circle-fill me-1"></i>
                                         Assigned
                                     </span>
+
                                 {% else %}
+
                                     <span class="ct-badge ct-unassigned">
+                                        <i class="bi bi-clock-history me-1"></i>
                                         Awaiting assignment
                                     </span>
+
                                 {% endif %}
+
                             </td>
 
                         </tr>
@@ -319,8 +628,14 @@
                     {% empty %}
 
                         <tr>
-                            <td colspan="4" class="text-center text-muted py-4">
+                            <td colspan="4"
+                                class="text-center py-4"
+                                style="color: var(--ct-muted);">
+
+                                <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+
                                 No classes have been created yet.
+
                             </td>
                         </tr>
 
@@ -334,13 +649,21 @@
 
     </div>
 
-    <div class="text-muted small">
-        <i class="bi bi-info-circle me-1"></i>
-        Main class teacher assignments are independent of subject
-        teaching assignments. Changing a class teacher does not
-        remove subject allocations.
+
+    <!-- INFORMATION -->
+    <div class="ct-information">
+
+        <i class="bi bi-info-circle-fill"></i>
+
+        <span>
+            Main class teacher assignments are independent of subject
+            teaching assignments. Changing a class teacher does not
+            remove subject allocations.
+        </span>
+
     </div>
 
 </div>
 
 {% endblock %}
+```

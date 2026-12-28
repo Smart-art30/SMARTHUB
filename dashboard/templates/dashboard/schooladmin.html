@@ -1555,41 +1555,42 @@
 
     <div class="overflow-y-auto flex-grow-1">
         <div class="sidebar-section-title">Core Management</div>
+
         <ul class="nav flex-column sidebar-nav">
             <li class="nav-item">
                 <a class="nav-link active" href="{% url 'dashboard:schooladmin_dashboard' %}">
                     <i class="bi bi-grid-1x2"></i> Dashboard
                 </a>
             </li>
+
             <li class="nav-item">
                 <a class="nav-link" href="{% url 'students:student_list' %}">
                     <i class="bi bi-people"></i> Students
                 </a>
             </li>
+
             <li class="nav-item">
                 <a class="nav-link" href="{% url 'students:class_list' %}">
                     <i class="bi bi-mortarboard"></i> Classes
                 </a>
             </li>
+
             <li class="nav-item">
                 <a class="nav-link" href="{% url 'students:promotion_history' %}">
                     <i class="bi bi-arrow-up-circle"></i> Promotion History
                 </a>
             </li>
+
             <li class="nav-item">
                 <a class="nav-link" href="{% url 'teachers:teacher_list' %}">
                     <i class="bi bi-person-badge"></i> Teachers
                 </a>
             </li>
-            <li class="nav-item">
-                <a class="nav-link" href="{% url 'teachers:assign_teacher_subjects' %}">
-                    <i class="bi bi-person-check"></i> Assign Teacher
-                </a>
-            </li>
+
             <!-- MAIN CLASS TEACHER MANAGEMENT -->
             <li class="nav-item">
                 <a class="nav-link"
-                href="{% url 'teachers:class_teacher_management' %}">
+                   href="{% url 'teachers:class_teacher_management' %}">
                     <i class="bi bi-person-workspace"></i>
                     Class Teacher Management
                 </a>
@@ -1617,25 +1618,25 @@
         <a class="nav-link"
            href="{% url 'notifications:create_teacher_notification' %}">
             <i class="bi bi-megaphone"></i>
-            Send Announcement
+            <span>Send Announcement</span>
         </a>
     </li>
-    
 
     <li class="nav-item">
         <a class="nav-link"
            href="{% url 'notifications:notification_history' %}">
             <i class="bi bi-clock-history"></i>
-            Notification History
+            <span>Notification History</span>
         </a>
     </li>
-</ul>
-<ul>
-    <a href="{% url 'notifications:message_inbox' %}"
-   class="nav-link">
-    <i class="bi bi-chat-dots"></i>
-    Messages
-</a>
+
+    <li class="nav-item">
+        <a class="nav-link"
+           href="{% url 'notifications:message_inbox' %}">
+            <i class="bi bi-chat-dots"></i>
+            <span>Messages</span>
+        </a>
+    </li>
 </ul>
 
         <div class="sidebar-section-title">Academics & Reports</div>
@@ -1727,49 +1728,49 @@
                 aria-label="Close">
         </button>
     </div>
+<div class="offcanvas-body p-3 overflow-y-auto">
+    <div class="sidebar-section-title pt-0">Core Management</div>
 
-    <div class="offcanvas-body p-3 overflow-y-auto">
-        <div class="sidebar-section-title pt-0">Core Management</div>
-        <ul class="nav flex-column sidebar-nav mb-3">
-            <li>
-                <a class="nav-link active"
-                   href="{% url 'dashboard:schooladmin_dashboard' %}">
-                    <i class="bi bi-grid-1x2"></i> Dashboard
-                </a>
-            </li>
-            <li>
-                <a class="nav-link" href="{% url 'students:student_list' %}">
-                    <i class="bi bi-people"></i> Students
-                </a>
-            </li>
-            <li>
-                <a class="nav-link" href="{% url 'students:class_list' %}">
-                    <i class="bi bi-mortarboard"></i> Classes
-                </a>
-            </li>
-            <li>
-                <a class="nav-link" href="{% url 'students:promotion_history' %}">
-                    <i class="bi bi-arrow-up-circle"></i> Promotion History
-                </a>
-            </li>
-            <li>
-                <a class="nav-link" href="{% url 'teachers:teacher_list' %}">
-                    <i class="bi bi-person-badge"></i> Teachers
-                </a>
-            </li>
-            <li>
-                <a class="nav-link" href="{% url 'teachers:assign_teacher_subjects' %}">
-                    <i class="bi bi-person-check"></i> Assign Teacher
-                </a>
-            </li>
-            <!-- MAIN CLASS TEACHER MANAGEMENT -->
-            <li>
-                <a class="nav-link"
-                href="{% url 'teachers:class_teacher_management' %}">
-                    <i class="bi bi-person-workspace"></i>
-                    Class Teacher Management
-                </a>
-            </li>
+    <ul class="nav flex-column sidebar-nav mb-3">
+        <li>
+            <a class="nav-link active"
+               href="{% url 'dashboard:schooladmin_dashboard' %}">
+                <i class="bi bi-grid-1x2"></i> Dashboard
+            </a>
+        </li>
+
+        <li>
+            <a class="nav-link" href="{% url 'students:student_list' %}">
+                <i class="bi bi-people"></i> Students
+            </a>
+        </li>
+
+        <li>
+            <a class="nav-link" href="{% url 'students:class_list' %}">
+                <i class="bi bi-mortarboard"></i> Classes
+            </a>
+        </li>
+
+        <li>
+            <a class="nav-link" href="{% url 'students:promotion_history' %}">
+                <i class="bi bi-arrow-up-circle"></i> Promotion History
+            </a>
+        </li>
+
+        <li>
+            <a class="nav-link" href="{% url 'teachers:teacher_list' %}">
+                <i class="bi bi-person-badge"></i> Teachers
+            </a>
+        </li>
+
+        <li>
+            <a class="nav-link"
+               href="{% url 'teachers:class_teacher_management' %}">
+                <i class="bi bi-person-workspace"></i>
+                Class Teacher Management
+            </a>
+        </li>
+    </ul>
 
             <!-- SUBJECT TEACHER MANAGEMENT -->
             <li>

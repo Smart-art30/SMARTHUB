@@ -576,7 +576,7 @@
                             <p>
 
                                 <strong>
-                                    {{ last_message.sender.first_name|default:last_message.sender.username }}:
+                                    {{ last_message.sender.get_full_name|default:last_message.sender.username }}:
                                 </strong>
 
                                 {{ last_message.body }}
