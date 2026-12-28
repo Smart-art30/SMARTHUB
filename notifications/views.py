@@ -11,6 +11,7 @@ from django.views.decorators.http import require_POST
 from django.http import JsonResponse
 from django.core.cache import cache
 from .models import Conversation
+from django.views.decorators.http import require_GET
 from django.views.decorators.http import require_POST, require_http_methods
 from django.urls import reverse
 from .models import (
@@ -394,7 +395,6 @@ def new_message(request):
         }
     )
 
-
 @login_required
 def conversation_detail(request, conversation_id):
 
@@ -421,6 +421,12 @@ def conversation_detail(request, conversation_id):
         body = request.POST.get("body", "").strip()
 
         if not body:
+            if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+                return JsonResponse({
+                    "success": False,
+                    "error": "Enter a message before sending."
+                }, status=400)
+
             messages.error(
                 request,
                 "Enter a message before sending."
@@ -442,7 +448,7 @@ def conversation_detail(request, conversation_id):
 
         with transaction.atomic():
 
-            Message.objects.create(
+            new_message = Message.objects.create(
                 conversation=conversation,
                 sender=request.user,
                 recipient=recipient,
@@ -451,12 +457,26 @@ def conversation_detail(request, conversation_id):
 
             conversation.save(update_fields=["updated_at"])
 
+        # AJAX requests must receive JSON, not a redirect.
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+
+            return JsonResponse({
+                "success": True,
+                "message": {
+                    "id": new_message.id,
+                    "body": new_message.body,
+                    "time": timezone.localtime(
+                        new_message.created_at
+                    ).strftime("%H:%M"),
+                }
+            })
+
         return redirect(
             "notifications:conversation_detail",
             conversation_id=conversation.id
         )
 
-    # Mark messages addressed to the current user as read.
+    # Mark incoming messages as read.
     Message.objects.filter(
         conversation=conversation,
         recipient=request.user,
@@ -481,6 +501,113 @@ def conversation_detail(request, conversation_id):
             "other_participant": other_participant,
         }
     )
+
+@login_required
+@require_GET
+def conversation_messages(request, conversation_id):
+
+    school = get_messaging_school(request.user)
+
+    if school is None:
+        raise PermissionDenied(
+            "Your account is not linked to a school."
+        )
+
+    conversation = get_object_or_404(
+        Conversation,
+        id=conversation_id,
+        school=school,
+        participants=request.user
+    )
+
+    try:
+        after_id = int(request.GET.get("after", 0))
+    except (TypeError, ValueError):
+        after_id = 0
+
+    if after_id < 0:
+        return JsonResponse({
+            "success": False,
+            "error": "Invalid message ID."
+        }, status=400)
+
+    # Mark incoming messages as read.
+    Message.objects.filter(
+        conversation=conversation,
+        recipient=request.user,
+        read_at__isnull=True
+    ).update(read_at=timezone.now())
+
+    new_messages = (
+        Message.objects
+        .filter(
+            conversation=conversation,
+            id__gt=after_id
+        )
+        .select_related("sender")
+        .order_by("id")[:200]
+    )
+
+    messages_data = []
+
+    for message in new_messages:
+
+        sender = message.sender
+        created = timezone.localtime(message.created_at)
+
+        profile_image = getattr(sender, "profile_image", None)
+
+        try:
+            image_url = profile_image.url if profile_image else ""
+        except (ValueError, AttributeError):
+            image_url = ""
+
+        messages_data.append({
+            "id": message.id,
+            "body": message.body,
+            "time": created.strftime("%H:%M"),
+            "date_key": created.strftime("%Y-%m-%d"),
+            "date_label": created.strftime("%A, %d %b %Y"),
+            "is_mine": message.sender_id == request.user.id,
+            "read": message.read_at is not None,
+            "sender_name": (
+                sender.get_full_name() or sender.username
+            ),
+            "sender_username": sender.username,
+            "sender_profile_url": reverse(
+                "accounts:user_profile",
+                args=[sender.username]
+            ),
+            "sender_image_url": image_url,
+            "sender_initial": (
+                sender.first_name or sender.username
+            )[:1].upper(),
+        })
+
+    read_message_ids = list(
+        Message.objects.filter(
+            conversation=conversation,
+            sender=request.user,
+            read_at__isnull=False
+        ).values_list("id", flat=True)
+    )
+
+    latest_id = (
+        Message.objects
+        .filter(conversation=conversation)
+        .order_by("-id")
+        .values_list("id", flat=True)
+        .first()
+        or 0
+    )
+
+    return JsonResponse({
+        "success": True,
+        "messages": messages_data,
+        "read_message_ids": read_message_ids,
+        "latest_id": latest_id,
+    })
+
 def messaging_notifications(request):
     if not request.user.is_authenticated:
         return {
@@ -538,7 +665,7 @@ def message_notification_status(request):
         new_messages.append({
             "id": message.id,
             "sender": (
-                message.sender.first_name
+                message.sender.get_full_name()
                 or message.sender.username
             ),
             "subject": message.conversation.subject,
@@ -556,42 +683,74 @@ def message_notification_status(request):
         "new_messages": new_messages,
     })
 
+
+import json
+from django.core.cache import cache
+from django.http import JsonResponse
+from django.views.decorators.http import require_http_methods
+
 TYPING_TTL = 5  # seconds
 
 
+@login_required
 @require_http_methods(["GET", "POST"])
 def typing_status(request, conversation_id):
-    conversation = get_object_or_404(Conversation, id=conversation_id)
+    school = get_messaging_school(request.user)
+    if school is None:
+        raise PermissionDenied("Your account is not linked to a school.")
 
-    # Optional: ensure the user is a participant
-    # if not conversation.participants.filter(id=request.user.id).exists():
-    #     return JsonResponse({"typing": False}, status=403)
+    conversation = get_object_or_404(
+        Conversation,
+        id=conversation_id,
+        school=school,
+        participants=request.user,
+    )
 
     if request.method == "POST":
-        import json
         try:
-            payload = json.loads(request.body or "{}")
-        except json.JSONDecodeError:
+            payload = json.loads(request.body or b"{}")
+        except (json.JSONDecodeError, ValueError):
             payload = {}
-        is_typing = bool(payload.get("typing"))
 
+        is_typing = payload.get("typing") is True
         key = f"typing:{conversation_id}:{request.user.id}"
+
         if is_typing:
-            cache.set(key, request.user.get_full_name() or request.user.username, TYPING_TTL)
+            cache.set(
+                key,
+                request.user.get_full_name() or request.user.username,
+                TYPING_TTL,
+            )
         else:
             cache.delete(key)
+
         return JsonResponse({"ok": True})
 
-    # GET: is anyone else typing?
-    # We can't enumerate cache keys portably, so track participants and check each
     other_ids = (
         conversation.participants
         .exclude(id=request.user.id)
         .values_list("id", flat=True)
     )
-    for uid in other_ids:
-        name = cache.get(f"typing:{conversation_id}:{uid}")
-        if name:
-            return JsonResponse({"typing": True, "name": f"{name} is typing"})
 
-    return JsonResponse({"typing": False})
+    typing_names = [
+        name
+        for uid in other_ids
+        if (name := cache.get(f"typing:{conversation_id}:{uid}"))
+    ]
+
+    if not typing_names:
+        return JsonResponse({"typing": False})
+
+    if len(typing_names) == 1:
+        label = f"{typing_names[0]} is typing"
+    else:
+        label = (
+            f"{typing_names[0]} and {len(typing_names) - 1} "
+            f"other{'s' if len(typing_names) > 2 else ''} are typing"
+        )
+
+    return JsonResponse({
+        "typing": True,
+        "name": label,
+        "users": typing_names,
+    })
