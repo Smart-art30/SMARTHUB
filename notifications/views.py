@@ -754,3 +754,122 @@ def typing_status(request, conversation_id):
         "name": label,
         "users": typing_names,
     })
+
+@login_required
+@require_GET
+def dashboard_live_status(request):
+    """
+    Return live unread messages and notifications for teachers
+    and school administrators.
+    Only returns records belonging to the logged-in user's school.
+    """
+
+    user = request.user
+    role = getattr(user, "role", "")
+
+    if not (
+        user.is_superuser
+        or role in ("schooladmin", "teacher")
+    ):
+        raise PermissionDenied
+
+    school = get_messaging_school(user)
+
+    if school is None:
+        return JsonResponse({
+            "success": True,
+            "unread_messages_count": 0,
+            "unread_notifications_count": 0,
+            "messages": [],
+            "notifications": [],
+        })
+
+    now = timezone.now()
+
+    # --------------------------------------------------
+    # UNREAD MESSAGES
+    # --------------------------------------------------
+
+    unread_messages = (
+        Message.objects
+        .filter(
+            recipient=user,
+            conversation__school=school,
+            read_at__isnull=True,
+        )
+        .select_related("sender", "conversation")
+        .order_by("-created_at")
+    )
+
+    unread_messages_count = unread_messages.count()
+
+    recent_messages = []
+
+    for message in unread_messages[:5]:
+        recent_messages.append({
+            "id": message.id,
+            "sender": (
+                message.sender.get_full_name()
+                or message.sender.username
+            ),
+            "subject": message.conversation.subject,
+            "body": message.body[:120],
+            "time": timezone.localtime(
+                message.created_at
+            ).strftime("%d %b, %H:%M"),
+            "url": reverse(
+                "notifications:conversation_detail",
+                kwargs={
+                    "conversation_id": message.conversation_id
+                }
+            ),
+        })
+
+    # --------------------------------------------------
+    # UNREAD IN-APP NOTIFICATIONS
+    # --------------------------------------------------
+
+    unread_notifications = (
+        NotificationRecipient.objects
+        .filter(
+            user=user,
+            read_at__isnull=True,
+            notification__school=school,
+            notification__channel="in_app",
+            notification__status="sent",
+        )
+        .filter(
+            Q(notification__scheduled_for__isnull=True)
+            | Q(notification__scheduled_for__lte=now)
+        )
+        .select_related("notification")
+        .order_by("-created_at")
+    )
+
+    unread_notifications_count = unread_notifications.count()
+
+    recent_notifications = []
+
+    for recipient in unread_notifications[:5]:
+        notification = recipient.notification
+
+        recent_notifications.append({
+            "id": recipient.id,
+            "title": notification.title,
+            "message": notification.message[:120],
+            "type": notification.get_notification_type_display(),
+            "time": timezone.localtime(
+                notification.created_at
+            ).strftime("%d %b, %H:%M"),
+            "url": reverse(
+                "notifications:notification_list"
+            ),
+        })
+
+    return JsonResponse({
+        "success": True,
+        "unread_messages_count": unread_messages_count,
+        "unread_notifications_count": unread_notifications_count,
+        "messages": recent_messages,
+        "notifications": recent_notifications,
+    })

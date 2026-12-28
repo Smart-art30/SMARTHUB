@@ -14,7 +14,7 @@
 <style>
 /* =========================================================
    SMARTHUB — TEACHER DASHBOARD
-   Three-column overview | Responsive | Light/Dark
+   Responsive | Live Updates | Light/Dark
 ========================================================= */
 
 .teacher-dashboard {
@@ -231,6 +231,33 @@
     margin-bottom: 7px;
 }
 
+/* LIVE BADGES */
+
+.td-live-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 6px;
+    margin-left: auto;
+    border-radius: 20px;
+    background: #e34f63;
+    color: white;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.td-live-badge:empty,
+.td-live-badge[data-count="0"] {
+    display: none;
+}
+
+.td-nav a .td-live-badge {
+    flex-shrink: 0;
+}
+
 /* MAIN AND TOPBAR */
 
 .td-main {
@@ -440,10 +467,7 @@
     margin: 4px 0 0;
 }
 
-/* =========================================================
-   THREE-COLUMN OVERVIEW:
-   STATISTICS | TIME AND DATE | CALENDAR
-========================================================= */
+/* OVERVIEW */
 
 .td-overview-row {
     display: grid;
@@ -713,7 +737,7 @@
     visibility: hidden;
 }
 
-/* NOTIFICATIONS */
+/* NOTIFICATIONS AND LIVE ACTIVITY */
 
 .td-notifications {
     display: grid;
@@ -730,6 +754,12 @@
     border: 1px solid var(--td-border);
     border-radius: 13px;
     min-width: 0;
+    color: var(--td-text);
+}
+
+a.td-notification:hover {
+    border-color: var(--td-primary);
+    transform: translateY(-1px);
 }
 
 .td-notification-icon {
@@ -746,6 +776,7 @@
 
 .td-notification-content {
     min-width: 0;
+    flex: 1;
 }
 
 .td-notification-content h4 {
@@ -778,6 +809,27 @@
     text-align: center;
     border-radius: 13px;
     font-size: 11px;
+}
+
+.td-live-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--td-muted);
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.td-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--td-success);
+    display: inline-block;
+}
+
+.td-live-dot.offline {
+    background: var(--td-danger);
 }
 
 /* CLASSES AND SUBJECTS */
@@ -1256,6 +1308,7 @@
         <div class="td-nav-label">Main workspace</div>
 
         <nav class="td-nav">
+
             <a href="{% url 'dashboard:teacher_dashboard' %}" class="active">
                 <i class="bi bi-grid-1x2-fill"></i>
                 Dashboard
@@ -1279,16 +1332,26 @@
             <a href="#td-notifications">
                 <i class="bi bi-bell-fill"></i>
                 Notifications
+                <span class="td-live-badge"
+                      id="tdNotificationBadge"
+                      data-count="0"
+                      aria-label="Unread notifications"></span>
             </a>
-<a href="{% url 'notifications:message_inbox' %}"
-   class="nav-link">
-    <i class="bi bi-chat-dots"></i>
-    Messages
-</a>
+
+            <a href="{% url 'notifications:message_inbox' %}">
+                <i class="bi bi-chat-dots"></i>
+                Messages
+                <span class="td-live-badge"
+                      id="tdMessageBadge"
+                      data-count="0"
+                      aria-label="Unread messages"></span>
+            </a>
+
             <a href="{% url 'dashboard:teacher_profile_edit' %}">
                 <i class="bi bi-person-circle"></i>
                 My Profile
             </a>
+
         </nav>
 
         <div class="td-nav-label">Quick access</div>
@@ -1298,6 +1361,7 @@
                 <i class="bi bi-calendar3"></i>
                 Calendar
             </a>
+
             <a href="#td-time">
                 <i class="bi bi-clock"></i>
                 Time and Date
@@ -1404,7 +1468,7 @@
 
         </section>
 
-        <!-- THREE COLUMNS: STATISTICS, TIME, CALENDAR -->
+        <!-- THREE-COLUMN OVERVIEW -->
         <section class="td-overview-row">
 
             <!-- STATISTICS -->
@@ -1524,53 +1588,91 @@
 
         </section>
 
-        <!-- NOTIFICATIONS -->
+        <!-- LIVE NOTIFICATIONS AND MESSAGES -->
         <section id="td-notifications">
 
             <div class="td-section-heading">
                 <div>
                     <h2>
                         <i class="bi bi-bell-fill" style="color:var(--td-primary);"></i>
-                        Notifications
+                        Notifications and Messages
                     </h2>
-                    <p>Important updates and school announcements</p>
+                    <p>New school announcements and unread messages</p>
+                </div>
+
+                <div class="td-live-status" id="tdLiveStatus">
+                    <span class="td-live-dot" id="tdLiveDot"></span>
+                    <span id="tdLiveStatusText">Connecting...</span>
                 </div>
             </div>
-            
 
-            <div class="td-notifications">
+            <!-- LIVE SUMMARY -->
+            <div class="td-stats-grid" style="margin-bottom:13px;">
 
-                {% for notification in notifications %}
-                    <article class="td-notification">
-
-                        <div class="td-notification-icon">
-                            <i class="bi bi-megaphone-fill"></i>
-                        </div>
-
-                        <div class="td-notification-content">
-                            <h4>{{ notification.title|default:"School notification" }}</h4>
-
-                            <p>
-                                {{ notification.message|default:"You have a new notification." }}                            
-                            </p>
-
-                            {% if notification.created_at %}
-                                <small>
-                                    <i class="bi bi-clock"></i>
-                                    {{ notification.created_at|date:"M d, Y · H:i" }}
-                                </small>
-                            {% endif %}
-                        </div>
-
-                    </article>
-                {% empty %}
-                    <div class="td-empty">
-                        <i class="bi bi-bell-slash" style="font-size:20px;display:block;margin-bottom:7px;"></i>
-                        You are all caught up. No new notifications.
+                <div class="td-stat-card">
+                    <div class="td-stat-icon purple">
+                        <i class="bi bi-bell-fill"></i>
                     </div>
-                {% endfor %}
+                    <div>
+                        <div class="td-stat-value" id="tdUnreadNotifications">0</div>
+                        <div class="td-stat-label">Unread Notifications</div>
+                    </div>
+                </div>
+
+                <div class="td-stat-card">
+                    <div class="td-stat-icon blue">
+                        <i class="bi bi-chat-dots-fill"></i>
+                    </div>
+                    <div>
+                        <div class="td-stat-value" id="tdUnreadMessages">0</div>
+                        <div class="td-stat-label">Unread Messages</div>
+                    </div>
+                </div>
 
             </div>
+
+            <!-- RECENT MESSAGES -->
+            <div class="td-section-heading" style="margin-top:18px;">
+                <div>
+                    <h2 style="font-size:13px;">
+                        <i class="bi bi-chat-left-text-fill" style="color:var(--td-primary);"></i>
+                        Recent Unread Messages
+                    </h2>
+                </div>
+
+                <a href="{% url 'notifications:message_inbox' %}" class="td-small-link">
+                    Open Inbox <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="td-notifications" id="tdLiveMessages">
+                <div class="td-empty" style="grid-column:1/-1;">
+                    <i class="bi bi-arrow-repeat"></i>
+                    Loading messages...
+                </div>
+            </div>
+
+            <!-- RECENT NOTIFICATIONS -->
+            <div class="td-section-heading" style="margin-top:22px;">
+                <div>
+                    <h2 style="font-size:13px;">
+                        <i class="bi bi-megaphone-fill" style="color:var(--td-primary);"></i>
+                        Recent Unread Notifications
+                    </h2>
+                </div>
+
+                <a href="{% url 'notifications:notification_list' %}" class="td-small-link">
+                    View All <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="td-notifications" id="tdLiveNotifications">
+                <div class="td-empty" style="grid-column:1/-1;">
+                    <i class="bi bi-arrow-repeat"></i>
+                    Loading notifications...
+                </div>
+            </div>
+
         </section>
 
         <!-- TEACHING OVERVIEW -->
@@ -1652,7 +1754,7 @@
                 </div>
             </div>
 
-            <!-- COLLAPSIBLE SUBJECTS -->
+            <!-- SUBJECTS -->
             <details class="td-collapsible" id="td-subjects" open>
 
                 <summary class="td-collapse-summary">
@@ -1690,7 +1792,7 @@
 
         </section>
 
-        <!-- COLLAPSIBLE ACADEMIC WORKSPACE -->
+        <!-- ACADEMIC WORKSPACE -->
         <section id="td-assignments" style="margin-top:18px;">
 
             <details class="td-collapsible" open>
@@ -1830,7 +1932,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     updateClock();
-    setInterval(updateClock, 1000);
+    setInterval(updateClock, 500);
 
 
     /* =========================================
@@ -2013,6 +2115,368 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         });
     }
+
+
+    /* =========================================
+       LIVE MESSAGES AND NOTIFICATIONS
+       Refresh every 5 seconds without reloading
+    ========================================= */
+
+    const liveStatus = document.getElementById("tdLiveStatusText");
+    const liveDot = document.getElementById("tdLiveDot");
+
+    const unreadMessagesElement =
+        document.getElementById("tdUnreadMessages");
+
+    const unreadNotificationsElement =
+        document.getElementById("tdUnreadNotifications");
+
+    const messageBadge =
+        document.getElementById("tdMessageBadge");
+
+    const notificationBadge =
+        document.getElementById("tdNotificationBadge");
+
+    const messagesContainer =
+        document.getElementById("tdLiveMessages");
+
+    const notificationsContainer =
+        document.getElementById("tdLiveNotifications");
+
+    /*
+       Django generates this URL.
+       No URL is hardcoded in JavaScript.
+    */
+    const liveStatusUrl =
+        "{% url 'notifications:dashboard_live_status' %}";
+
+    let liveRequestRunning = false;
+
+    /*
+       Safely create text elements.
+       This prevents message content from being
+       interpreted as HTML or JavaScript.
+    */
+    function createTextElement(tag, className, text) {
+        const element = document.createElement(tag);
+
+        if (className) {
+            element.className = className;
+        }
+
+        element.textContent = text || "";
+
+        return element;
+    }
+
+    /*
+       Update the red unread badges.
+    */
+    function updateBadge(element, count) {
+        if (!element) return;
+
+        const safeCount = Math.max(0, Number(count) || 0);
+
+        element.textContent = safeCount > 99
+            ? "99+"
+            : safeCount > 0
+                ? String(safeCount)
+                : "";
+
+        element.dataset.count = String(safeCount);
+    }
+
+    /*
+       Show an empty-state message.
+    */
+    function showEmptyState(container, icon, message) {
+        if (!container) return;
+
+        const empty = document.createElement("div");
+        empty.className = "td-empty";
+        empty.style.gridColumn = "1 / -1";
+
+        const iconElement = document.createElement("i");
+        iconElement.className = "bi " + icon;
+        iconElement.style.fontSize = "20px";
+        iconElement.style.display = "block";
+        iconElement.style.marginBottom = "7px";
+
+        empty.appendChild(iconElement);
+        empty.appendChild(document.createTextNode(message));
+
+        container.replaceChildren(empty);
+    }
+
+    /*
+       Render recent unread messages.
+       API fields:
+       id, sender, subject, body, time, url
+    */
+    function renderMessages(items) {
+        if (!messagesContainer) return;
+
+        messagesContainer.replaceChildren();
+
+        if (!Array.isArray(items) || items.length === 0) {
+            showEmptyState(
+                messagesContainer,
+                "bi-chat-left-check",
+                "You have no unread messages."
+            );
+            return;
+        }
+
+        items.forEach(function (item) {
+
+            const link = document.createElement("a");
+            link.className = "td-notification";
+            link.href = item.url || "{% url 'notifications:message_inbox' %}";
+
+            const icon = document.createElement("div");
+            icon.className = "td-notification-icon";
+
+            const iconElement = document.createElement("i");
+            iconElement.className = "bi bi-chat-dots-fill";
+            icon.appendChild(iconElement);
+
+            const content = document.createElement("div");
+            content.className = "td-notification-content";
+
+            const heading = createTextElement(
+                "h4",
+                "",
+                item.sender || "New message"
+            );
+
+            const subject = createTextElement(
+                "p",
+                "",
+                item.subject || "New conversation"
+            );
+
+            const body = createTextElement(
+                "p",
+                "",
+                item.body || ""
+            );
+
+            body.style.marginTop = "5px";
+
+            const time = createTextElement(
+                "small",
+                "",
+                item.time || ""
+            );
+
+            const timeIcon = document.createElement("i");
+            timeIcon.className = "bi bi-clock";
+            timeIcon.style.marginRight = "5px";
+
+            time.prepend(timeIcon);
+
+            content.appendChild(heading);
+            content.appendChild(subject);
+            content.appendChild(body);
+            content.appendChild(time);
+
+            link.appendChild(icon);
+            link.appendChild(content);
+
+            messagesContainer.appendChild(link);
+        });
+    }
+
+    /*
+       Render recent unread notifications.
+       API fields:
+       id, title, message, type, time, url
+    */
+    function renderNotifications(items) {
+        if (!notificationsContainer) return;
+
+        notificationsContainer.replaceChildren();
+
+        if (!Array.isArray(items) || items.length === 0) {
+            showEmptyState(
+                notificationsContainer,
+                "bi-bell-slash",
+                "You are all caught up. No unread notifications."
+            );
+            return;
+        }
+
+        items.forEach(function (item) {
+
+            const link = document.createElement("a");
+            link.className = "td-notification";
+            link.href = item.url || "{% url 'notifications:notification_list' %}";
+
+            const icon = document.createElement("div");
+            icon.className = "td-notification-icon";
+
+            const iconElement = document.createElement("i");
+            iconElement.className = "bi bi-megaphone-fill";
+            icon.appendChild(iconElement);
+
+            const content = document.createElement("div");
+            content.className = "td-notification-content";
+
+            const heading = createTextElement(
+                "h4",
+                "",
+                item.title || "School notification"
+            );
+
+            const message = createTextElement(
+                "p",
+                "",
+                item.message || "You have a new notification."
+            );
+
+            const time = createTextElement(
+                "small",
+                "",
+                item.time || ""
+            );
+
+            const type = createTextElement(
+                "small",
+                "",
+                item.type || "General notice"
+            );
+
+            const timeIcon = document.createElement("i");
+            timeIcon.className = "bi bi-clock";
+            timeIcon.style.marginRight = "5px";
+
+            time.prepend(timeIcon);
+
+            content.appendChild(heading);
+            content.appendChild(message);
+            content.appendChild(type);
+            content.appendChild(time);
+
+            link.appendChild(icon);
+            link.appendChild(content);
+
+            notificationsContainer.appendChild(link);
+        });
+    }
+
+    /*
+       Fetch the latest dashboard status.
+       A lock prevents overlapping requests.
+    */
+    async function refreshLiveStatus() {
+
+        if (liveRequestRunning || document.hidden) {
+            return;
+        }
+
+        liveRequestRunning = true;
+
+        try {
+
+            const response = await fetch(liveStatusUrl, {
+                method: "GET",
+                credentials: "same-origin",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "application/json"
+                },
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error(
+                    "Live status request failed: " + response.status
+                );
+            }
+
+            const data = await response.json();
+
+            if (!data.success) {
+                throw new Error("The server returned an unsuccessful response.");
+            }
+
+            const messagesCount =
+                Number(data.unread_messages_count) || 0;
+
+            const notificationsCount =
+                Number(data.unread_notifications_count) || 0;
+
+            // Update the visible counters.
+            if (unreadMessagesElement) {
+                unreadMessagesElement.textContent = messagesCount;
+            }
+
+            if (unreadNotificationsElement) {
+                unreadNotificationsElement.textContent = notificationsCount;
+            }
+
+            // Update the sidebar badges.
+            updateBadge(messageBadge, messagesCount);
+            updateBadge(notificationBadge, notificationsCount);
+
+            // Update recent activity.
+            renderMessages(data.messages);
+            renderNotifications(data.notifications);
+
+            // Connection status.
+            if (liveStatus) {
+                liveStatus.textContent = "Live updates active";
+            }
+
+            if (liveDot) {
+                liveDot.classList.remove("offline");
+            }
+
+        } catch (error) {
+
+            console.error("SmartHub live dashboard error:", error);
+
+            if (liveStatus) {
+                liveStatus.textContent = "Reconnecting...";
+            }
+
+            if (liveDot) {
+                liveDot.classList.add("offline");
+            }
+
+            /*
+               Do not clear existing counts or messages
+               when a temporary network error occurs.
+            */
+
+        } finally {
+            liveRequestRunning = false;
+        }
+    }
+
+    /*
+       First update immediately when the page opens.
+    */
+    refreshLiveStatus();
+
+    /*
+       Poll every five seconds.
+    */
+    const liveUpdateInterval = setInterval(function () {
+        if (!document.hidden) {
+            refreshLiveStatus();
+        }
+    }, 1000);
+
+    /*
+       Refresh immediately when the user returns
+       to this browser tab.
+    */
+    document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) {
+            refreshLiveStatus();
+        }
+    });
 
 });
 </script>
