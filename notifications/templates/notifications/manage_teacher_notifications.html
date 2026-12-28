@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 {% load static %}
 
@@ -7,28 +6,50 @@
 {% block content %}
 
 <style>
+/* =========================================================
+   TEACHER NOTIFICATIONS
+   SmartHub Light Mode / Dark Mode
+   ========================================================= */
+
 .notification-admin {
     --na-primary: #1769e0;
+    --na-primary-hover: #1055b9;
+
     --na-bg: #f3f6fc;
     --na-card: #ffffff;
     --na-text: #19243b;
     --na-muted: #718096;
     --na-border: #e2e8f0;
+    --na-field-bg: #ffffff;
+    --na-option-bg: #ffffff;
+    --na-hover: rgba(23, 105, 224, .06);
+    --na-shadow: 0 5px 20px rgba(0, 0, 0, .04);
 
+    width: 100%;
+    min-height: 100%;
+    padding: 25px;
+    border-radius: 15px;
     background: var(--na-bg);
     color: var(--na-text);
-    padding: 25px;
-    min-height: 100vh;
-    border-radius: 14px;
+    transition: background .2s ease, color .2s ease;
 }
 
-[data-bs-theme="dark"] .notification-admin {
+/* DARK MODE */
+body[data-theme="dark"] .notification-admin {
     --na-bg: #111b2e;
     --na-card: #1b2940;
     --na-text: #edf3ff;
     --na-muted: #a6b4ca;
     --na-border: #34445e;
+    --na-field-bg: #111b2e;
+    --na-option-bg: #1b2940;
+    --na-hover: rgba(96, 165, 250, .09);
+    --na-shadow: 0 5px 20px rgba(0, 0, 0, .16);
 }
+
+/* =========================================================
+   HEADER
+   ========================================================= */
 
 .na-header {
     display: flex;
@@ -40,101 +61,177 @@
 }
 
 .na-header h2 {
-    font-size: 23px;
+    font-size: clamp(19px, 3vw, 25px);
     font-weight: 800;
     margin: 0;
+    color: var(--na-text);
+}
+
+.na-header h2 i {
+    color: var(--na-primary);
 }
 
 .na-header p {
     color: var(--na-muted);
     font-size: 13px;
+    line-height: 1.6;
     margin: 6px 0 0;
 }
 
+/* =========================================================
+   CARDS
+   ========================================================= */
+
 .na-card {
     background: var(--na-card);
+    color: var(--na-text);
     border: 1px solid var(--na-border);
     border-radius: 15px;
-    padding: 22px;
+    padding: 23px;
     margin-bottom: 20px;
-    box-shadow: 0 5px 20px rgba(0,0,0,.04);
+    box-shadow: var(--na-shadow);
 }
 
 .na-card h3 {
     font-size: 16px;
     font-weight: 800;
-    margin: 0 0 18px;
+    margin: 0 0 20px;
+    color: var(--na-text);
+}
+
+.na-card h3 i {
+    color: var(--na-primary);
+}
+
+/* =========================================================
+   FORM FIELDS
+   ========================================================= */
+
+.na-field {
+    margin-bottom: 18px;
 }
 
 .na-label {
     display: block;
     font-size: 12px;
-    font-weight: 700;
-    margin-bottom: 7px;
+    font-weight: 750;
+    margin-bottom: 8px;
+    color: var(--na-text);
 }
 
 .na-input {
+    display: block;
     width: 100%;
+    min-height: 44px;
     border: 1px solid var(--na-border);
-    background: var(--na-card);
+    background-color: var(--na-field-bg);
     color: var(--na-text);
-    padding: 11px 12px;
+    padding: 11px 13px;
     border-radius: 9px;
+    font-family: inherit;
     font-size: 13px;
     outline: none;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.na-input::placeholder {
+    color: var(--na-muted);
+    opacity: .8;
 }
 
 .na-input:focus {
+    background-color: var(--na-field-bg);
+    color: var(--na-text);
     border-color: var(--na-primary);
-    box-shadow: 0 0 0 3px rgba(23,105,224,.1);
+    box-shadow: 0 0 0 3px rgba(23, 105, 224, .13);
+    outline: none;
 }
 
-.na-field {
-    margin-bottom: 17px;
+.na-input option {
+    background-color: var(--na-option-bg);
+    color: var(--na-text);
 }
+
+body[data-theme="dark"] .na-input {
+    color-scheme: dark;
+}
+
+body[data-theme="light"] .na-input {
+    color-scheme: light;
+}
+
+textarea.na-input {
+    resize: vertical;
+    min-height: 125px;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   RECIPIENT RADIO OPTIONS
+   ========================================================= */
 
 .na-radio-group {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
 }
 
 .na-radio-option {
-    flex: 1;
-    min-width: 180px;
+    display: block;
+    min-width: 0;
     border: 1px solid var(--na-border);
     background: var(--na-card);
-    padding: 14px;
+    color: var(--na-text);
+    padding: 15px;
     border-radius: 11px;
     cursor: pointer;
+    transition: border-color .2s ease, background .2s ease;
+}
+
+.na-radio-option:hover {
+    border-color: var(--na-primary);
+    background: var(--na-hover);
 }
 
 .na-radio-option:has(input:checked) {
     border-color: var(--na-primary);
-    background: rgba(23,105,224,.07);
+    background: var(--na-hover);
+    box-shadow: inset 0 0 0 1px var(--na-primary);
 }
 
 .na-radio-option input {
     margin-right: 7px;
     accent-color: var(--na-primary);
+    cursor: pointer;
 }
 
 .na-radio-option strong {
     font-size: 12px;
+    color: var(--na-text);
 }
 
 .na-radio-option small {
     display: block;
     color: var(--na-muted);
-    margin: 6px 0 0 22px;
+    margin: 7px 0 0 22px;
     font-size: 11px;
+    line-height: 1.5;
+}
+
+/* =========================================================
+   TEACHER SELECTION
+   ========================================================= */
+
+#naSelectedTeachers {
+    display: none;
+    margin-top: 18px;
 }
 
 .na-teacher-list {
     display: grid;
-    grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
     gap: 9px;
-    max-height: 250px;
+    max-height: 270px;
     overflow-y: auto;
     padding: 12px;
     background: var(--na-bg);
@@ -146,90 +243,38 @@
     display: flex;
     align-items: center;
     gap: 9px;
-    padding: 10px;
+    min-width: 0;
+    padding: 11px;
     background: var(--na-card);
+    color: var(--na-text);
     border: 1px solid var(--na-border);
     border-radius: 8px;
     font-size: 12px;
     cursor: pointer;
+    overflow-wrap: anywhere;
+    transition: background .2s ease, border-color .2s ease;
+}
+
+.na-teacher:hover {
+    background: var(--na-hover);
+    border-color: var(--na-primary);
 }
 
 .na-teacher input {
+    flex-shrink: 0;
     accent-color: var(--na-primary);
-}
-
-.na-button {
-    background: var(--na-primary);
-    color: white;
-    border: 0;
-    border-radius: 9px;
-    padding: 12px 20px;
-    font-size: 13px;
-    font-weight: 800;
+    width: 15px;
+    height: 15px;
     cursor: pointer;
-}
-
-.na-button:hover {
-    background: #1055b9;
-}
-
-.na-history {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 650px;
-}
-
-.na-history th,
-.na-history td {
-    padding: 12px;
-    border-bottom: 1px solid var(--na-border);
-    text-align: left;
-    font-size: 12px;
-    color: var(--na-text);
-}
-
-.na-history th {
-    color: var(--na-muted);
-    font-weight: 800;
-    background: var(--na-bg);
-}
-
-.na-badge {
-    display: inline-block;
-    padding: 5px 9px;
-    border-radius: 20px;
-    background: rgba(23,105,224,.12);
-    color: var(--na-primary);
-    font-size: 10px;
-    font-weight: 800;
-}
-
-.na-muted {
-    color: var(--na-muted);
-    font-size: 11px;
-}
-
-.na-table-wrap {
-    overflow-x: auto;
-}
-
-#naSelectedTeachers {
-    display: none;
-    margin-top: 15px;
-}
-
-.na-alert {
-    padding: 12px 15px;
-    border-radius: 9px;
-    margin-bottom: 15px;
 }
 
 .na-select-actions {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     flex-wrap: wrap;
     gap: 10px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
 }
 
 .na-select-actions button {
@@ -237,28 +282,218 @@
     background: transparent;
     color: var(--na-primary);
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 750;
     cursor: pointer;
+    padding: 5px;
 }
 
-@media(max-width:600px) {
+.na-select-actions button:hover {
+    text-decoration: underline;
+}
+
+/* =========================================================
+   BUTTONS
+   ========================================================= */
+
+.na-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--na-primary);
+    color: #ffffff;
+    border: 0;
+    border-radius: 9px;
+    padding: 12px 22px;
+    min-height: 45px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.na-button:hover {
+    background: var(--na-primary-hover);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.na-button:focus-visible,
+.na-select-actions button:focus-visible {
+    outline: 3px solid rgba(23, 105, 224, .3);
+    outline-offset: 3px;
+}
+
+/* =========================================================
+   BADGES
+   ========================================================= */
+
+.na-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 11px;
+    border-radius: 20px;
+    background: rgba(23, 105, 224, .12);
+    color: var(--na-primary);
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+body[data-theme="dark"] .na-badge {
+    background: rgba(96, 165, 250, .16);
+    color: #93c5fd;
+}
+
+/* =========================================================
+   NOTIFICATION HISTORY TABLE
+   ========================================================= */
+
+.na-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--na-border);
+    border-radius: 10px;
+}
+
+.na-history {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 680px;
+    margin: 0;
+}
+
+.na-history th,
+.na-history td {
+    padding: 14px 13px;
+    border-bottom: 1px solid var(--na-border);
+    text-align: left;
+    font-size: 12px;
+    color: var(--na-text);
+    vertical-align: middle;
+}
+
+.na-history th {
+    color: var(--na-muted);
+    font-weight: 800;
+    background: var(--na-bg);
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: .4px;
+    white-space: nowrap;
+}
+
+.na-history tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.na-history tbody tr:hover {
+    background: var(--na-hover);
+}
+
+.na-history td strong {
+    color: var(--na-text);
+    font-weight: 750;
+}
+
+/* =========================================================
+   MUTED TEXT
+   ========================================================= */
+
+.na-muted {
+    color: var(--na-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   DJANGO ALERTS
+   ========================================================= */
+
+.notification-admin .alert {
+    padding: 13px 16px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    font-size: 13px;
+}
+
+/* =========================================================
+   RESPONSIVE DESIGN
+   ========================================================= */
+
+@media (max-width: 767px) {
     .notification-admin {
-        padding: 13px;
+        padding: 18px;
     }
 
     .na-card {
-        padding: 15px;
+        padding: 18px;
     }
 
-    .na-header h2 {
-        font-size: 19px;
+    .na-header {
+        align-items: flex-start;
+    }
+
+    .na-radio-group {
+        grid-template-columns: 1fr;
     }
 
     .na-button {
         width: 100%;
     }
 }
+
+@media (max-width: 480px) {
+    .notification-admin {
+        padding: 12px;
+        border-radius: 10px;
+    }
+
+    .na-header h2 {
+        font-size: 19px;
+    }
+
+    .na-header p {
+        font-size: 12px;
+    }
+
+    .na-card {
+        padding: 15px;
+        border-radius: 12px;
+    }
+
+    .na-card h3 {
+        font-size: 15px;
+    }
+
+    .na-select-actions {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .na-teacher-list {
+        grid-template-columns: 1fr;
+        max-height: 240px;
+    }
+
+    .na-history th,
+    .na-history td {
+        padding: 11px;
+    }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .notification-admin *,
+    .notification-admin *::before,
+    .notification-admin *::after {
+        transition: none !important;
+    }
+}
 </style>
+
 
 <div class="notification-admin">
 
@@ -266,27 +501,38 @@
     <div class="na-header">
         <div>
             <h2>
-                <i class="bi bi-bell-fill text-primary"></i>
+                <i class="bi bi-bell-fill"></i>
                 Manage Teacher Notifications
             </h2>
-            <p>Create and publish announcements to your school's teachers.</p>
+
+            <p>
+                Create and publish announcements to your school's teachers.
+            </p>
         </div>
 
         <span class="na-badge">
+            <i class="bi bi-people-fill"></i>
             {{ teacher_count }} Registered Teachers
         </span>
     </div>
 
-    <!-- MESSAGES -->
+
+    <!-- DJANGO MESSAGES -->
     {% if messages %}
         {% for message in messages %}
-            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show">
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                 role="alert">
+
                 {{ message }}
-                <button type="button" class="btn-close"
-                        data-bs-dismiss="alert"></button>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close"></button>
             </div>
         {% endfor %}
     {% endif %}
+
 
     <!-- CREATE NOTIFICATION -->
     <form method="POST">
@@ -295,12 +541,14 @@
         <div class="na-card">
 
             <h3>
-                <i class="bi bi-megaphone-fill text-primary"></i>
+                <i class="bi bi-megaphone-fill me-2"></i>
                 Create Notification
             </h3>
 
+
             <!-- TITLE -->
             <div class="na-field">
+
                 <label class="na-label" for="naTitle">
                     Notification Title
                 </label>
@@ -315,10 +563,13 @@
                     value="{{ request.POST.title|default:'' }}"
                     required
                 >
+
             </div>
+
 
             <!-- MESSAGE -->
             <div class="na-field">
+
                 <label class="na-label" for="naMessage">
                     Notification Message
                 </label>
@@ -331,10 +582,13 @@
                     placeholder="Write your announcement here..."
                     required
                 >{{ request.POST.message|default:'' }}</textarea>
+
             </div>
+
 
             <!-- CATEGORY -->
             <div class="na-field">
+
                 <label class="na-label" for="naCategory">
                     Notification Category
                 </label>
@@ -345,7 +599,10 @@
                     class="na-input"
                     required
                 >
-                    <option value="">-- Select Notification Category --</option>
+
+                    <option value="">
+                        -- Select Notification Category --
+                    </option>
 
                     {% for value, label in notification_types %}
                         <option
@@ -355,11 +612,15 @@
                             {{ label }}
                         </option>
                     {% endfor %}
+
                 </select>
+
             </div>
+
 
             <!-- RECIPIENTS -->
             <div class="na-field">
+
                 <label class="na-label">
                     Choose Recipients
                 </label>
@@ -367,6 +628,7 @@
                 <div class="na-radio-group">
 
                     <label class="na-radio-option">
+
                         <input
                             type="radio"
                             name="recipient_type"
@@ -374,13 +636,18 @@
                             {% if request.POST.recipient_type != "selected" %}checked{% endif %}
                             onchange="toggleTeacherSelection()"
                         >
+
                         <strong>All Teachers</strong>
+
                         <small>
                             Send to all {{ teacher_count }} teachers.
                         </small>
+
                     </label>
 
+
                     <label class="na-radio-option">
+
                         <input
                             type="radio"
                             name="recipient_type"
@@ -388,14 +655,19 @@
                             {% if request.POST.recipient_type == "selected" %}checked{% endif %}
                             onchange="toggleTeacherSelection()"
                         >
+
                         <strong>Selected Teachers</strong>
+
                         <small>
                             Choose specific teachers to receive this message.
                         </small>
+
                     </label>
 
                 </div>
+
             </div>
+
 
             <!-- TEACHER SELECTION -->
             <div id="naSelectedTeachers">
@@ -405,24 +677,30 @@
                 </label>
 
                 <div class="na-select-actions">
+
                     <span class="na-muted">
                         Select the teachers who should receive this notification.
                     </span>
 
                     <div>
                         <button type="button" onclick="selectAllTeachers()">
+                            <i class="bi bi-check-all"></i>
                             Select all
                         </button>
 
                         <button type="button" onclick="clearAllTeachers()">
+                            <i class="bi bi-x-circle"></i>
                             Clear all
                         </button>
                     </div>
+
                 </div>
+
 
                 <div class="na-teacher-list">
 
                     {% for teacher in teachers %}
+
                         <label class="na-teacher">
 
                             <input
@@ -437,17 +715,22 @@
                             </span>
 
                         </label>
+
                     {% empty %}
+
                         <p class="na-muted">
                             No teachers found.
                         </p>
+
                     {% endfor %}
 
                 </div>
+
             </div>
 
+
             <!-- SCHEDULING -->
-            <div class="na-field" style="margin-top:20px;">
+            <div class="na-field" style="margin-top:22px;">
 
                 <label class="na-label" for="naSchedule">
                     Schedule Publication (Optional)
@@ -461,29 +744,36 @@
                     value="{{ request.POST.scheduled_for|default:'' }}"
                 >
 
-                <small class="na-muted">
+                <small class="na-muted d-block mt-2">
                     Leave empty to publish immediately.
                     Select a future date and time to schedule publication.
                 </small>
 
             </div>
 
+
             <!-- SUBMIT -->
             <button type="submit" class="na-button">
+
                 <i class="bi bi-send-fill"></i>
+
                 Publish Notification
+
             </button>
 
         </div>
+
     </form>
+
 
     <!-- NOTIFICATION HISTORY -->
     <div class="na-card">
 
         <h3>
-            <i class="bi bi-clock-history text-primary"></i>
+            <i class="bi bi-clock-history me-2"></i>
             Notification History
         </h3>
+
 
         <div class="na-table-wrap">
 
@@ -499,6 +789,7 @@
                     </tr>
                 </thead>
 
+
                 <tbody>
 
                     {% for notification in notification_history %}
@@ -506,12 +797,15 @@
                         <tr>
 
                             <td>
-                                <strong>{{ notification.title }}</strong>
+                                <strong>
+                                    {{ notification.title }}
+                                </strong>
 
                                 <div class="na-muted">
                                     {{ notification.message|truncatechars:65 }}
                                 </div>
                             </td>
+
 
                             <td>
                                 {{ notification.recipient_count }} teachers
@@ -521,21 +815,30 @@
                                 </div>
                             </td>
 
+
                             <td>
                                 <span class="na-badge">
                                     {{ notification.get_notification_type_display }}
                                 </span>
                             </td>
 
+
                             <td>
                                 {{ notification.created_at|date:"d M Y, H:i" }}
                             </td>
 
+
                             <td>
                                 {% if notification.scheduled_for %}
+
                                     {{ notification.scheduled_for|date:"d M Y, H:i" }}
+
                                 {% else %}
-                                    <span class="na-muted">Immediate</span>
+
+                                    <span class="na-muted">
+                                        Immediate
+                                    </span>
+
                                 {% endif %}
                             </td>
 
@@ -544,8 +847,13 @@
                     {% empty %}
 
                         <tr>
-                            <td colspan="5" class="na-muted">
+                            <td colspan="5"
+                                class="na-muted text-center py-4">
+
+                                <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+
                                 No notifications have been published yet.
+
                             </td>
                         </tr>
 
@@ -561,32 +869,57 @@
 
 </div>
 
+
+<!-- =====================================================
+     RECIPIENT SELECTION JAVASCRIPT
+     ===================================================== -->
+
 <script>
 function toggleTeacherSelection() {
+
     const selected = document.querySelector(
         'input[name="recipient_type"]:checked'
     );
 
-    const container = document.getElementById("naSelectedTeachers");
+    const container = document.getElementById(
+        "naSelectedTeachers"
+    );
+
+    if (!container) return;
 
     container.style.display =
-        selected && selected.value === "selected" ? "block" : "none";
+        selected && selected.value === "selected"
+            ? "block"
+            : "none";
 }
+
 
 function selectAllTeachers() {
+
     document.querySelectorAll(
         '#naSelectedTeachers input[name="recipients"]'
-    ).forEach(input => input.checked = true);
+    ).forEach(input => {
+        input.checked = true;
+    });
+
 }
+
 
 function clearAllTeachers() {
+
     document.querySelectorAll(
         '#naSelectedTeachers input[name="recipients"]'
-    ).forEach(input => input.checked = false);
+    ).forEach(input => {
+        input.checked = false;
+    });
+
 }
 
+
 document.addEventListener("DOMContentLoaded", function() {
+
     toggleTeacherSelection();
+
 });
 </script>
 

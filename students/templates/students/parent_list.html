@@ -1,69 +1,673 @@
+```django
 {% extends "base.html" %}
+
+{% block title %}Parents List | SmartHub{% endblock %}
+
 {% block content %}
 
-<div class="container mt-4">
-    <h2 class="mb-4">Parents List</h2>
+<style>
+/* =========================================================
+   PARENTS MANAGEMENT — THEME VARIABLES
+   ========================================================= */
 
-    <!-- Display Django messages -->
+.parents-page {
+    --p-primary: #4f46e5;
+    --p-primary-hover: #4338ca;
+    --p-success: #059669;
+    --p-danger: #dc2626;
+    --p-warning: #d97706;
+
+    --p-bg: #f5f7fb;
+    --p-card: #ffffff;
+    --p-text: #1e293b;
+    --p-muted: #64748b;
+    --p-border: #e2e8f0;
+    --p-hover: #f1f5f9;
+    --p-shadow: 0 8px 25px rgba(15, 23, 42, .06);
+
+    color: var(--p-text);
+    padding-bottom: 35px;
+}
+
+body[data-theme="dark"] .parents-page {
+    --p-bg: #111827;
+    --p-card: #1f2937;
+    --p-text: #f1f5f9;
+    --p-muted: #9ca3af;
+    --p-border: #374151;
+    --p-hover: #273449;
+    --p-shadow: 0 8px 25px rgba(0, 0, 0, .2);
+}
+
+/* =========================================================
+   PAGE HEADER
+   ========================================================= */
+
+.parents-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.parents-title {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.parents-title-icon {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: rgba(79, 70, 229, .12);
+    color: var(--p-primary);
+    font-size: 23px;
+}
+
+.parents-title h2 {
+    font-size: 25px;
+    font-weight: 800;
+    margin: 0;
+    color: var(--p-text);
+    letter-spacing: -.5px;
+}
+
+.parents-title p {
+    color: var(--p-muted);
+    margin: 4px 0 0;
+    font-size: 13px;
+}
+
+/* =========================================================
+   BUTTONS
+   ========================================================= */
+
+.parents-add-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    background: var(--p-primary);
+    color: #fff !important;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 17px;
+    font-weight: 700;
+    font-size: 13px;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.parents-add-btn:hover {
+    background: var(--p-primary-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px rgba(79, 70, 229, .2);
+}
+
+/* =========================================================
+   SUMMARY CARD
+   ========================================================= */
+
+.parents-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 23px;
+}
+
+.parents-stat {
+    background: var(--p-card);
+    border: 1px solid var(--p-border);
+    border-radius: 14px;
+    padding: 17px 19px;
+    box-shadow: var(--p-shadow);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.parents-stat-icon {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    background: rgba(79, 70, 229, .12);
+    color: var(--p-primary);
+}
+
+.parents-stat-label {
+    color: var(--p-muted);
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 3px;
+}
+
+.parents-stat-value {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--p-text);
+}
+
+/* =========================================================
+   MAIN TABLE CARD
+   ========================================================= */
+
+.parents-table-card {
+    background: var(--p-card);
+    border: 1px solid var(--p-border);
+    border-radius: 16px;
+    box-shadow: var(--p-shadow);
+    overflow: hidden;
+}
+
+.parents-table-header {
+    padding: 19px 22px;
+    border-bottom: 1px solid var(--p-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.parents-table-header h5 {
+    margin: 0;
+    font-weight: 750;
+    font-size: 16px;
+    color: var(--p-text);
+}
+
+.parents-table-header small {
+    color: var(--p-muted);
+    font-size: 12px;
+}
+
+.parents-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.parents-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+    margin: 0;
+    color: var(--p-text);
+}
+
+.parents-table thead th {
+    background: var(--p-hover);
+    color: var(--p-muted);
+    padding: 14px 17px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    border-bottom: 1px solid var(--p-border);
+    white-space: nowrap;
+}
+
+.parents-table tbody td {
+    padding: 16px 17px;
+    border-bottom: 1px solid var(--p-border);
+    vertical-align: middle;
+    font-size: 13px;
+    color: var(--p-text);
+}
+
+.parents-table tbody tr {
+    transition: background .2s ease;
+}
+
+.parents-table tbody tr:hover {
+    background: var(--p-hover);
+}
+
+.parents-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* =========================================================
+   PARENT IDENTITY
+   ========================================================= */
+
+.parent-identity {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 180px;
+}
+
+.parent-avatar {
+    width: 39px;
+    height: 39px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(79, 70, 229, .13);
+    color: var(--p-primary);
+    font-weight: 800;
+    font-size: 14px;
+}
+
+.parent-name {
+    font-weight: 750;
+    color: var(--p-text);
+    font-size: 13px;
+}
+
+.parent-contact {
+    color: var(--p-muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.parent-students {
+    max-width: 260px;
+    line-height: 1.8;
+}
+
+.student-name {
+    display: inline-block;
+    background: var(--p-hover);
+    border: 1px solid var(--p-border);
+    border-radius: 6px;
+    padding: 3px 7px;
+    margin: 2px 3px 2px 0;
+    font-size: 11px;
+}
+
+.no-students {
+    color: var(--p-muted);
+    font-style: italic;
+    font-size: 12px;
+}
+
+/* =========================================================
+   ACTION BUTTONS
+   ========================================================= */
+
+.parent-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.parent-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: .2s ease;
+}
+
+.parent-action.view {
+    background: rgba(79, 70, 229, .11);
+    color: #6366f1;
+    border-color: rgba(79, 70, 229, .18);
+}
+
+.parent-action.edit {
+    background: rgba(217, 119, 6, .11);
+    color: #d97706;
+    border-color: rgba(217, 119, 6, .18);
+}
+
+.parent-action.delete {
+    background: rgba(220, 38, 38, .10);
+    color: #ef4444;
+    border-color: rgba(220, 38, 38, .18);
+}
+
+.parent-action:hover {
+    filter: brightness(.92);
+    transform: translateY(-1px);
+}
+
+/* =========================================================
+   EMPTY STATE
+   ========================================================= */
+
+.parents-empty {
+    text-align: center;
+    padding: 55px 20px !important;
+}
+
+.parents-empty-icon {
+    width: 65px;
+    height: 65px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+    background: var(--p-hover);
+    color: var(--p-muted);
+    font-size: 27px;
+}
+
+.parents-empty h6 {
+    font-size: 16px;
+    font-weight: 750;
+    color: var(--p-text);
+    margin-bottom: 6px;
+}
+
+.parents-empty p {
+    color: var(--p-muted);
+    font-size: 13px;
+    margin: 0;
+}
+
+/* =========================================================
+   DJANGO ALERTS
+   ========================================================= */
+
+.parents-page .alert {
+    border-radius: 10px;
+    font-size: 13px;
+    border: 1px solid var(--p-border);
+}
+
+/* =========================================================
+   RESPONSIVE DESIGN
+   ========================================================= */
+
+@media (max-width: 767px) {
+    .parents-page {
+        margin-top: 15px;
+    }
+
+    .parents-title h2 {
+        font-size: 21px;
+    }
+
+    .parents-header {
+        align-items: flex-start;
+    }
+
+    .parents-add-btn {
+        width: 100%;
+    }
+
+    .parents-summary {
+        gap: 10px;
+    }
+
+    .parents-stat {
+        padding: 13px;
+        gap: 9px;
+    }
+
+    .parents-stat-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
+    }
+
+    .parents-stat-value {
+        font-size: 18px;
+    }
+
+    .parents-table-header {
+        padding: 15px;
+    }
+}
+
+@media (max-width: 420px) {
+    .parents-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .parents-title-icon {
+        width: 44px;
+        height: 44px;
+        font-size: 19px;
+    }
+
+    .parents-title h2 {
+        font-size: 19px;
+    }
+}
+</style>
+
+<div class="container-fluid parents-page mt-3">
+
+    <!-- PAGE HEADER -->
+    <div class="parents-header">
+
+        <div class="parents-title">
+            <div class="parents-title-icon">
+                <i class="bi bi-people-fill"></i>
+            </div>
+
+            <div>
+                <h2>Parents Management</h2>
+                <p>View and manage parent records and linked students.</p>
+            </div>
+        </div>
+
+        <a href="{% url 'students:add_parent' %}" class="parents-add-btn">
+            <i class="bi bi-person-plus-fill"></i>
+            Add New Parent
+        </a>
+
+    </div>
+
+    <!-- DJANGO MESSAGES -->
     {% if messages %}
         {% for message in messages %}
-            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
         {% endfor %}
     {% endif %}
 
-    <!-- Add Parent Button -->
-    <a href="{% url 'students:add_parent' %}" class="btn btn-success mb-3">Add New Parent</a>
+    <!-- SUMMARY -->
+    <div class="parents-summary">
 
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Students</th>
-                <th>Actions</th> 
-            </tr>
-        </thead>
-        <tbody>
-            {% for parent in parents %}
-            <tr>
-                <td>{{ parent.user.first_name }} {{ parent.user.last_name }}</td>
-                <td>{{ parent.user.email }}</td>
-                <td>{{ parent.phone }}</td>
-                <td>
-                    {% comment %}
-                        Try using `students` if related_name exists, otherwise fallback to `student_set`.
-                    {% endcomment %}
-                    {% if parent.students.all %}
-                        {% for student in parent.students.all %}
-                            {{ student.user.first_name }} {{ student.user.last_name }}{% if not forloop.last %}, {% endif %}
-                        {% empty %}
-                            None
-                        {% endfor %}
-                    {% elif parent.student_set.all %}
-                        {% for student in parent.student_set.all %}
-                            {{ student.first_name }} {{ student.last_name }}{% if not forloop.last %}, {% endif %}
-                        {% empty %}
-                            None
-                        {% endfor %}
-                    {% else %}
-                        None
-                    {% endif %}
-                </td>
-                <td>
-                    <a href="{% url 'students:parent_detail' parent.id %}" class="btn btn-primary btn-sm">View Details</a>
-                    <a href="{% url 'students:parent_update' parent.id %}" class="btn btn-warning btn-sm">Edit</a>
-                    <a href="{% url 'students:parent_delete' parent.id %}" class="btn btn-danger btn-sm"
-                       onclick="return confirm('Are you sure you want to delete this parent?');">Delete</a>
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="5">No parents found.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+        <div class="parents-stat">
+            <div class="parents-stat-icon">
+                <i class="bi bi-people"></i>
+            </div>
+            <div>
+                <div class="parents-stat-label">Total Parents</div>
+                <div class="parents-stat-value">{{ parents|length }}</div>
+            </div>
+        </div>
+
+        <div class="parents-stat">
+            <div class="parents-stat-icon">
+                <i class="bi bi-person-lines-fill"></i>
+            </div>
+            <div>
+                <div class="parents-stat-label">Parent Records</div>
+                <div class="parents-stat-value">{{ parents|length }}</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- PARENTS TABLE -->
+    <div class="parents-table-card">
+
+        <div class="parents-table-header">
+            <div>
+                <h5>
+                    <i class="bi bi-list-ul me-2"></i>
+                    Registered Parents
+                </h5>
+                <small>Parent contact information and associated students</small>
+            </div>
+
+            <span class="badge rounded-pill text-bg-primary">
+                {{ parents|length }} Records
+            </span>
+        </div>
+
+        <div class="parents-table-wrapper">
+
+            <table class="parents-table">
+
+                <thead>
+                    <tr>
+                        <th>Parent</th>
+                        <th>Email Address</th>
+                        <th>Phone Number</th>
+                        <th>Associated Students</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for parent in parents %}
+
+                    <tr>
+
+                        <!-- PARENT NAME -->
+                        <td>
+                            <div class="parent-identity">
+
+                                <div class="parent-avatar">
+                                    {{ parent.user.first_name|default:parent.user.username|first|upper }}
+                                </div>
+
+                                <div>
+                                    <div class="parent-name">
+                                        {{ parent.user.first_name }} {{ parent.user.last_name }}
+                                    </div>
+                                    <div class="parent-contact">
+                                        Parent ID: {{ parent.id }}
+                                    </div>
+                                </div>
+
+                            </div>
+                        </td>
+
+                        <!-- EMAIL -->
+                        <td>
+                            {% if parent.user.email %}
+                                <span>{{ parent.user.email }}</span>
+                            {% else %}
+                                <span class="no-students">Not provided</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- PHONE -->
+                        <td>
+                            {% if parent.phone %}
+                                <span>{{ parent.phone }}</span>
+                            {% else %}
+                                <span class="no-students">Not provided</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- ASSOCIATED STUDENTS -->
+                        <td>
+                            <div class="parent-students">
+
+                                {% if parent.students.all %}
+                                    {% for student in parent.students.all %}
+                                        <span class="student-name">
+                                            {{ student.user.first_name }} {{ student.user.last_name }}
+                                        </span>
+                                    {% empty %}
+                                        <span class="no-students">No students linked</span>
+                                    {% endfor %}
+
+                                {% elif parent.student_set.all %}
+                                    {% for student in parent.student_set.all %}
+                                        <span class="student-name">
+                                            {{ student.first_name }} {{ student.last_name }}
+                                        </span>
+                                    {% empty %}
+                                        <span class="no-students">No students linked</span>
+                                    {% endfor %}
+
+                                {% else %}
+                                    <span class="no-students">No students linked</span>
+                                {% endif %}
+
+                            </div>
+                        </td>
+
+                        <!-- ACTIONS -->
+                        <td>
+                            <div class="parent-actions">
+
+                                <a href="{% url 'students:parent_detail' parent.id %}"
+                                   class="parent-action view"
+                                   title="View parent details">
+                                    <i class="bi bi-eye"></i>
+                                    View
+                                </a>
+
+                                <a href="{% url 'students:parent_update' parent.id %}"
+                                   class="parent-action edit"
+                                   title="Edit parent">
+                                    <i class="bi bi-pencil-square"></i>
+                                    Edit
+                                </a>
+
+                                <a href="{% url 'students:parent_delete' parent.id %}"
+                                   class="parent-action delete"
+                                   title="Delete parent"
+                                   onclick="return confirm('Are you sure you want to delete this parent?');">
+                                    <i class="bi bi-trash"></i>
+                                    Delete
+                                </a>
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="parents-empty">
+
+                            <div class="parents-empty-icon">
+                                <i class="bi bi-people"></i>
+                            </div>
+
+                            <h6>No Parents Found</h6>
+
+                            <p>There are currently no parent records available.</p>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
 </div>
 
 {% endblock %}
+```
