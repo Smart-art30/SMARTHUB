@@ -1,0 +1,719 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Subscription Renewal | SmartHub{% endblock %}
+
+{% block content %}
+
+<style>
+.renewal-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 25px 18px 50px;
+    color: var(--text-color, #172033);
+}
+
+.renewal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.renewal-header h2 {
+    font-weight: 800;
+    margin: 0 0 7px;
+}
+
+.renewal-muted {
+    color: var(--secondary-text, #778197);
+    font-size: 14px;
+}
+
+.renewal-card {
+    background: var(--card-bg, #fff);
+    border: 1px solid var(--border-color, #e5e9f0);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 20px rgba(20, 35, 60, .04);
+}
+
+.renewal-card h3 {
+    font-size: 19px;
+    font-weight: 750;
+    margin: 0 0 18px;
+}
+
+.subscription-status {
+    display: inline-block;
+    padding: 7px 13px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 750;
+    background: #fff1d6;
+    color: #9a6100;
+}
+
+.subscription-status.active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.subscription-status.expired,
+.subscription-status.failed,
+.subscription-status.cancelled {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.subscription-status.pending,
+.subscription-status.initiated {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.renewal-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 20px;
+}
+
+.detail-label {
+    color: var(--secondary-text, #778197);
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.detail-value {
+    font-size: 16px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.plan-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 18px;
+}
+
+.plan-card {
+    border: 1px solid var(--border-color, #e5e9f0);
+    border-radius: 14px;
+    padding: 20px;
+    background: var(--card-bg, #fff);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: .2s ease;
+}
+
+.plan-card:hover {
+    border-color: #2563eb;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(37, 99, 235, .08);
+}
+
+.plan-card input {
+    width: 17px;
+    height: 17px;
+    accent-color: #2563eb;
+}
+
+.plan-card h4 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.plan-price {
+    font-size: 27px;
+    font-weight: 850;
+    color: #2563eb;
+}
+
+.plan-price small {
+    font-size: 12px;
+    color: var(--secondary-text, #778197);
+    font-weight: 500;
+}
+
+.plan-features {
+    font-size: 13px;
+    line-height: 1.9;
+    color: var(--secondary-text, #778197);
+}
+
+.plan-select {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: auto;
+    cursor: pointer;
+}
+
+.renewal-btn {
+    display: inline-block;
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 20px;
+    background: #2563eb;
+    color: white;
+    font-weight: 750;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+.renewal-btn:hover {
+    background: #1d4ed8;
+}
+
+.renewal-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.payment-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 10px;
+    min-width: 280px;
+}
+
+.payment-form .phone-field {
+    flex: 1;
+    min-width: 190px;
+}
+
+.payment-form label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.payment-form input {
+    width: 100%;
+    border: 1px solid var(--border-color, #d9dee8);
+    background: var(--card-bg, #fff);
+    color: var(--text-color, #172033);
+    border-radius: 9px;
+    padding: 12px;
+}
+
+.payment-btn {
+    border: none;
+    border-radius: 9px;
+    padding: 12px 17px;
+    background: #15803d;
+    color: white;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.payment-btn:hover {
+    background: #166534;
+}
+
+.payment-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.renewal-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.renewal-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+.renewal-table th,
+.renewal-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--border-color, #e5e9f0);
+    text-align: left;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.renewal-table th {
+    color: var(--secondary-text, #778197);
+    font-weight: 750;
+}
+
+.renewal-notice {
+    border-left: 4px solid #2563eb;
+    background: rgba(37, 99, 235, .07);
+    padding: 15px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: 18px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 25px;
+    color: var(--secondary-text, #778197);
+}
+
+.payment-reference {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    color: var(--secondary-text, #778197);
+}
+
+@media(max-width: 600px) {
+    .renewal-page {
+        padding: 15px 10px 35px;
+    }
+
+    .renewal-card {
+        padding: 17px;
+    }
+}
+</style>
+
+<div class="renewal-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="renewal-header">
+        <div>
+            <h2>Subscription Renewal</h2>
+            <div class="renewal-muted">
+                Manage your school's SmartHub subscription.
+            </div>
+        </div>
+
+        <div>
+            <strong>{{ school.name }}</strong>
+            <div class="renewal-muted">
+                School Code: {{ school.code }}
+            </div>
+        </div>
+    </div>
+
+
+    <!-- CURRENT SUBSCRIPTION -->
+
+    <div class="renewal-card">
+
+        <h3>Current Subscription</h3>
+
+        {% if active_subscription %}
+
+            <span class="subscription-status active">
+                ACTIVE
+            </span>
+
+            <div class="renewal-details" style="margin-top:22px;">
+
+                <div>
+                    <div class="detail-label">Subscription Plan</div>
+                    <div class="detail-value">
+                        {{ active_subscription.plan.name }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="detail-label">Amount Paid</div>
+                    <div class="detail-value">
+                        KSh {{ active_subscription.amount_paid|floatformat:2|intcomma }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="detail-label">Start Date</div>
+                    <div class="detail-value">
+                        {{ active_subscription.starts_at|date:"d M Y" }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="detail-label">Expiry Date</div>
+                    <div class="detail-value">
+                        {{ active_subscription.expires_at|date:"d M Y" }}
+                    </div>
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <span class="subscription-status expired">
+                NO ACTIVE SUBSCRIPTION
+            </span>
+
+            <p class="renewal-muted" style="margin-top:15px;">
+                Your school currently does not have an active subscription.
+                Select a plan below to request renewal.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- AVAILABLE PLANS -->
+
+    <div class="renewal-card">
+
+        <h3>Available Subscription Plans</h3>
+
+        <p class="renewal-muted">
+            Choose the subscription package that best suits your school.
+            The displayed amount covers the entire selected duration.
+        </p>
+
+        {% if plans %}
+
+            <form
+                method="POST"
+                action="{% url 'subscriptions:request_subscription_renewal' %}"
+                id="renewalForm"
+            >
+
+                {% csrf_token %}
+
+                <div class="plan-grid">
+
+                    {% for plan in plans %}
+
+                        <label class="plan-card">
+
+                            <div>
+                                <h4>{{ plan.name }}</h4>
+
+                                <div class="plan-price">
+                                    KSh {{ plan.price_per_month|floatformat:2|intcomma }}
+                                    <small>/ {{ plan.duration_days }} days</small>
+                                </div>
+                            </div>
+
+                            <div class="plan-features">
+                                <div>
+                                    <strong>{{ plan.max_students|intcomma }}</strong>
+                                    Maximum students
+                                </div>
+
+                                <div>
+                                    <strong>{{ plan.max_teachers|intcomma }}</strong>
+                                    Maximum teachers
+                                </div>
+
+                                <div>
+                                    Duration: {{ plan.duration_days }} days
+                                </div>
+                            </div>
+
+                            <div class="plan-select">
+                                <input
+                                    type="radio"
+                                    name="plan_id"
+                                    value="{{ plan.id }}"
+                                    required
+                                >
+                                Select this plan
+                            </div>
+
+                        </label>
+
+                    {% endfor %}
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="renewal-btn"
+                    id="renewalSubmit"
+                >
+                    Create Renewal Request
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <div class="empty-state">
+                No active subscription plans are currently available.
+                Please contact your SmartHub administrator.
+            </div>
+
+        {% endif %}
+
+        <div class="renewal-notice">
+            <strong>How payment works</strong><br>
+            First create your renewal request. It will appear in your
+            subscription history below. You can then request an M-Pesa
+            payment prompt using your preferred M-Pesa phone number.
+            Your subscription will only activate after verified payment.
+        </div>
+
+    </div>
+
+
+    <!-- SUBSCRIPTION HISTORY AND PAYMENT -->
+
+    <div class="renewal-card">
+
+        <h3>Subscription History & Payments</h3>
+
+        <div class="renewal-table-wrap">
+
+            <table class="renewal-table">
+
+                <thead>
+                    <tr>
+                        <th>Plan</th>
+                        <th>Amount</th>
+                        <th>Duration</th>
+                        <th>Expiry Date</th>
+                        <th>Status</th>
+                        <th>Payment / Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for subscription in subscriptions %}
+
+                        <tr>
+
+                            <td>
+                                <strong>
+                                    {{ subscription.plan.name }}
+                                </strong>
+                                <div class="payment-reference">
+                                    Request #{{ subscription.pk }}
+                                </div>
+                            </td>
+
+                            <td>
+                                KSh {{ subscription.amount_paid|floatformat:2|intcomma }}
+                                {% if subscription.status == "pending" %}
+                                    <div class="payment-reference">
+                                        Plan price:
+                                        KSh {{ subscription.plan.price_per_month|floatformat:2|intcomma }}
+                                    </div>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ subscription.plan.duration_days }} days
+                            </td>
+
+                            <td>
+                                {{ subscription.expires_at|date:"d M Y" }}
+                            </td>
+
+                            <td>
+
+                                {% if subscription.status == "active" %}
+
+                                    <span class="subscription-status active">
+                                        ACTIVE
+                                    </span>
+
+                                {% elif subscription.status == "pending" %}
+
+                                    <span class="subscription-status pending">
+                                        PENDING
+                                    </span>
+
+                                {% elif subscription.status == "expired" %}
+
+                                    <span class="subscription-status expired">
+                                        EXPIRED
+                                    </span>
+
+                                {% elif subscription.status == "cancelled" %}
+
+                                    <span class="subscription-status cancelled">
+                                        CANCELLED
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="subscription-status">
+                                        {{ subscription.get_status_display|upper }}
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if subscription.status == "pending" %}
+
+                                    <form
+                                        method="POST"
+                                        action="{% url 'subscriptions:initiate_subscription_payment' %}"
+                                        class="payment-form"
+                                    >
+
+                                        {% csrf_token %}
+
+                                        <input
+                                            type="hidden"
+                                            name="subscription_id"
+                                            value="{{ subscription.id }}"
+                                        >
+
+                                        <div class="phone-field">
+
+                                            <label>
+                                                M-Pesa phone number
+                                            </label>
+
+                                            <input
+                                                type="tel"
+                                                name="phone_number"
+                                                placeholder="07XXXXXXXX"
+                                                pattern="(?:\+?254|0)?[17][0-9]{8}"
+                                                maxlength="13"
+                                                required
+                                            >
+
+                                        </div>
+
+                                        <button
+                                            type="submit"
+                                            class="payment-btn"
+                                        >
+                                            <span>Pay with M-Pesa</span>
+                                        </button>
+
+                                    </form>
+
+                                    <div class="payment-reference" style="margin-top:7px;">
+                                        A payment prompt will be sent to this phone.
+                                    </div>
+
+                                {% elif subscription.payment_reference %}
+
+                                    <div class="payment-reference">
+                                        M-Pesa Receipt:
+                                        {{ subscription.payment_reference }}
+                                    </div>
+
+                                {% else %}
+
+                                    <span class="renewal-muted">
+                                        No payment action required.
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                No subscription history available.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- PAYMENT INFORMATION -->
+
+    <div class="renewal-card">
+
+        <h3>SmartHub M-Pesa Payments</h3>
+
+        <p class="renewal-muted">
+            SmartHub subscription payments are collected through the
+            official central SmartHub M-Pesa Till.
+        </p>
+
+        <div class="renewal-notice">
+            <strong>Security notice</strong><br>
+            Never share your M-Pesa PIN with anyone. SmartHub will never
+            ask you to disclose your PIN. Only approve an STK Push
+            displayed on your own phone after checking the amount.
+            Do not make manual payments to unverified personal numbers.
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const renewalForm = document.getElementById("renewalForm");
+    const renewalButton = document.getElementById("renewalSubmit");
+
+    if (renewalForm && renewalButton) {
+
+        renewalForm.addEventListener("submit", function (event) {
+
+            const selectedPlan = renewalForm.querySelector(
+                'input[name="plan_id"]:checked'
+            );
+
+            if (!selectedPlan) {
+                event.preventDefault();
+                alert("Please select a subscription plan.");
+                return;
+            }
+
+            renewalButton.disabled = true;
+            renewalButton.textContent = "Creating request...";
+
+        });
+
+    }
+
+    document.querySelectorAll(".payment-form").forEach(function(form) {
+
+        form.addEventListener("submit", function(event) {
+
+            const phone = form.querySelector(
+                'input[name="phone_number"]'
+            );
+
+            if (!phone.value.trim()) {
+                event.preventDefault();
+                alert("Please enter your M-Pesa phone number.");
+                return;
+            }
+
+            const button = form.querySelector("button");
+
+            button.disabled = true;
+            button.textContent = "Sending STK Push...";
+
+        });
+
+    });
+
+});
+</script>
+
+{% endblock %}

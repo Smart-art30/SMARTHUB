@@ -1,37 +1,632 @@
+ 
 {% extends "base.html" %}
 
+{% block title %}Super Admin Dashboard | SmartHub{% endblock %}
+
 {% block content %}
-<div class="container mt-4">
-    <h1>Superadmin Dashboard</h1>
 
-    <div class="row mt-4">
-        <!-- Stats cards -->
-        <div class="col-md-3">
-            <div class="card text-white bg-primary mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Total Schools</h5>
-                    <p class="card-text">{{ total_schools }}</p>
+<div class="container-fluid px-3 px-md-4 py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">Super Admin Dashboard</h2>
+            <p class="text-muted mb-0">
+                Monitor SmartHub schools, users, subscriptions and platform revenue.
+            </p>
+        </div>
+
+        <span class="badge bg-primary rounded-pill px-3 py-2">
+            <i class="bi bi-shield-check me-1"></i>
+            Super Administrator
+        </span>
+    </div>
+
+    <!-- GENERAL STATISTICS -->
+    <h5 class="fw-bold mb-3">Platform Overview</h5>
+
+    <div class="row g-3 mb-4">
+
+        <!-- TOTAL SCHOOLS -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Total Schools</p>
+                            <h3 class="fw-bold mb-0">{{ total_schools|default:0 }}</h3>
+                        </div>
+                        <div class="rounded-3 bg-primary bg-opacity-10 p-3">
+                            <i class="bi bi-buildings fs-3 text-primary"></i>
+                        </div>
+                    </div>
+                    <small class="text-muted">Registered institutions</small>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card text-white bg-success mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Total Users</h5>
-                    <p class="card-text">{{ total_users }}</p>
+
+        <!-- TOTAL USERS -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Total Users</p>
+                            <h3 class="fw-bold mb-0">{{ total_users|default:0 }}</h3>
+                        </div>
+                        <div class="rounded-3 bg-success bg-opacity-10 p-3">
+                            <i class="bi bi-people fs-3 text-success"></i>
+                        </div>
+                    </div>
+                    <small class="text-muted">Registered platform accounts</small>
                 </div>
             </div>
         </div>
-        <!-- Add more cards as needed -->
+
+        <!-- ACTIVE USERS -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Active Users</p>
+                            <h3 class="fw-bold mb-0">{{ active_users|default:0 }}</h3>
+                        </div>
+                        <div class="rounded-3 bg-info bg-opacity-10 p-3">
+                            <i class="bi bi-person-check fs-3 text-info"></i>
+                        </div>
+                    </div>
+                    <small class="text-muted">Accounts currently enabled</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- INACTIVE USERS -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Inactive Users</p>
+                            <h3 class="fw-bold mb-0">{{ inactive_users|default:0 }}</h3>
+                        </div>
+                        <div class="rounded-3 bg-secondary bg-opacity-10 p-3">
+                            <i class="bi bi-person-x fs-3 text-secondary"></i>
+                        </div>
+                    </div>
+                    <small class="text-muted">Disabled accounts</small>
+                </div>
+            </div>
+        </div>
+
     </div>
 
-    <!-- Quick Links -->
-    <div class="mt-4">
-        <h4>Actions</h4>
-        <a href="{% url 'admin:schools_school_changelist' %}" class="btn btn-primary">Manage Schools</a>
-       <a href="{% url 'admin:accounts_user_changelist' %}" class="btn btn-secondary">Manage Users</a>
-
-        <a href="{% url 'admin:teachers_teacher_changelist' %}" class="btn btn-success">Manage Teachers</a>
+    <!-- SUBSCRIPTION STATISTICS -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h5 class="fw-bold mb-1">Subscription Overview</h5>
+            <p class="text-muted small mb-0">Monitor school subscription activity.</p>
+        </div>
+        <a href="{% url 'subscriptions:subscription_management' %}"
+           class="btn btn-outline-primary btn-sm rounded-3">
+            View All <i class="bi bi-arrow-right ms-1"></i>
+        </a>
     </div>
+
+    <div class="row g-3 mb-4">
+
+        <!-- ACTIVE SUBSCRIPTIONS -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">Active Subscriptions</p>
+                            <h3 class="fw-bold text-success mb-0">
+                                {{ total_active_subscriptions|default:0 }}
+                            </h3>
+                        </div>
+                        <i class="bi bi-check-circle-fill fs-2 text-success"></i>
+                    </div>
+                    <small class="text-muted">
+                        Schools with valid subscriptions
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- PENDING -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">Pending Subscriptions</p>
+                            <h3 class="fw-bold text-warning mb-0">
+                                {{ total_pending_subscriptions|default:0 }}
+                            </h3>
+                        </div>
+                        <i class="bi bi-hourglass-split fs-2 text-warning"></i>
+                    </div>
+                    <small class="text-muted">Awaiting activation</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXPIRED -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">Expired Subscriptions</p>
+                            <h3 class="fw-bold text-danger mb-0">
+                                {{ total_expired_subscriptions|default:0 }}
+                            </h3>
+                        </div>
+                        <i class="bi bi-exclamation-circle-fill fs-2 text-danger"></i>
+                    </div>
+                    <small class="text-muted">Subscriptions requiring renewal</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXPIRING SOON -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">Expiring Soon</p>
+                            <h3 class="fw-bold text-warning mb-0">
+                                {{ total_expiring_soon|default:0 }}
+                            </h3>
+                        </div>
+                        <i class="bi bi-calendar2-week fs-2 text-warning"></i>
+                    </div>
+                    <small class="text-muted">Expiring within 30 days</small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- REVENUE -->
+    <h5 class="fw-bold mb-3">Subscription Revenue</h5>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-2">Total Recorded Subscription Revenue</p>
+                            <h2 class="fw-bold text-success mb-1">
+                                KSh {{ total_subscription_revenue|default:0|floatformat:2 }}
+                            </h2>
+                            <small class="text-muted">
+                                Recorded amounts across all subscriptions
+                            </small>
+                        </div>
+                        <div class="rounded-3 bg-success bg-opacity-10 p-3">
+                            <i class="bi bi-cash-stack fs-2 text-success"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-2">Active Schools</p>
+                            <h2 class="fw-bold text-primary mb-1">
+                                {{ active_schools|default:0 }}
+                            </h2>
+                            <small class="text-muted">
+                                Schools currently enjoying SmartHub services
+                            </small>
+                        </div>
+                        <div class="rounded-3 bg-primary bg-opacity-10 p-3">
+                            <i class="bi bi-building-check fs-2 text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MONTHLY REVENUE CHART -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="fw-bold mb-1">Monthly Subscription Revenue</h5>
+                    <p class="text-muted small mb-0">
+                        Recorded subscription amounts over the last six months.
+                    </p>
+                </div>
+                <span class="badge bg-light text-dark border">
+                    Last 6 months
+                </span>
+            </div>
+
+            <div style="height: 280px;">
+                <canvas id="subscriptionRevenueChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- EXPIRING SUBSCRIPTIONS -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="fw-bold mb-1">
+                        <i class="bi bi-calendar2-exclamation text-warning me-2"></i>
+                        Upcoming Subscription Expiries
+                    </h5>
+                    <p class="text-muted small mb-0">
+                        Schools whose subscriptions expire within 30 days.
+                    </p>
+                </div>
+                <span class="badge bg-warning text-dark rounded-pill">
+                    {{ total_expiring_soon|default:0 }} expiring
+                </span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>School</th>
+                            <th>Plan</th>
+                            <th>Expiry Date</th>
+                            <th>Days Remaining</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for subscription in expiring_subscriptions %}
+                        <tr>
+                            <td class="fw-semibold">
+                                {{ subscription.school.name }}
+                            </td>
+                            <td>{{ subscription.plan.name }}</td>
+                            <td>{{ subscription.expires_at|date:"d M Y" }}</td>
+                            <td>
+                                <span class="badge bg-warning text-dark">
+                                    {{ subscription.expires_at|timeuntil }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">
+                                <i class="bi bi-check-circle text-success fs-4 d-block mb-2"></i>
+                                No subscriptions are expiring within 30 days.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- RECENT ACTIVITY -->
+    <div class="row g-4 mb-4">
+
+        <!-- RECENT SCHOOLS -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Recently Registered Schools</h5>
+                        <a href="{% url 'schools:superadmin_school_list' %}"
+                           class="small text-decoration-none">
+                            View all
+                        </a>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>School</th>
+                                    <th>Date Registered</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for school in recent_schools %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">{{ school.name }}</div>
+                                        <small class="text-muted">{{ school.code }}</small>
+                                    </td>
+                                    <td>{{ school.created_at|date:"d M Y" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted py-3">
+                                        No schools registered yet.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- RECENT USERS -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Recently Registered Users</h5>
+                        <a href="{% url 'accounts:superadmin_user_list' %}"
+                           class="small text-decoration-none">
+                            View all
+                        </a>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>User</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in recent_users %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">
+                                            {{ user.get_full_name|default:user.username }}
+                                        </div>
+                                        <small class="text-muted">{{ user.email }}</small>
+                                    </td>
+                                    <td>
+                                        {{ user.get_role_display|default:user.role|default:"-" }}
+                                    </td>
+                                    <td>
+                                        {% if user.is_active %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted py-3">
+                                        No users registered yet.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RECENT SUBSCRIPTIONS -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Recent Subscription Activity</h5>
+                <a href="{% url 'subscriptions:subscription_management' %}"
+                   class="small text-decoration-none">
+                    Manage subscriptions
+                </a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>School</th>
+                            <th>Plan</th>
+                            <th>Amount Paid</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for subscription in recent_subscriptions %}
+                        <tr>
+                            <td class="fw-semibold">{{ subscription.school.name }}</td>
+                            <td>{{ subscription.plan.name }}</td>
+                            <td>KSh {{ subscription.amount_paid|floatformat:2 }}</td>
+                            <td>
+                                {% if subscription.status == "active" %}
+                                    <span class="badge bg-success">Active</span>
+                                {% elif subscription.status == "pending" %}
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                {% elif subscription.status == "expired" %}
+                                    <span class="badge bg-danger">Expired</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ subscription.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ subscription.created_at|date:"d M Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                No subscription records available.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MANAGEMENT SECTION -->
+    <div class="mb-3">
+        <h4 class="fw-bold mb-1">Administration & Management</h4>
+        <p class="text-muted small mb-0">
+            Access and manage the main SmartHub administration modules.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- SCHOOL MANAGEMENT -->
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4 d-flex flex-column">
+                    <div class="rounded-3 bg-primary bg-opacity-10 p-3 d-inline-flex align-self-start mb-3">
+                        <i class="bi bi-buildings fs-3 text-primary"></i>
+                    </div>
+                    <h5 class="fw-bold">School Management</h5>
+                    <p class="text-muted small flex-grow-1">
+                        Register schools, update school information, manage administrators and view school records.
+                    </p>
+                    <a href="{% url 'schools:superadmin_school_list' %}"
+                       class="btn btn-primary rounded-3 w-100">
+                        <i class="bi bi-arrow-right-circle me-2"></i>Manage Schools
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- USER MANAGEMENT -->
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4 d-flex flex-column">
+                    <div class="rounded-3 bg-success bg-opacity-10 p-3 d-inline-flex align-self-start mb-3">
+                        <i class="bi bi-people-fill fs-3 text-success"></i>
+                    </div>
+                    <h5 class="fw-bold">User Management</h5>
+                    <p class="text-muted small flex-grow-1">
+                        Register users, manage account roles, assign schools and activate or deactivate accounts.
+                    </p>
+                    <a href="{% url 'accounts:superadmin_user_list' %}"
+                       class="btn btn-success rounded-3 w-100">
+                        <i class="bi bi-arrow-right-circle me-2"></i>Manage Users
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- TEACHER MANAGEMENT -->
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4 d-flex flex-column">
+                    <div class="rounded-3 bg-info bg-opacity-10 p-3 d-inline-flex align-self-start mb-3">
+                        <i class="bi bi-person-workspace fs-3 text-info"></i>
+                    </div>
+                    <h5 class="fw-bold">Teacher Management</h5>
+                    <p class="text-muted small flex-grow-1">
+                        View teacher records, manage teacher profiles and access teacher administration.
+                    </p>
+                    <a href="{% url 'teachers:teacher_list' %}"
+                       class="btn btn-info text-white rounded-3 w-100">
+                        <i class="bi bi-arrow-right-circle me-2"></i>Manage Teachers
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUBSCRIPTION MANAGEMENT -->
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4 d-flex flex-column">
+                    <div class="rounded-3 bg-warning bg-opacity-10 p-3 d-inline-flex align-self-start mb-3">
+                        <i class="bi bi-credit-card-2-front fs-3 text-warning"></i>
+                    </div>
+                    <h5 class="fw-bold">Subscription Management</h5>
+                    <p class="text-muted small flex-grow-1">
+                        Manage subscription plans, renewals, payments and school subscription history.
+                    </p>
+                    <a href="{% url 'subscriptions:subscription_management' %}"
+                       class="btn btn-warning rounded-3 w-100">
+                        <i class="bi bi-arrow-right-circle me-2"></i>Manage Subscriptions
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
 </div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{{ monthly_revenue_data|json_script:"monthly-revenue-data" }}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const chartElement = document.getElementById("subscriptionRevenueChart");
+
+    if (!chartElement) return;
+
+    const revenueData = JSON.parse(
+        document.getElementById("monthly-revenue-data").textContent
+    );
+
+    const labels = revenueData.map(item => item.month);
+    const values = revenueData.map(item => item.revenue);
+
+    new Chart(chartElement, {
+        type: "bar",
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Subscription Revenue (KSh)",
+                data: values,
+                backgroundColor: "rgba(13, 110, 253, 0.65)",
+                borderColor: "#0d6efd",
+                borderWidth: 1,
+                borderRadius: 7
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return "KSh " + Number(value).toLocaleString();
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+});
+</script>
 {% endblock %}

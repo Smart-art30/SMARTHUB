@@ -1,0 +1,92 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | SmartHub{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">{{ page_title }}</h2>
+        <p class="text-muted">Enter the school's information below.</p>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <h5 class="fw-bold mb-3">School Information</h5>
+
+                {% for field in form %}
+                    {% if field.name != "admin_email" and field.name != "admin_password" %}
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+
+                            {% for error in field.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+
+                {% if not school %}
+                    <hr class="my-4">
+
+                    <h5 class="fw-bold mb-3">Initial School Administrator</h5>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            School Admin Email
+                        </label>
+                        {{ form.admin_email }}
+                        {% for error in form.admin_email.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Initial Password
+                        </label>
+                        {{ form.admin_password }}
+                        {% for error in form.admin_password.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="alert alert-info">
+                        The first School Admin account will automatically
+                        be linked to this school.
+                    </div>
+                {% endif %}
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        {% if school %}Save Changes{% else %}Register School{% endif %}
+                    </button>
+
+                    <a href="{% url 'schools:superadmin_school_list' %}"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

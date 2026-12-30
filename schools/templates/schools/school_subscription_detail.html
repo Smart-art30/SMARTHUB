@@ -1,0 +1,781 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ school.name }} | Subscription Details | SmartHub{% endblock %}
+
+{% block content %}
+
+<style>
+/* =========================================================
+   SMARTHUB SCHOOL SUBSCRIPTION DETAILS
+   ========================================================= */
+
+.subscription-detail-page {
+    max-width: 1450px;
+    margin: auto;
+    padding: 25px;
+    color: #1e293b;
+}
+
+.detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.detail-header h2 {
+    font-size: 25px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.detail-header p {
+    color: #64748b;
+    font-size: 14px;
+    margin-top: 6px;
+}
+
+.detail-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.detail-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.btn-primary {
+    background: #1d4ed8;
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background: #1e40af;
+}
+
+.btn-secondary {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.btn-secondary:hover {
+    background: #cbd5e1;
+}
+
+.detail-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 23px;
+    box-shadow: 0 4px 15px rgba(15,23,42,.035);
+}
+
+.detail-card h3 {
+    font-size: 17px;
+    font-weight: 800;
+    margin: 0 0 20px;
+}
+
+.school-profile {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.school-logo {
+    width: 75px;
+    height: 75px;
+    border-radius: 12px;
+    object-fit: contain;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 5px;
+}
+
+.school-logo-placeholder {
+    width: 75px;
+    height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.school-profile h3 {
+    margin: 0;
+    font-size: 21px;
+}
+
+.school-profile p {
+    margin: 5px 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 16px;
+}
+
+.detail-item {
+    padding: 15px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    min-width: 0;
+}
+
+.detail-item span {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 650;
+    margin-bottom: 7px;
+}
+
+.detail-item strong {
+    font-size: 14px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+    color: #0f172a;
+}
+
+.subscription-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.status-active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-expired {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.status-cancelled {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.status-none {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.subscription-create-form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 15px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #475569;
+}
+
+.form-group select {
+    padding: 12px;
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+    color: #334155;
+    font-size: 14px;
+}
+
+.form-group select:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+}
+
+.detail-table-wrap {
+    overflow-x: auto;
+}
+
+.detail-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+}
+
+.detail-table th,
+.detail-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+    font-size: 13px;
+}
+
+.detail-table th {
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.detail-table td {
+    color: #334155;
+}
+
+.detail-table tr:hover td {
+    background: #f8fafc;
+}
+
+.detail-empty {
+    text-align: center !important;
+    padding: 35px !important;
+    color: #64748b !important;
+}
+
+.detail-messages {
+    margin-bottom: 20px;
+}
+
+.detail-message {
+    padding: 13px 16px;
+    border-radius: 9px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.detail-message.success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.detail-message.error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.detail-message.warning {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.detail-message.info {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.detail-note {
+    font-size: 12px;
+    line-height: 1.6;
+    color: #64748b;
+    margin-top: 13px;
+}
+
+@media(max-width: 850px) {
+    .detail-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width: 600px) {
+    .subscription-detail-page {
+        padding: 13px;
+    }
+
+    .detail-header h2 {
+        font-size: 21px;
+    }
+
+    .detail-card {
+        padding: 15px;
+    }
+
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .subscription-create-form {
+        grid-template-columns: 1fr;
+    }
+
+    .subscription-create-form button {
+        width: 100%;
+    }
+
+    .school-profile {
+        align-items: flex-start;
+    }
+
+    .school-logo,
+    .school-logo-placeholder {
+        width: 60px;
+        height: 60px;
+        flex-shrink: 0;
+    }
+}
+</style>
+
+
+<div class="subscription-detail-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="detail-header">
+
+        <div>
+            <h2>School Subscription Details</h2>
+            <p>
+                Manage subscription information and payment history
+                for {{ school.name }}.
+            </p>
+        </div>
+
+        <div class="detail-actions">
+
+            <a
+                href="{% url 'subscriptions:subscription_management' %}"
+                class="detail-btn btn-secondary"
+            >
+                Back to Subscriptions
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- DJANGO MESSAGES -->
+
+    {% if messages %}
+        <div class="detail-messages">
+            {% for message in messages %}
+                <div class="detail-message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+
+    <!-- SCHOOL INFORMATION -->
+
+    <div class="detail-card">
+
+        <div class="school-profile">
+
+            {% if school.logo %}
+                <img
+                    src="{{ school.logo.url }}"
+                    alt="{{ school.name }} logo"
+                    class="school-logo"
+                >
+            {% else %}
+                <div class="school-logo-placeholder">
+                    {{ school.name|first|upper }}
+                </div>
+            {% endif %}
+
+            <div>
+                <h3>{{ school.name }}</h3>
+                <p>School Code: {{ school.code }}</p>
+
+                {% if school.motto %}
+                    <p>{{ school.motto }}</p>
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- SCHOOL CONTACT INFORMATION -->
+
+    <div class="detail-card">
+
+        <h3>School Information</h3>
+
+        <div class="detail-grid">
+
+            <div class="detail-item">
+                <span>School Name</span>
+                <strong>{{ school.name }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>School Code</span>
+                <strong>{{ school.code }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Phone Number</span>
+                <strong>{{ school.phone|default:"Not provided" }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Email Address</span>
+                <strong>{{ school.email|default:"Not provided" }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Address</span>
+                <strong>{{ school.address|default:"Not provided" }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Registration Date</span>
+                <strong>{{ school.created_at|date:"d M Y" }}</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- CURRENT SUBSCRIPTION -->
+
+    <div class="detail-card">
+
+        <h3>Current Subscription</h3>
+
+        {% with current=active_subscription %}
+
+            {% if current %}
+
+                <div class="detail-grid">
+
+                    <div class="detail-item">
+                        <span>Subscription Plan</span>
+                        <strong>{{ current.plan.name }}</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Subscription Status</span>
+
+                        {% if current.status == "ACTIVE" and current.expires_at > now %}
+
+                            <span class="subscription-status status-active">
+                                Active
+                            </span>
+
+                        {% elif current.status == "PENDING" %}
+
+                            <span class="subscription-status status-pending">
+                                Pending Payment
+                            </span>
+
+                        {% elif current.status == "CANCELLED" %}
+
+                            <span class="subscription-status status-cancelled">
+                                Cancelled
+                            </span>
+
+                        {% else %}
+
+                            <span class="subscription-status status-expired">
+                                Expired
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Amount Paid</span>
+                        <strong>
+                            KSh {{ current.amount_paid|floatformat:2 }}
+                        </strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Start Date</span>
+                        <strong>
+                            {{ current.starts_at|date:"d M Y" }}
+                        </strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Expiry Date</span>
+                        <strong>
+                            {{ current.expires_at|date:"d M Y" }}
+                        </strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Payment Reference</span>
+                        <strong>
+                            {{ current.payment_reference|default:"Not paid" }}
+                        </strong>
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <div class="detail-item">
+                    <span>Subscription Status</span>
+                    <strong>
+                        <span class="subscription-status status-none">
+                            No Active Subscription
+                        </span>
+                    </strong>
+                </div>
+
+                <p class="detail-note">
+                    This school does not currently have a valid active
+                    subscription. You can create a new subscription request below.
+                </p>
+
+            {% endif %}
+
+        {% endwith %}
+
+    </div>
+
+
+    <!-- CREATE NEW SUBSCRIPTION -->
+
+    <div class="detail-card">
+
+        <h3>Create New Subscription Request</h3>
+
+        <form
+            method="POST"
+            action="{% url 'subscriptions:create_school_subscription_for_school' school_id=school.id %}"
+            class="subscription-create-form"
+            id="schoolSubscriptionForm"
+        >
+
+            {% csrf_token %}
+
+            <div class="form-group">
+
+                <label for="plan_id">
+                    Select Subscription Plan
+                </label>
+
+                <select
+                    name="plan_id"
+                    id="plan_id"
+                    required
+                >
+
+                    <option value="">
+                        Choose a subscription plan
+                    </option>
+
+                    {% for plan in plans %}
+                        <option value="{{ plan.id }}">
+                            {{ plan.name }} —
+                            KSh {{ plan.price_per_month }} /
+                            {{ plan.duration_days }} days
+                        </option>
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <button
+                type="submit"
+                class="detail-btn btn-primary"
+                id="createSubscriptionButton"
+                {% if not plans %}disabled{% endif %}
+            >
+                Create Pending Request
+            </button>
+
+        </form>
+
+        {% if not plans %}
+            <p class="detail-note">
+                No active subscription plans are currently available.
+                Activate or create a subscription plan first.
+            </p>
+        {% else %}
+            <p class="detail-note">
+                The request will remain pending until payment is verified.
+                Creating a request does not automatically activate the school.
+            </p>
+        {% endif %}
+
+    </div>
+
+
+    <!-- SUBSCRIPTION HISTORY -->
+
+    <div class="detail-card">
+
+        <h3>Subscription History</h3>
+
+        <div class="detail-table-wrap">
+
+            <table class="detail-table">
+
+                <thead>
+                    <tr>
+                        <th>Plan</th>
+                        <th>Status</th>
+                        <th>Start Date</th>
+                        <th>Expiry Date</th>
+                        <th>Amount Paid</th>
+                        <th>Payment Reference</th>
+                        <th>Created</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for subscription in subscriptions %}
+
+                        <tr>
+
+                            <td>
+                                <strong>{{ subscription.plan.name }}</strong>
+                            </td>
+
+                            <td>
+
+                                {% if subscription.status == "ACTIVE" and subscription.expires_at > now %}
+
+                                    <span class="subscription-status status-active">
+                                        Active
+                                    </span>
+
+                                {% elif subscription.status == "PENDING" %}
+
+                                    <span class="subscription-status status-pending">
+                                        Pending
+                                    </span>
+
+                                {% elif subscription.status == "CANCELLED" %}
+
+                                    <span class="subscription-status status-cancelled">
+                                        Cancelled
+                                    </span>
+
+                                {% elif subscription.status == "ACTIVE" or subscription.status == "EXPIRED" %}
+
+                                    <span class="subscription-status status-expired">
+                                        Expired
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="subscription-status status-cancelled">
+                                        {{ subscription.get_status_display }}
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+                                {{ subscription.starts_at|date:"d M Y" }}
+                            </td>
+
+                            <td>
+                                {{ subscription.expires_at|date:"d M Y" }}
+                            </td>
+
+                            <td>
+                                KSh {{ subscription.amount_paid|floatformat:2 }}
+                            </td>
+
+                            <td>
+                                {{ subscription.payment_reference|default:"Not paid" }}
+                            </td>
+
+                            <td>
+                                {{ subscription.created_at|date:"d M Y, H:i" }}
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="7" class="detail-empty">
+                                No subscription history is available for this school.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("schoolSubscriptionForm");
+
+    const button = document.getElementById(
+        "createSubscriptionButton"
+    );
+
+    if (form && button) {
+
+        form.addEventListener("submit", function () {
+
+            const plan = document.getElementById("plan_id").value;
+
+            if (!plan) {
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = "Creating request...";
+
+        });
+
+    }
+
+});
+</script>
+
+{% endblock %}

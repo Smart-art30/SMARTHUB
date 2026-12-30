@@ -1,15 +1,20 @@
-from django.shortcuts import render,redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import get_user_model
-from .forms import SchoolSignupForm
-from .models import SubscriptionPlan, SchoolClass
 from django.contrib.auth.decorators import login_required
-from accounts.decorators import role_required
-from .forms import SchoolClassForm
-from django.shortcuts import get_object_or_404
 from django.contrib import messages
-from django.shortcuts import render, redirect
-from .forms import AssignExamForm
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.db.models import Q
+
+from accounts.decorators import role_required
 from academics.models import ExamSubject
+from students.models import Student
+
+from .forms import (
+    SchoolSignupForm, SchoolClassForm, AssignExamForm,
+    SchoolManagementForm, SuperAdminSchoolCreateForm,
+)
+from .models import SubscriptionPlan, SchoolClass, School
 
 
 
@@ -22,7 +27,7 @@ def school_signup(request):
         form = SchoolSignupForm(request.POST)
         if form.is_valid():
             school = form.save(commit=False)
-            school.subscription=SubscriptionPLan.objects.first()
+            school.subscription = SubscriptionPlan.objects.first()
             school.save()
 
             admin = User.objects.create_user(
@@ -116,3 +121,198 @@ def assign_exam_view(request):
     else:
         form = AssignExamForm(user=request.user)
     return render(request, 'exams/assign_exam.html', {'form': form})
+
+
+
+# ============================================================
+# SUPER ADMIN SCHOOL MANAGEMENT
+# ============================================================
+
+@login_required
+@role_required("superadmin")
+def superadmin_school_list(request):
+
+    search = request.GET.get("search", "").strip()
+
+    schools = School.objects.all().order_by("name")
+
+    if search:
+        schools = schools.filter(
+            Q(name__icontains=search)
+            | Q(code__icontains=search)
+            | Q(email__icontains=search)
+            | Q(phone__icontains=search)
+        )
+
+    paginator = Paginator(schools, 15)
+
+    page_number = request.GET.get("page")
+
+    page_obj = paginator.get_page(page_number)
+
+    return render(
+        request,
+        "schools/superadmin_school_list.html",
+        {
+            "schools": page_obj,
+            "page_obj": page_obj,
+            "search": search,
+            "total_schools": School.objects.count(),
+        }
+    )
+
+
+# ============================================================
+# REGISTER SCHOOL AND FIRST SCHOOL ADMIN
+# ============================================================
+
+@login_required
+@role_required("superadmin")
+def superadmin_school_add(request):
+
+    if request.method == "POST":
+
+        form = SuperAdminSchoolCreateForm(
+            request.POST,
+            request.FILES
+        )
+
+        if form.is_valid():
+
+            email = form.cleaned_data["admin_email"]
+            password = form.cleaned_data["admin_password"]
+
+            try:
+                with transaction.atomic():
+
+                    school = form.save()
+
+                    admin = User.objects.create_user(
+                        username=email,
+                        email=email,
+                        password=password,
+                        role="schooladmin",
+                        school=school,
+                    )
+
+                messages.success(
+                    request,
+                    f"{school.name} and its School Admin account "
+                    "were registered successfully."
+                )
+
+                return redirect(
+                    "schools:superadmin_school_detail",
+                    school_id=school.id
+                )
+
+            except Exception as error:
+
+                messages.error(
+                    request,
+                    f"School registration failed: {error}"
+                )
+
+    else:
+        form = SuperAdminSchoolCreateForm()
+
+    return render(
+        request,
+        "schools/superadmin_school_form.html",
+        {
+            "form": form,
+            "page_title": "Register New School",
+        }
+    )
+
+
+# ============================================================
+# EDIT SCHOOL
+# ============================================================
+
+@login_required
+@role_required("superadmin")
+def superadmin_school_edit(request, school_id):
+
+    school = get_object_or_404(
+        School,
+        id=school_id
+    )
+
+    if request.method == "POST":
+
+        form = SchoolManagementForm(
+            request.POST,
+            request.FILES,
+            instance=school
+        )
+
+        if form.is_valid():
+
+            form.save()
+
+            messages.success(
+                request,
+                "School information updated successfully."
+            )
+
+            return redirect(
+                "schools:superadmin_school_detail",
+                school_id=school.id
+            )
+
+    else:
+
+        form = SchoolManagementForm(
+            instance=school
+        )
+
+    return render(
+        request,
+        "schools/superadmin_school_form.html",
+        {
+            "form": form,
+            "school": school,
+            "page_title": "Edit School",
+        }
+    )
+
+
+# ============================================================
+# SCHOOL DETAILS
+# ============================================================
+
+@login_required
+@role_required("superadmin")
+def superadmin_school_detail(request, school_id):
+
+    school = get_object_or_404(
+        School,
+        id=school_id
+    )
+
+    subscriptions = school.subscriptions.select_related(
+        "plan"
+    ).order_by("-created_at")
+
+    school_admins = User.objects.filter(
+        school=school,
+        role="schooladmin"
+    ).order_by("username")
+
+    return render(
+        request,
+        "schools/superadmin_school_detail.html",
+        {
+            "school": school,
+            "subscriptions": subscriptions,
+            "school_admins": school_admins,
+            "total_students": Student.objects.filter(
+                school=school
+            ).count(),
+            "total_teachers": User.objects.filter(
+                school=school,
+                role="teacher"
+            ).count(),
+        }
+    )

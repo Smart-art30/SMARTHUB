@@ -1,33 +1,21 @@
-from django.shortcuts import render, redirect
+from datetime import timedelta
+
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
-from django.db.models import Sum, Count, Q
 from django.core.exceptions import PermissionDenied
-from django.db.models import Q
+from django.db.models import Count, Q, Sum
+from django.db.models.functions import TruncMonth
+from django.shortcuts import redirect, render
 from django.utils import timezone
-from notifications.models import Notification
-from academics.models import (
-    StudentMark,
-    Exam,
-    Subject,
-    AcademicTerm,
-)
-
-from attendance.models import (
-    StudentAttendance,
-    TeacherAttendance,
-)
-from django.db.models import Q
-from django.utils import timezone
-
-from notifications.models import NotificationRecipient
-from finance.models import Invoice, Payment
-from notifications.models import Notification
-from schools.models import School, SchoolClass
-from students.models import Student, Parent
-from teachers.models import Teacher, TeacherSubjectAssignment
 
 from accounts.decorators import role_required
+from academics.models import AcademicTerm, Exam, StudentMark, Subject
+from attendance.models import StudentAttendance, TeacherAttendance
+from finance.models import Invoice, Payment
+from notifications.models import Notification, NotificationRecipient
+from schools.models import School, SchoolClass, SchoolSubscription
+from students.models import Parent, Student
+from teachers.models import Teacher, TeacherSubjectAssignment
 
 User = get_user_model()
 
@@ -129,6 +117,12 @@ def dashboard_redirect(request):
 @role_required("superadmin")
 def superadmin_dashboard(request):
 
+    now = timezone.now()
+
+    # ==========================================
+    # GENERAL STATISTICS
+    # ==========================================
+
     total_schools = School.objects.count()
 
     total_users = (
@@ -137,15 +131,183 @@ def superadmin_dashboard(request):
         .count()
     )
 
+    active_users = (
+        User.objects
+        .filter(is_active=True)
+        .exclude(is_superuser=True)
+        .count()
+    )
+
+    inactive_users = (
+        User.objects
+        .filter(is_active=False)
+        .exclude(is_superuser=True)
+        .count()
+    )
+
+    # ==========================================
+    # SUBSCRIPTION STATISTICS
+    # ==========================================
+
+    subscriptions = SchoolSubscription.objects.all()
+
+    active_subscriptions = subscriptions.filter(
+        status=SchoolSubscription.Status.ACTIVE,
+        starts_at__lte=now,
+        expires_at__gt=now
+    )
+
+    pending_subscriptions = subscriptions.filter(
+        status=SchoolSubscription.Status.PENDING
+    )
+
+    expired_subscriptions = subscriptions.filter(
+        Q(status=SchoolSubscription.Status.EXPIRED)
+        | Q(
+            status=SchoolSubscription.Status.ACTIVE,
+            expires_at__lte=now
+        )
+    )
+
+    cancelled_subscriptions = subscriptions.filter(
+        status=SchoolSubscription.Status.CANCELLED
+    )
+
+    total_active_subscriptions = active_subscriptions.count()
+    total_pending_subscriptions = pending_subscriptions.count()
+    total_expired_subscriptions = expired_subscriptions.count()
+    total_cancelled_subscriptions = cancelled_subscriptions.count()
+
+    active_schools = active_subscriptions.values(
+        "school_id"
+    ).distinct().count()
+
+    # ==========================================
+    # SUBSCRIPTION REVENUE
+    # ==========================================
+
+    total_subscription_revenue = (
+        subscriptions.aggregate(
+            total=Sum("amount_paid")
+        )["total"] or 0
+    )
+
+    # ==========================================
+    # SUBSCRIPTIONS EXPIRING WITHIN 30 DAYS
+    # ==========================================
+
+    expiry_limit = now + timedelta(days=30)
+
+    expiring_subscriptions = (
+        active_subscriptions
+        .filter(
+            expires_at__lte=expiry_limit
+        )
+        .select_related("school", "plan")
+        .order_by("expires_at")
+    )
+
+    total_expiring_soon = expiring_subscriptions.count()
+
+    # ==========================================
+    # RECENTLY REGISTERED SCHOOLS
+    # ==========================================
+
+    recent_schools = (
+        School.objects
+        .order_by("-created_at")[:5]
+    )
+
+    # ==========================================
+    # RECENTLY REGISTERED USERS
+    # ==========================================
+
+    recent_users = (
+        User.objects
+        .exclude(is_superuser=True)
+        .select_related("school")
+        .order_by("-date_joined")[:5]
+    )
+
+    # ==========================================
+    # RECENT SUBSCRIPTION REQUESTS
+    # ==========================================
+
+    recent_subscriptions = (
+        subscriptions
+        .select_related("school", "plan")
+        .order_by("-created_at")[:5]
+    )
+
+    # ==========================================
+    # MONTHLY SUBSCRIPTION REVENUE
+    # ==========================================
+
+    six_months_ago = now - timedelta(days=180)
+
+    monthly_revenue = (
+        subscriptions
+        .filter(
+            created_at__gte=six_months_ago,
+            amount_paid__gt=0
+        )
+        .annotate(
+            month=TruncMonth("created_at")
+        )
+        .values("month")
+        .annotate(
+            total=Sum("amount_paid")
+        )
+        .order_by("month")
+    )
+
+    monthly_revenue_data = [
+        {
+            "month": item["month"].strftime("%b %Y"),
+            "revenue": float(item["total"] or 0)
+        }
+        for item in monthly_revenue
+    ]
+
+    # ==========================================
+    # DASHBOARD CONTEXT
+    # ==========================================
+
     context = {
+        # General statistics
         "total_schools": total_schools,
         "total_users": total_users,
+        "active_users": active_users,
+        "inactive_users": inactive_users,
+
+        # Subscription statistics
+        "active_schools": active_schools,
+        "total_active_subscriptions": total_active_subscriptions,
+        "total_pending_subscriptions": total_pending_subscriptions,
+        "total_expired_subscriptions": total_expired_subscriptions,
+        "total_cancelled_subscriptions": total_cancelled_subscriptions,
+
+        # Revenue
+        "total_subscription_revenue": total_subscription_revenue,
+        "monthly_revenue_data": monthly_revenue_data,
+
+        # Expiry information
+        "expiring_subscriptions": expiring_subscriptions,
+        "total_expiring_soon": total_expiring_soon,
+
+        # Recent activity
+        "recent_schools": recent_schools,
+        "recent_users": recent_users,
+        "recent_subscriptions": recent_subscriptions,
+        "pending_subscriptions": pending_subscriptions.order_by(
+            "-created_at"
+        )[:5],
     }
 
     return render(
         request,
         "dashboard/superadmin.html",
-        context,
+        context
     )
 
 

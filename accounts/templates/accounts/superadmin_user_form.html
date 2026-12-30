@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} | SmartHub{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">{{ page_title }}</h2>
+            <p class="text-muted mb-0">
+                Manage SmartHub user account information.
+            </p>
+        </div>
+
+        <a href="{% url 'accounts:superadmin_user_list' %}"
+           class="btn btn-outline-secondary rounded-3 px-4">
+            <i class="bi bi-arrow-left me-2"></i>
+            Back to Users
+        </a>
+    </div>
+
+    <!-- FORM CARD -->
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-body p-4 p-md-5">
+
+            <form method="POST" enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger rounded-3">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <!-- PERSONAL INFORMATION -->
+                <h5 class="fw-bold mb-3">
+                    <i class="bi bi-person-circle me-2 text-primary"></i>
+                    Account Information
+                </h5>
+
+                <div class="row g-3">
+
+                    {% for field in form %}
+
+                        {% if field.name != "password" and field.name != "password2" and field.name != "is_active" %}
+
+                            <div class="col-md-6">
+
+                                <label class="form-label fw-semibold"
+                                       for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+
+                                    {% if field.field.required %}
+                                        <span class="text-danger">*</span>
+                                    {% endif %}
+                                </label>
+
+                                {{ field }}
+
+                                {% if field.help_text %}
+                                    <div class="form-text">
+                                        {{ field.help_text }}
+                                    </div>
+                                {% endif %}
+
+                                {% for error in field.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </div>
+
+                <!-- PASSWORD SECTION: ADD USER ONLY -->
+                {% if not target_user %}
+
+                    <hr class="my-4">
+
+                    <h5 class="fw-bold mb-3">
+                        <i class="bi bi-shield-lock me-2 text-primary"></i>
+                        Account Password
+                    </h5>
+
+                    <div class="row g-3">
+
+                        {% for field in form %}
+
+                            {% if field.name == "password" or field.name == "password2" %}
+
+                                <div class="col-md-6">
+
+                                    <label class="form-label fw-semibold"
+                                           for="{{ field.id_for_label }}">
+                                        {{ field.label }}
+                                        <span class="text-danger">*</span>
+                                    </label>
+
+                                    {{ field }}
+
+                                    {% for error in field.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+
+                                </div>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+                <!-- ACCOUNT STATUS: EDIT ONLY -->
+                {% if target_user %}
+
+                    <hr class="my-4">
+
+                    <h5 class="fw-bold mb-3">
+                        <i class="bi bi-toggle-on me-2 text-primary"></i>
+                        Account Status
+                    </h5>
+
+                    <div class="form-check form-switch">
+                        {{ form.is_active }}
+
+                        <label class="form-check-label fw-semibold"
+                               for="{{ form.is_active.id_for_label }}">
+                            Account is active
+                        </label>
+                    </div>
+
+                    {% for error in form.is_active.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                {% endif %}
+
+                <!-- FORM ACTIONS -->
+                <hr class="my-4">
+
+                <div class="d-flex flex-wrap gap-2 justify-content-end">
+
+                    <a href="{% url 'accounts:superadmin_user_list' %}"
+                       class="btn btn-light border rounded-3 px-4">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary rounded-3 px-4">
+
+                        <i class="bi bi-check-circle me-2"></i>
+
+                        {% if target_user %}
+                            Save Changes
+                        {% else %}
+                            Create User
+                        {% endif %}
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
