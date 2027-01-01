@@ -344,7 +344,7 @@ def ceo_dashboard(request):
 # ============================================================
 
 @login_required
-@subscription_required
+# @subscription_required
 @role_required("schooladmin")
 def schooladmin_dashboard(request):
 
