@@ -7,7 +7,7 @@ from django.db.models import Count, Q, Sum
 from django.db.models.functions import TruncMonth
 from django.shortcuts import redirect, render
 from django.utils import timezone
-
+from accounts.decorators import subscription_required
 from accounts.decorators import role_required
 from academics.models import AcademicTerm, Exam, StudentMark, Subject
 from attendance.models import StudentAttendance, TeacherAttendance
@@ -344,6 +344,7 @@ def ceo_dashboard(request):
 # ============================================================
 
 @login_required
+@subscription_required
 @role_required("schooladmin")
 def schooladmin_dashboard(request):
 
