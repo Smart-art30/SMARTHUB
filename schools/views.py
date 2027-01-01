@@ -21,28 +21,32 @@ from .models import SubscriptionPlan, SchoolClass, School
 
 
 User = get_user_model()
-
+# schools/views.py
 def school_signup(request):
     if request.method == 'POST':
         form = SchoolSignupForm(request.POST)
         if form.is_valid():
-            school = form.save(commit=False)
-            school.subscription = SubscriptionPlan.objects.first()
-            school.save()
+            with transaction.atomic():
+                school = form.save(commit=False)
+                # DO NOT assign a plan here — the user picks one after signup.
+                school.subscription = None
+                school.save()
 
-            admin = User.objects.create_user(
-                username = form.cleaned_data['admin_email'],
-                email = form.cleaned_data['admin_email'],
-                password = form.cleaned_data['admin_password'],
-                role = 'schooladmin',
-                school=school
-            )
+                User.objects.create_user(
+                    username=form.cleaned_data['admin_email'],
+                    email=form.cleaned_data['admin_email'],
+                    password=form.cleaned_data['admin_password'],
+                    role='schooladmin',
+                    school=school,
+                )
+                messages.success(
+                    request,
+                    "School registered. Please choose a subscription plan to continue."
+                )
             return redirect('login')
     else:
         form = SchoolSignupForm()
-    return render(request, 'schools/signup.html',{'form': form})
-        
-
+    return render(request, 'schools/signup.html', {'form': form})
 @login_required
 @role_required('schooladmin')
 def class_list(request):

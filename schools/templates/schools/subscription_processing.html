@@ -1,0 +1,16 @@
+<div id="status">Processing your payment…</div>
+<script>
+const paymentId = {{ payment_id }};
+const poll = setInterval(async () => {
+  const res = await fetch(`/schools/payments/status/${paymentId}/`);
+  const data = await res.json();
+  if (data.payment_status === "SUCCESSFUL" && data.redirect_url) {
+    clearInterval(poll);
+    window.location.href = data.redirect_url;
+  } else if (data.payment_status === "FAILED") {
+    clearInterval(poll);
+    document.getElementById("status").innerText =
+      data.result_description || "Payment failed.";
+  }
+}, 2000);
+</script>

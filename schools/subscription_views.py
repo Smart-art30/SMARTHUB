@@ -1,27 +1,31 @@
-
+# schools/subscription_views.py
 from functools import wraps
 from decimal import Decimal
-from django.db.models import Prefetch
+
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Prefetch, Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils import timezone
-from django.views.decorators.http import require_POST
-from django.views.decorators.http import require_GET, require_POST
-from accounts.decorators import get_user_school
 from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.http import require_GET, require_POST
+
+from accounts.decorators import get_user_school
+
 from .models import (
     School,
     SubscriptionPlan,
     SchoolSubscription,
     SubscriptionPayment,
 )
-
-from .subscription_services import create_pending_subscription
+from .mpesa_helpers import normalize_mpesa_phone
 from .mpesa_services import initiate_stk_push, MpesaError
+from .subscription_services import create_pending_subscription
+
 
 # =====================================================
 # SUPER ADMIN ACCESS CONTROL
@@ -34,20 +38,16 @@ def is_super_admin(user):
 
 
 def super_admin_required(view_func):
-
     @wraps(view_func)
     @login_required
     def wrapper(request, *args, **kwargs):
-
         if not is_super_admin(request.user):
             messages.error(
                 request,
                 "You are not authorised to access subscription management.",
             )
             return redirect("dashboard:dashboard_redirect")
-
         return view_func(request, *args, **kwargs)
-
     return wrapper
 
 
@@ -57,12 +57,7 @@ def super_admin_required(view_func):
 
 @super_admin_required
 def subscription_management(request):
-
     now = timezone.now()
-
-    # -------------------------------------------------
-    # SCHOOL LIST
-    # -------------------------------------------------
 
     schools = (
         School.objects
@@ -74,12 +69,8 @@ def subscription_management(request):
         .order_by("name")
     )
 
-    # -------------------------------------------------
-    # SEARCH
-    # -------------------------------------------------
-
+    # Search
     search = request.GET.get("q", "").strip()
-
     if search:
         schools = schools.filter(
             Q(name__icontains=search)
@@ -88,40 +79,27 @@ def subscription_management(request):
             | Q(phone__icontains=search)
         )
 
-    # -------------------------------------------------
-    # SUBSCRIPTION STATUS FILTER
-    # -------------------------------------------------
-
+    # Status filter
     selected_status = request.GET.get("status", "").strip().upper()
-
     if selected_status == "ACTIVE":
-
         schools = schools.filter(
             subscriptions__status=SchoolSubscription.Status.ACTIVE,
             subscriptions__starts_at__lte=now,
             subscriptions__expires_at__gt=now,
         )
-
     elif selected_status == "PENDING":
-
         schools = schools.filter(
             subscriptions__status=SchoolSubscription.Status.PENDING
         )
-
     elif selected_status == "EXPIRED":
-
         schools = schools.filter(
-            Q(
-                subscriptions__status=SchoolSubscription.Status.EXPIRED
-            )
+            Q(subscriptions__status=SchoolSubscription.Status.EXPIRED)
             | Q(
                 subscriptions__status=SchoolSubscription.Status.ACTIVE,
                 subscriptions__expires_at__lte=now,
             )
         )
-
     elif selected_status == "NONE":
-
         schools = schools.exclude(
             subscriptions__status=SchoolSubscription.Status.ACTIVE,
             subscriptions__starts_at__lte=now,
@@ -130,10 +108,7 @@ def subscription_management(request):
 
     schools = schools.distinct()
 
-    # -------------------------------------------------
-    # SUBSCRIPTION SUMMARY
-    # -------------------------------------------------
-
+    # Summary counts
     active = SchoolSubscription.objects.filter(
         status=SchoolSubscription.Status.ACTIVE,
         starts_at__lte=now,
@@ -154,39 +129,24 @@ def subscription_management(request):
 
     total_schools = School.objects.count()
 
-    # -------------------------------------------------
-    # ACTIVE PLANS
-    # -------------------------------------------------
-
+    # Active plans
     plans = SubscriptionPlan.objects.filter(
         is_active=True
     ).order_by("price_per_month")
 
-    # -------------------------------------------------
-    # PAGINATION
-    # -------------------------------------------------
-
+    # Pagination
     paginator = Paginator(schools, 20)
-
-    page_obj = paginator.get_page(
-        request.GET.get("page")
-    )
-
-    # -------------------------------------------------
-    # CONTEXT
-    # -------------------------------------------------
+    page_obj = paginator.get_page(request.GET.get("page"))
 
     context = {
         "schools": page_obj,
         "page_obj": page_obj,
         "plans": plans,
         "now": now,
-
         "total_schools": total_schools,
         "active_subscriptions": active,
         "pending_subscriptions": pending,
         "expired_subscriptions": expired,
-
         "search": search,
         "selected_status": selected_status,
     }
@@ -199,17 +159,14 @@ def subscription_management(request):
 
 
 # =====================================================
-# SCHOOL SUBSCRIPTION HISTORY
+# SCHOOL SUBSCRIPTION HISTORY (super admin)
 # =====================================================
+
 @super_admin_required
 def school_subscription_detail(request, school_id):
+    school = get_object_or_404(School, pk=school_id)
+    now = timezone.now()
 
-    school = get_object_or_404(
-        School,
-        pk=school_id,
-    )
-
-    # Retrieve all subscription records for this school
     subscriptions = (
         SchoolSubscription.objects
         .filter(school=school)
@@ -217,17 +174,12 @@ def school_subscription_detail(request, school_id):
         .order_by("-created_at")
     )
 
-    # Get the current date and time
-    now = timezone.now()
-
-    # Find the currently valid subscription
     active_subscription = subscriptions.filter(
         status=SchoolSubscription.Status.ACTIVE,
         starts_at__lte=now,
         expires_at__gt=now,
     ).first()
 
-    # Retrieve available subscription plans
     plans = SubscriptionPlan.objects.filter(
         is_active=True
     ).order_by("price_per_month")
@@ -248,70 +200,41 @@ def school_subscription_detail(request, school_id):
 
 
 # =====================================================
-# CREATE PENDING SUBSCRIPTION
+# CREATE PENDING SUBSCRIPTION (super admin)
 # =====================================================
 
 @super_admin_required
 @require_POST
 def create_school_subscription(request, school_id=None):
-
-    # If school_id comes from the URL, use it.
-    # Otherwise, get the selected school from the dashboard form.
-
     if school_id is None:
         school_id = request.POST.get("school_id")
 
     if not school_id:
-        messages.error(
-            request,
-            "Please select a school.",
-        )
+        messages.error(request, "Please select a school.")
         return redirect("subscriptions:subscription_management")
 
-    school = get_object_or_404(
-        School,
-        pk=school_id,
-    )
+    school = get_object_or_404(School, pk=school_id)
 
     plan_id = request.POST.get("plan_id")
-
     if not plan_id:
-        messages.error(
-            request,
-            "Please select a subscription plan.",
-        )
-
+        messages.error(request, "Please select a subscription plan.")
         return redirect(
             "subscriptions:school_subscription_detail",
             school_id=school.id,
         )
 
-    plan = get_object_or_404(
-        SubscriptionPlan,
-        pk=plan_id,
-        is_active=True,
-    )
+    plan = get_object_or_404(SubscriptionPlan, pk=plan_id, is_active=True)
 
     try:
-
-        subscription = create_pending_subscription(
-            school=school,
-            plan=plan,
-        )
-
+        subscription = create_pending_subscription(school=school, plan=plan)
         messages.success(
             request,
             f"Pending subscription created for {school.name}. "
             f"Reference ID: {subscription.pk}. "
             "It will become active after verified payment.",
         )
-
     except (ValidationError, ValueError) as error:
-
-        messages.error(
-            request,
-            f"Could not create subscription: {error}",
-        )
+        messages.error(request, f"Could not create subscription: {error}")
 
     return redirect(
         "subscriptions:school_subscription_detail",
@@ -320,24 +243,21 @@ def create_school_subscription(request, school_id=None):
 
 
 # =====================================================
-# SCHOOL ADMIN SUBSCRIPTION RENEWAL
+# SCHOOL ADMIN SUBSCRIPTION RENEWAL (history page)
 # =====================================================
-
 
 @login_required
 def subscription_renewal(request):
-
     user = request.user
 
     if user.role != "schooladmin":
         return redirect("dashboard:dashboard_redirect")
 
     school = get_user_school(user)
-
     if not school:
         messages.error(
             request,
-            "Your account is not currently assigned to a school."
+            "Your account is not currently assigned to a school.",
         )
         return redirect("dashboard:dashboard_redirect")
 
@@ -378,23 +298,16 @@ def subscription_renewal(request):
     }
 
     for subscription in subscriptions:
-
         attempts = subscription.payment_attempts
-
-        subscription.latest_payment = (
-            attempts[0] if attempts else None
-        )
-
+        subscription.latest_payment = attempts[0] if attempts else None
         subscription.has_unresolved_payment = any(
             payment.status in unresolved_statuses
             for payment in attempts
         )
-
         subscription.has_successful_payment = any(
             payment.status == SubscriptionPayment.Status.SUCCESSFUL
             for payment in attempts
         )
-
         subscription.can_retry_payment = (
             subscription.status == SchoolSubscription.Status.PENDING
             and not subscription.has_unresolved_payment
@@ -420,28 +333,19 @@ def subscription_renewal(request):
     )
 
 
-
 # =====================================================
-# SCHOOL ADMIN: CHECK M-PESA PAYMENT STATUS
+# SCHOOL ADMIN: CHECK M-PESA PAYMENT STATUS (polling)
 # =====================================================
 
 @login_required
 @require_GET
 def check_subscription_payment_status(request, payment_id):
-
     if request.user.role != "schooladmin":
-        return JsonResponse(
-            {"error": "Unauthorised access."},
-            status=403,
-        )
+        return JsonResponse({"error": "Unauthorised access."}, status=403)
 
     school = get_user_school(request.user)
-
     if not school:
-        return JsonResponse(
-            {"error": "School not found."},
-            status=403,
-        )
+        return JsonResponse({"error": "School not found."}, status=403)
 
     payment = get_object_or_404(
         SubscriptionPayment.objects.select_related("subscription"),
@@ -450,11 +354,11 @@ def check_subscription_payment_status(request, payment_id):
     )
 
     subscription = payment.subscription
-
+    now = timezone.now()
     is_active = (
         subscription.status == SchoolSubscription.Status.ACTIVE
-        and subscription.starts_at <= timezone.now()
-        and subscription.expires_at > timezone.now()
+        and subscription.starts_at <= now
+        and subscription.expires_at > now
     )
 
     return JsonResponse({
@@ -465,16 +369,15 @@ def check_subscription_payment_status(request, payment_id):
         "result_description": payment.result_description or "",
     })
 
+
 # =====================================================
 # SUBSCRIPTION EXPIRED / RESTRICTED PAGE
 # =====================================================
 
 @login_required
 def subscription_expired(request):
-
     user = request.user
 
-    # Unrestricted roles should never be blocked here.
     if user.is_superuser or user.role in [
         "superadmin",
         "chiefexercutiveofficer",
@@ -482,12 +385,10 @@ def subscription_expired(request):
         return redirect("dashboard:dashboard_redirect")
 
     school = get_user_school(user)
-
     active_subscription = None
 
     if school:
         now = timezone.now()
-
         active_subscription = SchoolSubscription.objects.filter(
             school=school,
             status=SchoolSubscription.Status.ACTIVE,
@@ -495,7 +396,6 @@ def subscription_expired(request):
             expires_at__gt=now,
         ).select_related("plan").first()
 
-    # If access has already been restored, return to dashboard.
     if active_subscription:
         return redirect("dashboard:dashboard_redirect")
 
@@ -511,7 +411,6 @@ def subscription_expired(request):
     )
 
 
-
 # =====================================================
 # SCHOOL ADMIN: REQUEST SUBSCRIPTION RENEWAL
 # =====================================================
@@ -519,28 +418,21 @@ def subscription_expired(request):
 @login_required
 @require_POST
 def request_subscription_renewal(request):
-
     if request.user.role != "schooladmin":
         messages.error(request, "You are not authorised to request renewal.")
         return redirect("dashboard:dashboard_redirect")
 
     school = get_user_school(request.user)
-
     if not school:
         messages.error(request, "Your account is not assigned to a school.")
         return redirect("dashboard:dashboard_redirect")
 
     plan_id = request.POST.get("plan_id")
-
     if not plan_id:
         messages.error(request, "Please select a subscription plan.")
         return redirect("subscriptions:renewal")
 
-    plan = get_object_or_404(
-        SubscriptionPlan,
-        pk=plan_id,
-        is_active=True,
-    )
+    plan = get_object_or_404(SubscriptionPlan, pk=plan_id, is_active=True)
 
     # Avoid creating duplicate pending requests for the same school.
     existing_pending = SchoolSubscription.objects.filter(
@@ -552,28 +444,22 @@ def request_subscription_renewal(request):
         messages.warning(
             request,
             "Your school already has a pending subscription request. "
-            "Please complete its payment or contact the Super Admin."
+            "Please complete its payment or contact the Super Admin.",
         )
         return redirect("subscriptions:renewal")
 
     try:
-        subscription = create_pending_subscription(
-            school=school,
-            plan=plan,
-        )
-
+        subscription = create_pending_subscription(school=school, plan=plan)
         messages.success(
             request,
             f"Renewal request created successfully. "
             f"Reference: {subscription.pk}. "
-            "Proceed with the payment instructions provided by your administrator."
+            "Proceed with the payment instructions provided by your administrator.",
         )
-
     except (ValidationError, ValueError) as error:
         messages.error(request, f"Could not create renewal request: {error}")
 
     return redirect("subscriptions:renewal")
-
 
 
 # =====================================================
@@ -583,157 +469,88 @@ def request_subscription_renewal(request):
 @login_required
 @require_POST
 def initiate_subscription_payment(request):
-
-    user = request.user
-
-    if user.role != "schooladmin":
-        messages.error(
-            request,
-            "You are not authorised to initiate subscription payments."
-        )
-        return redirect("dashboard:dashboard_redirect")
-
-    school = get_user_school(user)
-
-    if not school:
-        messages.error(
-            request,
-            "Your account is not assigned to a school."
-        )
-        return redirect("dashboard:dashboard_redirect")
-
-    subscription_id = request.POST.get("subscription_id")
-    phone_number = request.POST.get("phone_number", "").strip()
-
-    if not subscription_id:
-        messages.error(request, "Please select a subscription.")
-        return redirect("subscriptions:renewal")
-
-    if not phone_number:
-        messages.error(
-            request,
-            "Please enter the M-Pesa phone number."
-        )
-        return redirect("subscriptions:renewal")
-
-    subscription = get_object_or_404(
-        SchoolSubscription.objects.select_related("plan", "school"),
-        pk=subscription_id,
-        school=school,
-        status=SchoolSubscription.Status.PENDING,
-    )
-
-    # Check for an existing unresolved payment.
-    existing_payment = (
-        SubscriptionPayment.objects
-        .filter(
-            subscription=subscription,
-            status__in=[
-                SubscriptionPayment.Status.INITIATED,
-                SubscriptionPayment.Status.PENDING,
-            ],
-        )
-        .order_by("-created_at")
-        .first()
-    )
-
-    if existing_payment:
-        messages.warning(
-            request,
-            "A payment request already exists. "
-            "SmartHub will continue checking its status."
+    """
+    Plan is chosen by the user on the pricing page (plan_id POST field).
+    This is the ONLY place plan is chosen. Everything downstream
+    (subscription, payment, activation) is bound to this plan.
+    """
+    # --- 0. Validate callback config FIRST, before any DB writes ---
+    callback_base = getattr(settings, "MPESA_CALLBACK_BASE_URL", "").rstrip("/")
+    if not callback_base:
+        return JsonResponse(
+            {"error": "Payment service is not configured. Contact support."},
+            status=500,
         )
 
-        return redirect(
-            f"{reverse('subscriptions:renewal')}?payment_id={existing_payment.pk}"
-        )
+    # --- 1. Validate school ---
+    school = getattr(request.user, "school", None)
+    if school is None:
+        return JsonResponse({"error": "No school assigned."}, status=403)
 
-    amount = Decimal(str(subscription.plan.price_per_month))
+    # --- 2. Resolve plan ---
+    plan_id = request.POST.get("plan_id")
+    if not plan_id:
+        return JsonResponse({"error": "No plan selected."}, status=400)
+    try:
+        plan = SubscriptionPlan.objects.get(pk=plan_id, is_active=True)
+    except SubscriptionPlan.DoesNotExist:
+        return JsonResponse({"error": "Selected plan is not available."}, status=404)
 
-    if amount != amount.to_integral_value():
-        messages.error(
-            request,
-            "This plan's price must be a whole number of Kenyan shillings "
-            "for M-Pesa STK Push."
-        )
-        return redirect("subscriptions:renewal")
+    # --- 3. Normalize phone ---
+    phone = normalize_mpesa_phone(request.POST.get("phone_number"))
+    if not phone:
+        return JsonResponse({"error": "Invalid phone number."}, status=400)
 
-    if amount <= 0:
-        messages.error(
-            request,
-            "The subscription plan has an invalid payment amount."
-        )
-        return redirect("subscriptions:renewal")
+    # --- 4. Create PENDING subscription bound to THIS plan ---
+    subscription = create_pending_subscription(school=school, plan=plan)
 
-    # Create payment record before contacting Safaricom.
+    # --- 5. Create payment row BEFORE STK push ---
+    amount = Decimal(str(plan.price_per_month)).quantize(Decimal("0.01"))
     payment = SubscriptionPayment.objects.create(
         school=school,
         subscription=subscription,
-        phone_number=phone_number,
+        phone_number=phone,
         amount=amount,
         status=SubscriptionPayment.Status.INITIATED,
+        payment_reference=f"SUB-{subscription.pk}-{int(timezone.now().timestamp())}",
     )
 
+    # --- 6. Send STK push ---
+    callback_url = f"{callback_base}{reverse('subscriptions:mpesa_callback')}"
     try:
-
-        response = initiate_stk_push(
-            phone_number=phone_number,
+        stk = initiate_stk_push(
+            phone_number=phone,
             amount=amount,
-            account_reference=payment.payment_reference,
-            transaction_desc="SmartHub Subscription",
+            account_reference=str(payment.payment_reference)[:12],
+            description=f"Subscription {plan.name}"[:13],
+            callback_url=callback_url,
         )
-
-        payment.merchant_request_id = response.get(
-            "MerchantRequestID"
-        )
-
-        payment.checkout_request_id = response.get(
-            "CheckoutRequestID"
-        )
-
-        payment.result_code = response.get("ResponseCode")
-
-        payment.result_description = response.get(
-            "CustomerMessage",
-            response.get("ResponseDescription", "")
-        )
-
-        payment.raw_response = response
-        payment.status = SubscriptionPayment.Status.PENDING
-
-        payment.save(update_fields=[
-            "merchant_request_id",
-            "checkout_request_id",
-            "result_code",
-            "result_description",
-            "raw_response",
-            "status",
-            "updated_at",
-        ])
-
-        messages.success(
-            request,
-            "M-Pesa payment request sent. "
-            "Check your phone and enter your M-Pesa PIN."
-        )
-
     except MpesaError as error:
+        payment.status = SubscriptionPayment.Status.FAILED
+        payment.result_description = f"STK push failed: {error}"
+        payment.save(update_fields=["status", "result_description", "updated_at"])
+        # Cancel the orphaned pending subscription so the user isn't
+        # stuck on a "processing" page for a payment that never happened.
+        subscription.status = SchoolSubscription.Status.CANCELLED
+        subscription.save(update_fields=["status", "updated_at"])
+        return JsonResponse({"error": "Could not initiate payment."}, status=502)
 
-        # Keep the record unresolved because a timeout or
-        # communication error does not prove Safaricom rejected it.
-        payment.result_description = str(error)
+    payment.checkout_request_id = stk.get("CheckoutRequestID")
+    payment.merchant_request_id = stk.get("MerchantRequestID")
+    payment.status = SubscriptionPayment.Status.PENDING
+    payment.result_description = stk.get("CustomerMessage", "STK push sent.")
+    payment.save(update_fields=[
+        "checkout_request_id",
+        "merchant_request_id",
+        "status",
+        "result_description",
+        "updated_at",
+    ])
 
-        payment.save(update_fields=[
-            "result_description",
-            "updated_at",
-        ])
-
-        messages.error(
-            request,
-            "We could not confirm whether the M-Pesa request was submitted. "
-            "Please wait while its status is checked."
-        )
-
-    return redirect(
-        f"{reverse('subscriptions:renewal')}?payment_id={payment.pk}"
-    )
+    return JsonResponse({
+        "subscription_id": subscription.pk,
+        "payment_id": payment.pk,
+        "plan_id": plan.pk,
+        "checkout_request_id": payment.checkout_request_id,
+        "status": payment.status,
+    }, status=202)

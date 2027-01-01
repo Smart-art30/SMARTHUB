@@ -9,6 +9,8 @@ from .models import (
 
 from finance.models import SchoolPaymentMethod
 
+from django.contrib import admin
+from .models import SubscriptionPayment, SchoolSubscription
 
 # =====================================================
 # HELPERS
@@ -157,3 +159,18 @@ class SchoolSubscriptionAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+@admin.register(SubscriptionPayment)
+class SubscriptionPaymentAdmin(admin.ModelAdmin):
+    list_display = ("id", "school", "amount", "status", "mpesa_receipt_number", "created_at")
+    list_filter = ("status",)
+    actions = ["mark_as_failed"]
+
+    @admin.action(description="Mark selected payments as FAILED")
+    def mark_as_failed(self, request, queryset):
+        updated = queryset.update(
+            status=SubscriptionPayment.Status.FAILED,
+            result_description="Manually marked as failed via admin.",
+        )
+        self.message_user(request, f"Marked {updated} payments as failed.")
