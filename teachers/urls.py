@@ -13,8 +13,9 @@ urlpatterns = [
     path('<int:pk>/delete/', views.teacher_delete, name='teacher_delete'),
 
     # Teacher-subject assignments
+    
     path('assign/', views.assign_teacher_subjects, name='assign_teacher_subjects'),
-    path('assign-teacher/', views.assign_teacher_subjects, name='assign_teacher_subject'),
+    path('assign/<int:teacher_id>/', views.assign_teacher_subjects, name='assign_teacher_subjects'),
     path('assign/remove/<int:teacher_id>/<int:class_id>/', views.remove_teacher_subjects, name='remove_teacher_subjects'),
     path('assign/remove_all/<int:teacher_id>/<int:class_id>/', views.remove_teacher_subjects, name='remove_all_teacher_subjects'),
     path('assign/remove/<int:assignment_id>/', views.remove_single_assignment, name='remove_single_assignment'),
