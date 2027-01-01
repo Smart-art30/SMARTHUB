@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 {% load humanize %}
 
@@ -51,8 +52,9 @@
     display: inline-block;
     padding: 7px 13px;
     border-radius: 30px;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 750;
+    white-space: nowrap;
     background: #fff1d6;
     color: #9a6100;
 }
@@ -183,7 +185,8 @@
     flex-wrap: wrap;
     align-items: end;
     gap: 10px;
-    min-width: 280px;
+    min-width: 260px;
+    max-width: 360px;
 }
 
 .payment-form .phone-field {
@@ -200,6 +203,7 @@
 
 .payment-form input {
     width: 100%;
+    box-sizing: border-box;
     border: 1px solid var(--border-color, #d9dee8);
     background: var(--card-bg, #fff);
     color: var(--text-color, #172033);
@@ -215,6 +219,7 @@
     color: white;
     font-weight: 750;
     cursor: pointer;
+    white-space: nowrap;
 }
 
 .payment-btn:hover {
@@ -234,7 +239,7 @@
 .renewal-table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 750px;
+    min-width: 950px;
 }
 
 .renewal-table th,
@@ -249,6 +254,16 @@
 .renewal-table th {
     color: var(--secondary-text, #778197);
     font-weight: 750;
+    background: var(--card-bg, #fff);
+    white-space: nowrap;
+}
+
+.renewal-table td {
+    color: var(--text-color, #172033);
+}
+
+.renewal-table tbody tr:hover {
+    background: rgba(100, 116, 139, .04);
 }
 
 .renewal-notice {
@@ -261,6 +276,16 @@
     margin-top: 18px;
 }
 
+.payment-waiting {
+    border-left-color: #d97706;
+    background: rgba(245, 158, 11, .08);
+}
+
+.payment-success {
+    border-left-color: #16a34a;
+    background: rgba(22, 163, 74, .08);
+}
+
 .empty-state {
     text-align: center;
     padding: 25px;
@@ -269,8 +294,50 @@
 
 .payment-reference {
     font-size: 12px;
+    line-height: 1.6;
     overflow-wrap: anywhere;
     color: var(--secondary-text, #778197);
+}
+
+.payment-attempt {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-color, #e5e9f0);
+}
+
+.payment-attempt:last-child {
+    border-bottom: none;
+}
+
+.message-container {
+    margin-bottom: 20px;
+}
+
+.message-item {
+    padding: 13px 16px;
+    border-radius: 9px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.message-item.success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.message-item.error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.message-item.warning {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.message-item.info {
+    background: #dbeafe;
+    color: #1e40af;
 }
 
 @media(max-width: 600px) {
@@ -281,16 +348,31 @@
     .renewal-card {
         padding: 17px;
     }
+
+    .renewal-header h2 {
+        font-size: 21px;
+    }
+
+    .plan-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .payment-form {
+        min-width: 240px;
+    }
 }
 </style>
+
 
 <div class="renewal-page">
 
     <!-- PAGE HEADER -->
 
     <div class="renewal-header">
+
         <div>
             <h2>Subscription Renewal</h2>
+
             <div class="renewal-muted">
                 Manage your school's SmartHub subscription.
             </div>
@@ -298,11 +380,32 @@
 
         <div>
             <strong>{{ school.name }}</strong>
+
             <div class="renewal-muted">
                 School Code: {{ school.code }}
             </div>
         </div>
+
     </div>
+
+
+    <!-- DJANGO MESSAGES -->
+
+    {% if messages %}
+
+        <div class="message-container">
+
+            {% for message in messages %}
+
+                <div class="message-item {{ message.tags }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
 
 
     <!-- CURRENT SUBSCRIPTION -->
@@ -321,6 +424,7 @@
 
                 <div>
                     <div class="detail-label">Subscription Plan</div>
+
                     <div class="detail-value">
                         {{ active_subscription.plan.name }}
                     </div>
@@ -328,6 +432,7 @@
 
                 <div>
                     <div class="detail-label">Amount Paid</div>
+
                     <div class="detail-value">
                         KSh {{ active_subscription.amount_paid|floatformat:2|intcomma }}
                     </div>
@@ -335,6 +440,7 @@
 
                 <div>
                     <div class="detail-label">Start Date</div>
+
                     <div class="detail-value">
                         {{ active_subscription.starts_at|date:"d M Y" }}
                     </div>
@@ -342,11 +448,18 @@
 
                 <div>
                     <div class="detail-label">Expiry Date</div>
+
                     <div class="detail-value">
                         {{ active_subscription.expires_at|date:"d M Y" }}
                     </div>
                 </div>
 
+            </div>
+
+            <div class="renewal-notice payment-success">
+                Your current subscription remains active until
+                {{ active_subscription.expires_at|date:"d M Y" }}.
+                A pending renewal will not interrupt your current access.
             </div>
 
         {% else %}
@@ -357,7 +470,7 @@
 
             <p class="renewal-muted" style="margin-top:15px;">
                 Your school currently does not have an active subscription.
-                Select a plan below to request renewal.
+                Select a plan below to request a subscription.
             </p>
 
         {% endif %}
@@ -393,38 +506,52 @@
                         <label class="plan-card">
 
                             <div>
+
                                 <h4>{{ plan.name }}</h4>
 
                                 <div class="plan-price">
                                     KSh {{ plan.price_per_month|floatformat:2|intcomma }}
-                                    <small>/ {{ plan.duration_days }} days</small>
+
+                                    <small>
+                                        / {{ plan.duration_days }} days
+                                    </small>
                                 </div>
+
                             </div>
 
                             <div class="plan-features">
+
                                 <div>
-                                    <strong>{{ plan.max_students|intcomma }}</strong>
+                                    <strong>
+                                        {{ plan.max_students|intcomma }}
+                                    </strong>
                                     Maximum students
                                 </div>
 
                                 <div>
-                                    <strong>{{ plan.max_teachers|intcomma }}</strong>
+                                    <strong>
+                                        {{ plan.max_teachers|intcomma }}
+                                    </strong>
                                     Maximum teachers
                                 </div>
 
                                 <div>
                                     Duration: {{ plan.duration_days }} days
                                 </div>
+
                             </div>
 
                             <div class="plan-select">
+
                                 <input
                                     type="radio"
                                     name="plan_id"
                                     value="{{ plan.id }}"
                                     required
                                 >
+
                                 Select this plan
+
                             </div>
 
                         </label>
@@ -438,7 +565,7 @@
                     class="renewal-btn"
                     id="renewalSubmit"
                 >
-                    Create Renewal Request
+                    Create Subscription Request
                 </button>
 
             </form>
@@ -453,35 +580,45 @@
         {% endif %}
 
         <div class="renewal-notice">
+
             <strong>How payment works</strong><br>
-            First create your renewal request. It will appear in your
-            subscription history below. You can then request an M-Pesa
-            payment prompt using your preferred M-Pesa phone number.
-            Your subscription will only activate after verified payment.
+
+            1. Select your preferred subscription plan.<br>
+            2. Create a subscription request.<br>
+            3. Use the M-Pesa payment form in your subscription history.<br>
+            4. Your subscription activates after payment verification.
+
         </div>
 
     </div>
 
 
-    <!-- SUBSCRIPTION HISTORY AND PAYMENT -->
+    <!-- SUBSCRIPTION HISTORY AND PAYMENTS -->
 
     <div class="renewal-card">
 
         <h3>Subscription History & Payments</h3>
+
+        <p class="renewal-muted">
+            View your subscription requests, M-Pesa payment attempts
+            and transaction results.
+        </p>
 
         <div class="renewal-table-wrap">
 
             <table class="renewal-table">
 
                 <thead>
+
                     <tr>
                         <th>Plan</th>
                         <th>Amount</th>
                         <th>Duration</th>
                         <th>Expiry Date</th>
                         <th>Status</th>
-                        <th>Payment / Action</th>
+                        <th>Payment History / Action</th>
                     </tr>
+
                 </thead>
 
                 <tbody>
@@ -490,32 +627,64 @@
 
                         <tr>
 
+                            <!-- PLAN -->
+
                             <td>
+
                                 <strong>
                                     {{ subscription.plan.name }}
                                 </strong>
+
                                 <div class="payment-reference">
                                     Request #{{ subscription.pk }}
                                 </div>
+
                             </td>
 
+
+                            <!-- AMOUNT -->
+
                             <td>
+
                                 KSh {{ subscription.amount_paid|floatformat:2|intcomma }}
+
                                 {% if subscription.status == "pending" %}
+
                                     <div class="payment-reference">
                                         Plan price:
                                         KSh {{ subscription.plan.price_per_month|floatformat:2|intcomma }}
                                     </div>
+
                                 {% endif %}
+
                             </td>
+
+
+                            <!-- DURATION -->
 
                             <td>
                                 {{ subscription.plan.duration_days }} days
                             </td>
 
+
+                            <!-- EXPIRY -->
+
                             <td>
-                                {{ subscription.expires_at|date:"d M Y" }}
+
+                                {% if subscription.status == "pending" %}
+
+                                    Awaiting payment
+
+                                {% else %}
+
+                                    {{ subscription.expires_at|date:"d M Y" }}
+
+                                {% endif %}
+
                             </td>
+
+
+                            <!-- SUBSCRIPTION STATUS -->
 
                             <td>
 
@@ -553,14 +722,114 @@
 
                             </td>
 
+
+                            <!-- PAYMENT HISTORY AND ACTION -->
+
                             <td>
 
-                                {% if subscription.status == "pending" %}
+                                {% if subscription.payment_attempts %}
+
+                                    <strong style="font-size:12px;">
+                                        Payment attempts
+                                    </strong>
+
+                                    {% for payment in subscription.payment_attempts %}
+
+                                        <div class="payment-attempt">
+
+                                            <div class="payment-reference">
+                                                Attempt {{ forloop.revcounter }}
+                                                · {{ payment.created_at|date:"d M Y, H:i" }}
+                                            </div>
+
+                                            <div style="margin:5px 0;">
+
+                                                <strong>
+                                                    KSh {{ payment.amount|floatformat:2|intcomma }}
+                                                </strong>
+
+                                                {% if payment.status == "successful" %}
+
+                                                    <span class="subscription-status active">
+                                                        SUCCESSFUL
+                                                    </span>
+
+                                                {% elif payment.status == "failed" %}
+
+                                                    <span class="subscription-status failed">
+                                                        FAILED
+                                                    </span>
+
+                                                {% elif payment.status == "cancelled" %}
+
+                                                    <span class="subscription-status cancelled">
+                                                        CANCELLED
+                                                    </span>
+
+                                                {% elif payment.status == "pending" %}
+
+                                                    <span class="subscription-status pending">
+                                                        PROCESSING
+                                                    </span>
+
+                                                {% elif payment.status == "initiated" %}
+
+                                                    <span class="subscription-status initiated">
+                                                        INITIATED
+                                                    </span>
+
+                                                {% endif %}
+
+                                            </div>
+
+                                            {% if payment.mpesa_receipt_number %}
+
+                                                <div class="payment-reference">
+                                                    Receipt:
+                                                    {{ payment.mpesa_receipt_number }}
+                                                </div>
+
+                                            {% endif %}
+
+                                            {% if payment.result_description %}
+
+                                                <div class="payment-reference">
+                                                    {{ payment.result_description }}
+                                                </div>
+
+                                            {% endif %}
+
+                                            {% if payment.checkout_request_id %}
+
+                                                <div class="payment-reference">
+                                                    Checkout ID:
+                                                    {{ payment.checkout_request_id }}
+                                                </div>
+
+                                            {% endif %}
+
+                                        </div>
+
+                                    {% endfor %}
+
+                                {% else %}
+
+                                    <div class="payment-reference">
+                                        No payment attempts have been made.
+                                    </div>
+
+                                {% endif %}
+
+
+                                <!-- RETRY OR FIRST PAYMENT -->
+
+                                {% if subscription.can_retry_payment %}
 
                                     <form
                                         method="POST"
                                         action="{% url 'subscriptions:initiate_subscription_payment' %}"
                                         class="payment-form"
+                                        style="margin-top:12px;"
                                     >
 
                                         {% csrf_token %}
@@ -592,27 +861,81 @@
                                             type="submit"
                                             class="payment-btn"
                                         >
-                                            <span>Pay with M-Pesa</span>
+                                            Pay with M-Pesa
                                         </button>
 
                                     </form>
 
                                     <div class="payment-reference" style="margin-top:7px;">
-                                        A payment prompt will be sent to this phone.
+
+                                        {% if subscription.latest_payment %}
+                                            Previous attempt failed or was cancelled.
+                                            You may retry.
+                                        {% else %}
+                                            Start your first payment.
+                                        {% endif %}
+
                                     </div>
 
-                                {% elif subscription.payment_reference %}
+
+                                <!-- UNRESOLVED PAYMENT -->
+
+                                {% elif subscription.has_unresolved_payment %}
+
+                                    <div class="renewal-notice payment-waiting">
+
+                                        <strong>
+                                            Payment awaiting verification
+                                        </strong><br>
+
+                                        An M-Pesa transaction is still unresolved.
+                                        Please wait for confirmation before trying again.
+
+                                        Do not initiate another payment.
+
+                                    </div>
+
+
+                                <!-- SUCCESSFUL PAYMENT -->
+
+                                {% elif subscription.has_successful_payment %}
+
+                                    <div class="renewal-notice payment-success">
+
+                                        <strong>
+                                            Payment successfully verified.
+                                        </strong><br>
+
+                                        No further payment is required for this request.
+
+                                    </div>
+
+
+                                <!-- CANCELLED -->
+
+                                {% elif subscription.status == "cancelled" %}
 
                                     <div class="payment-reference">
-                                        M-Pesa Receipt:
-                                        {{ subscription.payment_reference }}
+                                        This subscription request was cancelled.
                                     </div>
+
+
+                                <!-- EXPIRED -->
+
+                                {% elif subscription.status == "expired" %}
+
+                                    <div class="payment-reference">
+                                        This subscription has expired.
+                                    </div>
+
+
+                                <!-- OTHER -->
 
                                 {% else %}
 
-                                    <span class="renewal-muted">
+                                    <div class="payment-reference">
                                         No payment action required.
-                                    </span>
+                                    </div>
 
                                 {% endif %}
 
@@ -623,9 +946,11 @@
                     {% empty %}
 
                         <tr>
+
                             <td colspan="6" class="empty-state">
                                 No subscription history available.
                             </td>
+
                         </tr>
 
                     {% endfor %}
@@ -651,11 +976,15 @@
         </p>
 
         <div class="renewal-notice">
+
             <strong>Security notice</strong><br>
+
             Never share your M-Pesa PIN with anyone. SmartHub will never
             ask you to disclose your PIN. Only approve an STK Push
             displayed on your own phone after checking the amount.
+
             Do not make manual payments to unverified personal numbers.
+
         </div>
 
     </div>
@@ -665,6 +994,8 @@
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+
+    // Subscription request form
 
     const renewalForm = document.getElementById("renewalForm");
     const renewalButton = document.getElementById("renewalSubmit");
@@ -690,24 +1021,35 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-    document.querySelectorAll(".payment-form").forEach(function(form) {
 
-        form.addEventListener("submit", function(event) {
+    // M-Pesa payment forms
+
+    document.querySelectorAll(".payment-form").forEach(function (form) {
+
+        form.addEventListener("submit", function (event) {
 
             const phone = form.querySelector(
                 'input[name="phone_number"]'
             );
 
-            if (!phone.value.trim()) {
+            if (!phone || !phone.value.trim()) {
+
                 event.preventDefault();
+
                 alert("Please enter your M-Pesa phone number.");
+
                 return;
             }
 
             const button = form.querySelector("button");
 
-            button.disabled = true;
-            button.textContent = "Sending STK Push...";
+            if (button) {
+
+                button.disabled = true;
+
+                button.textContent = "Sending STK Push...";
+
+            }
 
         });
 
