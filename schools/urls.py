@@ -1,7 +1,7 @@
 from django.urls import path
 from . import views
 from . import subscription_views
-
+from . import mpesa_views
 app_name = 'schools'
 
 urlpatterns = [
@@ -15,5 +15,10 @@ urlpatterns = [
     path('superadmin/<int:school_id>/', views.superadmin_school_detail, name='superadmin_school_detail'),
     path('superadmin/<int:school_id>/edit/', views.superadmin_school_edit, name='superadmin_school_edit'),
     path("payment/initiate/", subscription_views.initiate_subscription_payment, name="initiate_subscription_payment"),
+    path(
+    "mpesa/callback/",
+    mpesa_views.mpesa_stk_callback,
+    name="mpesa_stk_callback",
+),
    
 ]

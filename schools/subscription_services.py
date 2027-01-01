@@ -1,11 +1,13 @@
 from decimal import Decimal, InvalidOperation
 from datetime import timedelta
-
+from datetime import timedelta
+from django.utils import timezone
+from django.db import transaction
 from django.db import transaction
 from django.utils import timezone
 from django.core.exceptions import ValidationError
 
-from schools.models import School, SubscriptionPlan, SchoolSubscription
+from schools.models import School,SubscriptionPlan,SchoolSubscription,SubscriptionPayment
 
 
 # ============================================================
@@ -154,15 +156,60 @@ def activate_subscription_after_verified_payment(
 # CANCEL PENDING SUBSCRIPTION
 # ============================================================
 
+# ============================================================
+# CANCEL PENDING SUBSCRIPTION SAFELY
+# ============================================================
+
 @transaction.atomic
 def cancel_pending_subscription(subscription_id):
-    """Cancel a pending subscription on abandonment or failed payment."""
+    """
+    Cancel a pending subscription only when there is no successful
+    or unresolved M-Pesa payment associated with it.
+
+    Payment history is preserved.
+    """
+
+    # Lock payment records first, matching the callback's lock order.
+    payments = list(
+        SubscriptionPayment.objects
+        .select_for_update()
+        .filter(subscription_id=subscription_id)
+        .order_by("pk")
+    )
+
+    # Lock the subscription.
     subscription = _lock_subscription(subscription_id)
+
     if subscription.status != SchoolSubscription.Status.PENDING:
-        raise SubscriptionError("Only pending subscriptions can be cancelled.")
+        raise SubscriptionError(
+            "Only pending subscriptions can be cancelled."
+        )
+
+    # Never cancel a subscription with a successful payment.
+    if any(
+        payment.status == SubscriptionPayment.Status.SUCCESSFUL
+        for payment in payments
+    ):
+        raise SubscriptionError(
+            "This subscription has a successful payment. "
+            "It cannot be cancelled."
+        )
+
+    # Do not cancel while M-Pesa is still processing a payment.
+    unresolved_statuses = {
+        SubscriptionPayment.Status.INITIATED,
+        SubscriptionPayment.Status.PENDING,
+    }
+
+    if any(payment.status in unresolved_statuses for payment in payments):
+        raise SubscriptionError(
+            "This subscription has an unresolved M-Pesa payment. "
+            "Verify the transaction before cancelling it."
+        )
 
     subscription.status = SchoolSubscription.Status.CANCELLED
     subscription.save(update_fields=["status", "updated_at"])
+
     return subscription
 
 
@@ -219,3 +266,37 @@ def get_school_subscription_status(school):
         "expires_at": subscription.expires_at,
         "days_remaining": days_remaining,
     }
+
+
+def expire_old_pending_subscriptions():
+    """
+    Automatically cancel pending subscription requests
+    after 10 minutes.
+
+    Requests with unresolved or successful M-Pesa payments
+    are protected.
+    """
+
+    cutoff_time = timezone.now() - timedelta(minutes=10)
+
+    expired_subscriptions = (
+        SchoolSubscription.objects
+        .filter(
+            status=SchoolSubscription.Status.PENDING,
+            created_at__lte=cutoff_time,
+        )
+        .values_list("id", flat=True)
+    )
+
+    cancelled_count = 0
+    skipped_count = 0
+
+    for subscription_id in expired_subscriptions:
+        try:
+            cancel_pending_subscription(subscription_id)
+            cancelled_count += 1
+
+        except SubscriptionError:
+            skipped_count += 1
+
+    return cancelled_count, skipped_count

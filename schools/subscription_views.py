@@ -1,7 +1,7 @@
 
 from functools import wraps
 from decimal import Decimal
-
+from django.db.models import Prefetch
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
@@ -10,9 +10,9 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
-
+from django.views.decorators.http import require_GET, require_POST
 from accounts.decorators import get_user_school
-
+from django.urls import reverse
 from .models import (
     School,
     SubscriptionPlan,
@@ -323,12 +323,12 @@ def create_school_subscription(request, school_id=None):
 # SCHOOL ADMIN SUBSCRIPTION RENEWAL
 # =====================================================
 
+
 @login_required
 def subscription_renewal(request):
 
     user = request.user
 
-    # Only School Admins can use this renewal page.
     if user.role != "schooladmin":
         return redirect("dashboard:dashboard_redirect")
 
@@ -343,20 +343,64 @@ def subscription_renewal(request):
 
     now = timezone.now()
 
-    # Current active subscription
-    active_subscription = SchoolSubscription.objects.filter(
-        school=school,
-        status=SchoolSubscription.Status.ACTIVE,
-        starts_at__lte=now,
-        expires_at__gt=now,
-    ).select_related("plan").order_by("-expires_at").first()
+    active_subscription = (
+        SchoolSubscription.objects.filter(
+            school=school,
+            status=SchoolSubscription.Status.ACTIVE,
+            starts_at__lte=now,
+            expires_at__gt=now,
+        )
+        .select_related("plan")
+        .order_by("-expires_at")
+        .first()
+    )
 
-    # All subscription history
-    subscriptions = SchoolSubscription.objects.filter(
-        school=school
-    ).select_related("plan").order_by("-created_at")
+    payment_queryset = SubscriptionPayment.objects.order_by(
+        "-created_at", "-pk"
+    )
 
-    # Available plans
+    subscriptions = list(
+        SchoolSubscription.objects.filter(school=school)
+        .select_related("plan")
+        .prefetch_related(
+            Prefetch(
+                "payments",
+                queryset=payment_queryset,
+                to_attr="payment_attempts",
+            )
+        )
+        .order_by("-created_at")
+    )
+
+    unresolved_statuses = {
+        SubscriptionPayment.Status.INITIATED,
+        SubscriptionPayment.Status.PENDING,
+    }
+
+    for subscription in subscriptions:
+
+        attempts = subscription.payment_attempts
+
+        subscription.latest_payment = (
+            attempts[0] if attempts else None
+        )
+
+        subscription.has_unresolved_payment = any(
+            payment.status in unresolved_statuses
+            for payment in attempts
+        )
+
+        subscription.has_successful_payment = any(
+            payment.status == SubscriptionPayment.Status.SUCCESSFUL
+            for payment in attempts
+        )
+
+        subscription.can_retry_payment = (
+            subscription.status == SchoolSubscription.Status.PENDING
+            and not subscription.has_unresolved_payment
+            and not subscription.has_successful_payment
+        )
+
     plans = SubscriptionPlan.objects.filter(
         is_active=True
     ).order_by("price_per_month")
@@ -375,6 +419,51 @@ def subscription_renewal(request):
         context,
     )
 
+
+
+# =====================================================
+# SCHOOL ADMIN: CHECK M-PESA PAYMENT STATUS
+# =====================================================
+
+@login_required
+@require_GET
+def check_subscription_payment_status(request, payment_id):
+
+    if request.user.role != "schooladmin":
+        return JsonResponse(
+            {"error": "Unauthorised access."},
+            status=403,
+        )
+
+    school = get_user_school(request.user)
+
+    if not school:
+        return JsonResponse(
+            {"error": "School not found."},
+            status=403,
+        )
+
+    payment = get_object_or_404(
+        SubscriptionPayment.objects.select_related("subscription"),
+        pk=payment_id,
+        school=school,
+    )
+
+    subscription = payment.subscription
+
+    is_active = (
+        subscription.status == SchoolSubscription.Status.ACTIVE
+        and subscription.starts_at <= timezone.now()
+        and subscription.expires_at > timezone.now()
+    )
+
+    return JsonResponse({
+        "payment_status": payment.status,
+        "subscription_status": subscription.status,
+        "active": is_active,
+        "receipt": payment.mpesa_receipt_number or "",
+        "result_description": payment.result_description or "",
+    })
 
 # =====================================================
 # SUBSCRIPTION EXPIRED / RESTRICTED PAGE
@@ -534,27 +623,33 @@ def initiate_subscription_payment(request):
         status=SchoolSubscription.Status.PENDING,
     )
 
-    # Prevent another payment request while an earlier one
-    # is still awaiting a callback or reconciliation.
-    existing_payment = SubscriptionPayment.objects.filter(
-        subscription=subscription,
-        status__in=[
-            SubscriptionPayment.Status.INITIATED,
-            SubscriptionPayment.Status.PENDING,
-        ],
-    ).first()
+    # Check for an existing unresolved payment.
+    existing_payment = (
+        SubscriptionPayment.objects
+        .filter(
+            subscription=subscription,
+            status__in=[
+                SubscriptionPayment.Status.INITIATED,
+                SubscriptionPayment.Status.PENDING,
+            ],
+        )
+        .order_by("-created_at")
+        .first()
+    )
 
     if existing_payment:
         messages.warning(
             request,
-            "A payment request already exists for this subscription. "
-            "Please check your phone or wait for payment confirmation."
+            "A payment request already exists. "
+            "SmartHub will continue checking its status."
         )
-        return redirect("subscriptions:renewal")
+
+        return redirect(
+            f"{reverse('subscriptions:renewal')}?payment_id={existing_payment.pk}"
+        )
 
     amount = Decimal(str(subscription.plan.price_per_month))
 
-    # M-Pesa STK Push accepts whole shillings.
     if amount != amount.to_integral_value():
         messages.error(
             request,
@@ -570,7 +665,7 @@ def initiate_subscription_payment(request):
         )
         return redirect("subscriptions:renewal")
 
-    # Create the payment record before contacting Safaricom.
+    # Create payment record before contacting Safaricom.
     payment = SubscriptionPayment.objects.create(
         school=school,
         subscription=subscription,
@@ -580,6 +675,7 @@ def initiate_subscription_payment(request):
     )
 
     try:
+
         response = initiate_stk_push(
             phone_number=phone_number,
             amount=amount,
@@ -590,14 +686,18 @@ def initiate_subscription_payment(request):
         payment.merchant_request_id = response.get(
             "MerchantRequestID"
         )
+
         payment.checkout_request_id = response.get(
             "CheckoutRequestID"
         )
+
         payment.result_code = response.get("ResponseCode")
+
         payment.result_description = response.get(
             "CustomerMessage",
             response.get("ResponseDescription", "")
         )
+
         payment.raw_response = response
         payment.status = SubscriptionPayment.Status.PENDING
 
@@ -614,15 +714,15 @@ def initiate_subscription_payment(request):
         messages.success(
             request,
             "M-Pesa payment request sent. "
-            "Check the phone you entered and enter your M-Pesa PIN "
-            "to complete payment."
+            "Check your phone and enter your M-Pesa PIN."
         )
 
     except MpesaError as error:
 
-        # Keep the record for investigation. A network timeout can
-        # occur even when Safaricom has received the request.
+        # Keep the record unresolved because a timeout or
+        # communication error does not prove Safaricom rejected it.
         payment.result_description = str(error)
+
         payment.save(update_fields=[
             "result_description",
             "updated_at",
@@ -630,9 +730,10 @@ def initiate_subscription_payment(request):
 
         messages.error(
             request,
-            "We could not confirm that the M-Pesa request was submitted. "
-            "Please do not retry immediately. Check the payment status "
-            "or contact the administrator."
+            "We could not confirm whether the M-Pesa request was submitted. "
+            "Please wait while its status is checked."
         )
 
-    return redirect("subscriptions:renewal")
+    return redirect(
+        f"{reverse('subscriptions:renewal')}?payment_id={payment.pk}"
+    )

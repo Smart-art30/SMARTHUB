@@ -6,712 +6,915 @@
 {% block content %}
 
 <style>
-.renewal-page {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 25px 18px 50px;
-    color: var(--text-color, #172033);
-}
+  /* ---------- Design Tokens ---------- */
+  .renewal-page {
+    --bg: #f6f8fc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #dbeafe;
+    --success: #16a34a;
+    --success-soft: #dcfce7;
+    --success-text: #166534;
+    --warning: #d97706;
+    --warning-soft: #fef3c7;
+    --warning-text: #92400e;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --danger-text: #991b1b;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, .05);
+    --shadow-md: 0 4px 14px rgba(15, 23, 42, .06);
+    --shadow-lg: 0 12px 32px rgba(15, 23, 42, .08);
+    --transition: .2s cubic-bezier(.4, 0, .2, 1);
 
-.renewal-header {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 32px 20px 64px;
+    color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .renewal-page *,
+  .renewal-page *::before,
+  .renewal-page *::after {
+    box-sizing: border-box;
+  }
+
+  /* ---------- Header ---------- */
+  .page-header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    gap: 20px;
+    align-items: flex-start;
+    gap: 24px;
     flex-wrap: wrap;
-    margin-bottom: 25px;
-}
+    margin-bottom: 32px;
+  }
 
-.renewal-header h2 {
+  .page-header h1 {
+    font-size: 28px;
     font-weight: 800;
-    margin: 0 0 7px;
-}
+    letter-spacing: -.02em;
+    margin: 0 0 6px;
+  }
 
-.renewal-muted {
-    color: var(--secondary-text, #778197);
+  .page-header .subtitle {
+    color: var(--text-muted);
     font-size: 14px;
-}
+    margin: 0;
+  }
 
-.renewal-card {
-    background: var(--card-bg, #fff);
-    border: 1px solid var(--border-color, #e5e9f0);
-    border-radius: 16px;
-    padding: 24px;
-    margin-bottom: 22px;
-    box-shadow: 0 5px 20px rgba(20, 35, 60, .04);
-}
+  .school-badge {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 18px;
+    text-align: right;
+    box-shadow: var(--shadow-sm);
+  }
 
-.renewal-card h3 {
-    font-size: 19px;
-    font-weight: 750;
-    margin: 0 0 18px;
-}
+  .school-badge .school-name {
+    font-weight: 700;
+    font-size: 15px;
+  }
 
-.subscription-status {
-    display: inline-block;
-    padding: 7px 13px;
-    border-radius: 30px;
+  .school-badge .school-code {
+    color: var(--text-muted);
     font-size: 12px;
+    margin-top: 2px;
+  }
+
+  /* ---------- Cards ---------- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow var(--transition);
+  }
+
+  .card:hover {
+    box-shadow: var(--shadow-md);
+  }
+
+  .card-title {
+    font-size: 18px;
     font-weight: 750;
-    background: #fff1d6;
-    color: #9a6100;
-}
+    letter-spacing: -.01em;
+    margin: 0 0 4px;
+  }
 
-.subscription-status.active {
-    background: #dcfce7;
-    color: #166534;
-}
+  .card-subtitle {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin: 0 0 20px;
+  }
 
-.subscription-status.expired,
-.subscription-status.failed,
-.subscription-status.cancelled {
-    background: #fee2e2;
-    color: #991b1b;
-}
+  /* ---------- Badges ---------- */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    line-height: 1.4;
+  }
 
-.subscription-status.pending,
-.subscription-status.initiated {
-    background: #dbeafe;
-    color: #1e40af;
-}
+  .badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
 
-.renewal-details {
+  .badge-active { background: var(--success-soft); color: var(--success-text); }
+  .badge-pending { background: var(--primary-soft); color: #1e40af; }
+  .badge-expired,
+  .badge-failed,
+  .badge-cancelled { background: var(--danger-soft); color: var(--danger-text); }
+  .badge-initiated { background: #e0e7ff; color: #3730a3; }
+  .badge-warning { background: var(--warning-soft); color: var(--warning-text); }
+
+  /* ---------- Details Grid ---------- */
+  .details-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 20px;
-}
+    margin-top: 20px;
+  }
 
-.detail-label {
-    color: var(--secondary-text, #778197);
-    font-size: 12px;
-    margin-bottom: 6px;
-}
+  .detail-label {
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin-bottom: 5px;
+  }
 
-.detail-value {
+  .detail-value {
     font-size: 16px;
     font-weight: 750;
     overflow-wrap: anywhere;
-}
+  }
 
-.plan-grid {
+  /* ---------- Plan Grid ---------- */
+  .plan-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     gap: 18px;
-}
+    margin-bottom: 8px;
+  }
 
-.plan-card {
-    border: 1px solid var(--border-color, #e5e9f0);
-    border-radius: 14px;
-    padding: 20px;
-    background: var(--card-bg, #fff);
+  .plan-card {
+    position: relative;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 22px;
+    background: var(--surface);
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    transition: .2s ease;
-}
+    gap: 14px;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
 
-.plan-card:hover {
-    border-color: #2563eb;
+  .plan-card:hover {
+    border-color: var(--primary);
     transform: translateY(-3px);
-    box-shadow: 0 8px 22px rgba(37, 99, 235, .08);
-}
+    box-shadow: var(--shadow-lg);
+  }
 
-.plan-card input {
-    width: 17px;
-    height: 17px;
-    accent-color: #2563eb;
-}
+  .plan-card:has(input:checked) {
+    border-color: var(--primary);
+    background: #f8faff;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, .1);
+  }
 
-.plan-card h4 {
-    margin: 0;
-    font-size: 19px;
+  .plan-card h4 {
+    font-size: 18px;
     font-weight: 800;
-}
+    letter-spacing: -.01em;
+    margin: 0;
+  }
 
-.plan-price {
-    font-size: 27px;
+  .plan-price {
+    font-size: 28px;
     font-weight: 850;
-    color: #2563eb;
-}
+    color: var(--primary);
+    letter-spacing: -.02em;
+  }
 
-.plan-price small {
+  .plan-price small {
     font-size: 12px;
-    color: var(--secondary-text, #778197);
+    color: var(--text-muted);
     font-weight: 500;
-}
+    letter-spacing: 0;
+  }
 
-.plan-features {
+  .plan-features {
     font-size: 13px;
     line-height: 1.9;
-    color: var(--secondary-text, #778197);
-}
+    color: var(--text-muted);
+  }
 
-.plan-select {
+  .plan-features strong {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  .plan-select {
     display: flex;
     align-items: center;
     gap: 9px;
     font-size: 13px;
     font-weight: 700;
     margin-top: auto;
-    cursor: pointer;
-}
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
 
-.renewal-btn {
-    display: inline-block;
-    width: 100%;
+  .plan-select input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     border: none;
-    border-radius: 10px;
-    padding: 14px 20px;
-    background: #2563eb;
-    color: white;
-    font-weight: 750;
+    border-radius: var(--radius-sm);
+    padding: 13px 22px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
     cursor: pointer;
-    margin-top: 20px;
-}
+    transition: all var(--transition);
+    white-space: nowrap;
+  }
 
-.renewal-btn:hover {
-    background: #1d4ed8;
-}
-
-.renewal-btn:disabled {
+  .btn:disabled {
     opacity: .5;
     cursor: not-allowed;
-}
+  }
 
-.payment-form {
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+    box-shadow: 0 4px 14px rgba(37, 99, 235, .35);
+  }
+
+  .btn-success {
+    background: var(--success);
+    color: #fff;
+    padding: 12px 18px;
+  }
+
+  .btn-success:hover:not(:disabled) {
+    background: #15803d;
+    box-shadow: 0 4px 14px rgba(22, 163, 74, .35);
+  }
+
+  .btn-block {
+    width: 100%;
+    margin-top: 20px;
+    padding: 15px 22px;
+    font-size: 15px;
+  }
+
+  /* ---------- Payment Form ---------- */
+  .payment-form {
     display: flex;
     flex-wrap: wrap;
-    align-items: end;
+    align-items: flex-end;
     gap: 10px;
-    min-width: 280px;
-}
+    margin-top: 14px;
+    padding: 14px;
+    background: var(--surface-2);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+  }
 
-.payment-form .phone-field {
+  .payment-form .phone-field {
     flex: 1;
-    min-width: 190px;
-}
+    min-width: 180px;
+  }
 
-.payment-form label {
+  .payment-form label {
     display: block;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
-    margin-bottom: 6px;
-}
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
 
-.payment-form input {
+  .payment-form input {
     width: 100%;
-    border: 1px solid var(--border-color, #d9dee8);
-    background: var(--card-bg, #fff);
-    color: var(--text-color, #172033);
-    border-radius: 9px;
-    padding: 12px;
-}
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: var(--radius-sm);
+    padding: 11px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
 
-.payment-btn {
-    border: none;
-    border-radius: 9px;
-    padding: 12px 17px;
-    background: #15803d;
-    color: white;
-    font-weight: 750;
-    cursor: pointer;
-}
+  .payment-form input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+  }
 
-.payment-btn:hover {
-    background: #166534;
-}
-
-.payment-btn:disabled {
-    opacity: .5;
-    cursor: not-allowed;
-}
-
-.renewal-table-wrap {
+  /* ---------- Table ---------- */
+  .table-wrap {
     width: 100%;
     overflow-x: auto;
-}
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    margin-top: 16px;
+  }
 
-.renewal-table {
+  .table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 750px;
-}
+    min-width: 960px;
+  }
 
-.renewal-table th,
-.renewal-table td {
-    padding: 14px 12px;
-    border-bottom: 1px solid var(--border-color, #e5e9f0);
+  .table th,
+  .table td {
+    padding: 15px 14px;
     text-align: left;
     font-size: 13px;
     vertical-align: middle;
-}
+    border-bottom: 1px solid var(--border);
+  }
 
-.renewal-table th {
-    color: var(--secondary-text, #778197);
+  .table th {
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    background: var(--surface-2);
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+  }
+
+  .table tbody tr {
+    transition: background var(--transition);
+  }
+
+  .table tbody tr:hover {
+    background: var(--surface-2);
+  }
+
+  .table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* ---------- Payment Attempts ---------- */
+  .payment-attempt {
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .payment-attempt:last-child {
+    border-bottom: none;
+  }
+
+  .payment-meta {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .payment-amount {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 6px 0;
+    font-size: 13px;
+  }
+
+  .payment-amount strong {
     font-weight: 750;
-}
+  }
 
-.renewal-notice {
-    border-left: 4px solid #2563eb;
-    background: rgba(37, 99, 235, .07);
-    padding: 15px;
-    border-radius: 8px;
+  /* ---------- Notices ---------- */
+  .notice {
+    border-left: 4px solid var(--primary);
+    background: rgba(37, 99, 235, .06);
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
     font-size: 13px;
     line-height: 1.7;
     margin-top: 18px;
-}
+  }
 
-.empty-state {
+  .notice strong {
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .notice-warning {
+    border-left-color: var(--warning);
+    background: rgba(217, 119, 6, .07);
+  }
+
+  .notice-success {
+    border-left-color: var(--success);
+    background: rgba(22, 163, 74, .07);
+  }
+
+  /* ---------- Messages ---------- */
+  .messages {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .message {
+    padding: 14px 18px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .message::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .message.success { background: var(--success-soft); color: var(--success-text); }
+  .message.success::before { background: var(--success); }
+
+  .message.error { background: var(--danger-soft); color: var(--danger-text); }
+  .message.error::before { background: var(--danger); }
+
+  .message.warning { background: var(--warning-soft); color: var(--warning-text); }
+  .message.warning::before { background: var(--warning); }
+
+  .message.info { background: var(--primary-soft); color: #1e40af; }
+  .message.info::before { background: var(--primary); }
+
+  /* ---------- Empty State ---------- */
+  .empty-state {
     text-align: center;
-    padding: 25px;
-    color: var(--secondary-text, #778197);
-}
+    padding: 32px 20px;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
 
-.payment-reference {
-    font-size: 12px;
-    overflow-wrap: anywhere;
-    color: var(--secondary-text, #778197);
-}
+  /* ---------- Responsive ---------- */
+  @media (max-width: 640px) {
+    .renewal-page { padding: 20px 14px 48px; }
 
-@media(max-width: 600px) {
+    .page-header h1 { font-size: 22px; }
+
+    .school-badge { text-align: left; width: 100%; }
+
+    .card { padding: 20px; }
+
+    .plan-grid { grid-template-columns: 1fr; }
+
+    .payment-form { flex-direction: column; align-items: stretch; }
+
+    .payment-form .phone-field { min-width: 0; }
+
+    .btn-block { padding: 14px; }
+  }
+
+  /* ---------- Dark Mode Support ---------- */
+  @media (prefers-color-scheme: dark) {
     .renewal-page {
-        padding: 15px 10px 35px;
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1a2540;
+      --border: #27324d;
+      --text: #e6edf7;
+      --text-muted: #8a9bb8;
+      --primary-soft: #1e3a8a;
+      --success-soft: #14532d;
+      --danger-soft: #7f1d1d;
+      --warning-soft: #78350f;
     }
 
-    .renewal-card {
-        padding: 17px;
+    .plan-card:has(input:checked) { background: #17254a; }
+
+    .notice { background: rgba(37, 99, 235, .15); }
+    .notice-warning { background: rgba(217, 119, 6, .15); }
+    .notice-success { background: rgba(22, 163, 74, .15); }
+  }
+
+  /* ---------- Reduced Motion ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    .renewal-page *,
+    .renewal-page *::before,
+    .renewal-page *::after {
+      transition-duration: .01ms !important;
+      animation-duration: .01ms !important;
     }
-}
+  }
 </style>
+
 
 <div class="renewal-page">
 
-    <!-- PAGE HEADER -->
+  <!-- ===== HEADER ===== -->
+  <header class="page-header">
+    <div>
+      <h1>Subscription Renewal</h1>
+      <p class="subtitle">Manage your school's SmartHub subscription.</p>
+    </div>
+    <div class="school-badge">
+      <div class="school-name">{{ school.name }}</div>
+      <div class="school-code">School Code: {{ school.code }}</div>
+    </div>
+  </header>
 
-    <div class="renewal-header">
+  <!-- ===== DJANGO MESSAGES ===== -->
+  {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+        <div class="message {{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- ===== CURRENT SUBSCRIPTION ===== -->
+  <section class="card">
+    <h2 class="card-title">Current Subscription</h2>
+
+    {% if active_subscription %}
+      <span class="badge badge-active">Active</span>
+
+      <div class="details-grid">
         <div>
-            <h2>Subscription Renewal</h2>
-            <div class="renewal-muted">
-                Manage your school's SmartHub subscription.
-            </div>
+          <div class="detail-label">Subscription Plan</div>
+          <div class="detail-value">{{ active_subscription.plan.name }}</div>
         </div>
-
         <div>
-            <strong>{{ school.name }}</strong>
-            <div class="renewal-muted">
-                School Code: {{ school.code }}
-            </div>
+          <div class="detail-label">Amount Paid</div>
+          <div class="detail-value">KSh {{ active_subscription.amount_paid|floatformat:2|intcomma }}</div>
         </div>
-    </div>
+        <div>
+          <div class="detail-label">Start Date</div>
+          <div class="detail-value">{{ active_subscription.starts_at|date:"d M Y" }}</div>
+        </div>
+        <div>
+          <div class="detail-label">Expiry Date</div>
+          <div class="detail-value">{{ active_subscription.expires_at|date:"d M Y" }}</div>
+        </div>
+      </div>
 
+      <div class="notice notice-success">
+        <strong>Your subscription is active</strong>
+        Your current subscription remains active until
+        {{ active_subscription.expires_at|date:"d M Y" }}.
+        A pending renewal will not interrupt your current access.
+      </div>
+    {% else %}
+      <span class="badge badge-expired">No Active Subscription</span>
+      <p class="subtitle" style="margin-top:14px; margin-bottom:0;">
+        Your school currently does not have an active subscription.
+        Select a plan below to request a subscription.
+      </p>
+    {% endif %}
+  </section>
 
-    <!-- CURRENT SUBSCRIPTION -->
+  <!-- ===== AVAILABLE PLANS ===== -->
+  <section class="card">
+    <h2 class="card-title">Available Subscription Plans</h2>
+    <p class="card-subtitle">
+      Choose the subscription package that best suits your school.
+      The displayed amount covers the entire selected duration.
+    </p>
 
-    <div class="renewal-card">
+    {% if plans %}
+      <form method="POST" action="{% url 'subscriptions:request_subscription_renewal' %}" id="renewalForm">
+        {% csrf_token %}
 
-        <h3>Current Subscription</h3>
-
-        {% if active_subscription %}
-
-            <span class="subscription-status active">
-                ACTIVE
-            </span>
-
-            <div class="renewal-details" style="margin-top:22px;">
-
-                <div>
-                    <div class="detail-label">Subscription Plan</div>
-                    <div class="detail-value">
-                        {{ active_subscription.plan.name }}
-                    </div>
+        <div class="plan-grid">
+          {% for plan in plans %}
+            <label class="plan-card">
+              <div>
+                <h4>{{ plan.name }}</h4>
+                <div class="plan-price">
+                  KSh {{ plan.price_per_month|floatformat:2|intcomma }}
+                  <small>/ {{ plan.duration_days }} days</small>
                 </div>
+              </div>
 
-                <div>
-                    <div class="detail-label">Amount Paid</div>
-                    <div class="detail-value">
-                        KSh {{ active_subscription.amount_paid|floatformat:2|intcomma }}
-                    </div>
-                </div>
+              <div class="plan-features">
+                <div><strong>{{ plan.max_students|intcomma }}</strong> Maximum students</div>
+                <div><strong>{{ plan.max_teachers|intcomma }}</strong> Maximum teachers</div>
+                <div>Duration: {{ plan.duration_days }} days</div>
+              </div>
 
-                <div>
-                    <div class="detail-label">Start Date</div>
-                    <div class="detail-value">
-                        {{ active_subscription.starts_at|date:"d M Y" }}
-                    </div>
-                </div>
-
-                <div>
-                    <div class="detail-label">Expiry Date</div>
-                    <div class="detail-value">
-                        {{ active_subscription.expires_at|date:"d M Y" }}
-                    </div>
-                </div>
-
-            </div>
-
-        {% else %}
-
-            <span class="subscription-status expired">
-                NO ACTIVE SUBSCRIPTION
-            </span>
-
-            <p class="renewal-muted" style="margin-top:15px;">
-                Your school currently does not have an active subscription.
-                Select a plan below to request renewal.
-            </p>
-
-        {% endif %}
-
-    </div>
-
-
-    <!-- AVAILABLE PLANS -->
-
-    <div class="renewal-card">
-
-        <h3>Available Subscription Plans</h3>
-
-        <p class="renewal-muted">
-            Choose the subscription package that best suits your school.
-            The displayed amount covers the entire selected duration.
-        </p>
-
-        {% if plans %}
-
-            <form
-                method="POST"
-                action="{% url 'subscriptions:request_subscription_renewal' %}"
-                id="renewalForm"
-            >
-
-                {% csrf_token %}
-
-                <div class="plan-grid">
-
-                    {% for plan in plans %}
-
-                        <label class="plan-card">
-
-                            <div>
-                                <h4>{{ plan.name }}</h4>
-
-                                <div class="plan-price">
-                                    KSh {{ plan.price_per_month|floatformat:2|intcomma }}
-                                    <small>/ {{ plan.duration_days }} days</small>
-                                </div>
-                            </div>
-
-                            <div class="plan-features">
-                                <div>
-                                    <strong>{{ plan.max_students|intcomma }}</strong>
-                                    Maximum students
-                                </div>
-
-                                <div>
-                                    <strong>{{ plan.max_teachers|intcomma }}</strong>
-                                    Maximum teachers
-                                </div>
-
-                                <div>
-                                    Duration: {{ plan.duration_days }} days
-                                </div>
-                            </div>
-
-                            <div class="plan-select">
-                                <input
-                                    type="radio"
-                                    name="plan_id"
-                                    value="{{ plan.id }}"
-                                    required
-                                >
-                                Select this plan
-                            </div>
-
-                        </label>
-
-                    {% endfor %}
-
-                </div>
-
-                <button
-                    type="submit"
-                    class="renewal-btn"
-                    id="renewalSubmit"
-                >
-                    Create Renewal Request
-                </button>
-
-            </form>
-
-        {% else %}
-
-            <div class="empty-state">
-                No active subscription plans are currently available.
-                Please contact your SmartHub administrator.
-            </div>
-
-        {% endif %}
-
-        <div class="renewal-notice">
-            <strong>How payment works</strong><br>
-            First create your renewal request. It will appear in your
-            subscription history below. You can then request an M-Pesa
-            payment prompt using your preferred M-Pesa phone number.
-            Your subscription will only activate after verified payment.
+              <div class="plan-select">
+                <input type="radio" name="plan_id" value="{{ plan.id }}" required>
+                Select this plan
+              </div>
+            </label>
+          {% endfor %}
         </div>
 
+        <button type="submit" class="btn btn-primary btn-block" id="renewalSubmit">
+          Create Subscription Request
+        </button>
+      </form>
+    {% else %}
+      <div class="empty-state">
+        No active subscription plans are currently available.
+        Please contact your SmartHub administrator.
+      </div>
+    {% endif %}
+
+    <div class="notice">
+      <strong>How payment works</strong>
+      1. Select your preferred subscription plan.<br>
+      2. Create a subscription request.<br>
+      3. Use the M-Pesa payment form in your subscription history.<br>
+      4. Your subscription activates after payment verification.
     </div>
+  </section>
 
+  <!-- ===== SUBSCRIPTION HISTORY & PAYMENTS ===== -->
+  <section class="card">
+    <h2 class="card-title">Subscription History &amp; Payments</h2>
+    <p class="card-subtitle">
+      View your subscription requests, M-Pesa payment attempts,
+      and transaction results.
+    </p>
 
-    <!-- SUBSCRIPTION HISTORY AND PAYMENT -->
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Plan</th>
+            <th>Amount</th>
+            <th>Duration</th>
+            <th>Expiry Date</th>
+            <th>Status</th>
+            <th>Payment History / Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for subscription in subscriptions %}
+            <tr>
+              <!-- PLAN -->
+              <td>
+                <strong>{{ subscription.plan.name }}</strong>
+                <div class="payment-meta">Request #{{ subscription.pk }}</div>
+              </td>
 
-    <div class="renewal-card">
+              <!-- AMOUNT -->
+              <td>
+                KSh {{ subscription.amount_paid|floatformat:2|intcomma }}
+                {% if subscription.status == "pending" %}
+                  <div class="payment-meta">
+                    Plan price: KSh {{ subscription.plan.price_per_month|floatformat:2|intcomma }}
+                  </div>
+                {% endif %}
+              </td>
 
-        <h3>Subscription History & Payments</h3>
+              <!-- DURATION -->
+              <td>{{ subscription.plan.duration_days }} days</td>
 
-        <div class="renewal-table-wrap">
+              <!-- EXPIRY -->
+              <td>
+                {% if subscription.status == "pending" %}
+                  Awaiting payment
+                {% else %}
+                  {{ subscription.expires_at|date:"d M Y" }}
+                {% endif %}
+              </td>
 
-            <table class="renewal-table">
+              <!-- STATUS -->
+              <td>
+                {% if subscription.status == "active" %}
+                  <span class="badge badge-active">Active</span>
+                {% elif subscription.status == "pending" %}
+                  <span class="badge badge-pending">Pending</span>
+                {% elif subscription.status == "expired" %}
+                  <span class="badge badge-expired">Expired</span>
+                {% elif subscription.status == "cancelled" %}
+                  <span class="badge badge-cancelled">Cancelled</span>
+                {% else %}
+                  <span class="badge">{{ subscription.get_status_display|upper }}</span>
+                {% endif %}
+              </td>
 
-                <thead>
-                    <tr>
-                        <th>Plan</th>
-                        <th>Amount</th>
-                        <th>Duration</th>
-                        <th>Expiry Date</th>
-                        <th>Status</th>
-                        <th>Payment / Action</th>
-                    </tr>
-                </thead>
+              <!-- PAYMENT HISTORY / ACTION -->
+              <td>
+                {% if subscription.payment_attempts %}
+                  <strong style="font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-muted);">
+                    Payment attempts
+                  </strong>
 
-                <tbody>
+                  {% for payment in subscription.payment_attempts %}
+                    <div class="payment-attempt">
+                      <div class="payment-meta">
+                        Attempt {{ forloop.revcounter }} · {{ payment.created_at|date:"d M Y, H:i" }}
+                      </div>
 
-                    {% for subscription in subscriptions %}
+                      <div class="payment-amount">
+                        <strong>KSh {{ payment.amount|floatformat:2|intcomma }}</strong>
 
-                        <tr>
+                        {% if payment.status == "successful" %}
+                          <span class="badge badge-active">Successful</span>
+                        {% elif payment.status == "failed" %}
+                          <span class="badge badge-failed">Failed</span>
+                        {% elif payment.status == "cancelled" %}
+                          <span class="badge badge-cancelled">Cancelled</span>
+                        {% elif payment.status == "pending" %}
+                          <span class="badge badge-pending">Processing</span>
+                        {% elif payment.status == "initiated" %}
+                          <span class="badge badge-initiated">Initiated</span>
+                        {% endif %}
+                      </div>
 
-                            <td>
-                                <strong>
-                                    {{ subscription.plan.name }}
-                                </strong>
-                                <div class="payment-reference">
-                                    Request #{{ subscription.pk }}
-                                </div>
-                            </td>
+                      {% if payment.mpesa_receipt_number %}
+                        <div class="payment-meta">Receipt: {{ payment.mpesa_receipt_number }}</div>
+                      {% endif %}
+                      {% if payment.result_description %}
+                        <div class="payment-meta">{{ payment.result_description }}</div>
+                      {% endif %}
+                      {% if payment.checkout_request_id %}
+                        <div class="payment-meta">Checkout ID: {{ payment.checkout_request_id }}</div>
+                      {% endif %}
+                    </div>
+                  {% endfor %}
+                {% else %}
+                  <div class="payment-meta">No payment attempts have been made.</div>
+                {% endif %}
 
-                            <td>
-                                KSh {{ subscription.amount_paid|floatformat:2|intcomma }}
-                                {% if subscription.status == "pending" %}
-                                    <div class="payment-reference">
-                                        Plan price:
-                                        KSh {{ subscription.plan.price_per_month|floatformat:2|intcomma }}
-                                    </div>
-                                {% endif %}
-                            </td>
+                <!-- RETRY / FIRST PAYMENT -->
+                {% if subscription.can_retry_payment %}
+                  <form method="POST" action="{% url 'subscriptions:initiate_subscription_payment' %}" class="payment-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="subscription_id" value="{{ subscription.id }}">
 
-                            <td>
-                                {{ subscription.plan.duration_days }} days
-                            </td>
+                    <div class="phone-field">
+                      <label>M-Pesa phone number</label>
+                      <input
+                        type="tel"
+                        name="phone_number"
+                        placeholder="07XXXXXXXX"
+                        pattern="(?:\+?254|0)?[17][0-9]{8}"
+                        maxlength="13"
+                        required
+                      >
+                    </div>
 
-                            <td>
-                                {{ subscription.expires_at|date:"d M Y" }}
-                            </td>
+                    <button type="submit" class="btn btn-success">Pay with M-Pesa</button>
+                  </form>
 
-                            <td>
+                  <div class="payment-meta" style="margin-top:7px;">
+                    {% if subscription.latest_payment %}
+                      Previous attempt failed or was cancelled. You may retry.
+                    {% else %}
+                      Start your first payment.
+                    {% endif %}
+                  </div>
 
-                                {% if subscription.status == "active" %}
+                <!-- UNRESOLVED PAYMENT -->
+                {% elif subscription.has_unresolved_payment %}
+                  <div class="notice notice-warning">
+                    <strong>Payment awaiting verification</strong>
+                    An M-Pesa transaction is still unresolved.
+                    Please wait for confirmation before trying again.
+                    Do not initiate another payment.
+                  </div>
 
-                                    <span class="subscription-status active">
-                                        ACTIVE
-                                    </span>
+                <!-- SUCCESSFUL PAYMENT -->
+                {% elif subscription.has_successful_payment %}
+                  <div class="notice notice-success">
+                    <strong>Payment successfully verified</strong>
+                    No further payment is required for this request.
+                  </div>
 
-                                {% elif subscription.status == "pending" %}
+                <!-- CANCELLED -->
+                {% elif subscription.status == "cancelled" %}
+                  <div class="payment-meta">This subscription request was cancelled.</div>
 
-                                    <span class="subscription-status pending">
-                                        PENDING
-                                    </span>
+                <!-- EXPIRED -->
+                {% elif subscription.status == "expired" %}
+                  <div class="payment-meta">This subscription has expired.</div>
 
-                                {% elif subscription.status == "expired" %}
-
-                                    <span class="subscription-status expired">
-                                        EXPIRED
-                                    </span>
-
-                                {% elif subscription.status == "cancelled" %}
-
-                                    <span class="subscription-status cancelled">
-                                        CANCELLED
-                                    </span>
-
-                                {% else %}
-
-                                    <span class="subscription-status">
-                                        {{ subscription.get_status_display|upper }}
-                                    </span>
-
-                                {% endif %}
-
-                            </td>
-
-                            <td>
-
-                                {% if subscription.status == "pending" %}
-
-                                    <form
-                                        method="POST"
-                                        action="{% url 'subscriptions:initiate_subscription_payment' %}"
-                                        class="payment-form"
-                                    >
-
-                                        {% csrf_token %}
-
-                                        <input
-                                            type="hidden"
-                                            name="subscription_id"
-                                            value="{{ subscription.id }}"
-                                        >
-
-                                        <div class="phone-field">
-
-                                            <label>
-                                                M-Pesa phone number
-                                            </label>
-
-                                            <input
-                                                type="tel"
-                                                name="phone_number"
-                                                placeholder="07XXXXXXXX"
-                                                pattern="(?:\+?254|0)?[17][0-9]{8}"
-                                                maxlength="13"
-                                                required
-                                            >
-
-                                        </div>
-
-                                        <button
-                                            type="submit"
-                                            class="payment-btn"
-                                        >
-                                            <span>Pay with M-Pesa</span>
-                                        </button>
-
-                                    </form>
-
-                                    <div class="payment-reference" style="margin-top:7px;">
-                                        A payment prompt will be sent to this phone.
-                                    </div>
-
-                                {% elif subscription.payment_reference %}
-
-                                    <div class="payment-reference">
-                                        M-Pesa Receipt:
-                                        {{ subscription.payment_reference }}
-                                    </div>
-
-                                {% else %}
-
-                                    <span class="renewal-muted">
-                                        No payment action required.
-                                    </span>
-
-                                {% endif %}
-
-                            </td>
-
-                        </tr>
-
-                    {% empty %}
-
-                        <tr>
-                            <td colspan="6" class="empty-state">
-                                No subscription history available.
-                            </td>
-                        </tr>
-
-                    {% endfor %}
-
-                </tbody>
-
-            </table>
-
-        </div>
-
+                <!-- OTHER -->
+                {% else %}
+                  <div class="payment-meta">No payment action required.</div>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" class="empty-state">No subscription history available.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
+  </section>
 
+  <!-- ===== PAYMENT INFORMATION ===== -->
+  <section class="card">
+    <h2 class="card-title">SmartHub M-Pesa Payments</h2>
+    <p class="card-subtitle">
+      SmartHub subscription payments are collected through the
+      official central SmartHub M-Pesa Till.
+    </p>
 
-    <!-- PAYMENT INFORMATION -->
-
-    <div class="renewal-card">
-
-        <h3>SmartHub M-Pesa Payments</h3>
-
-        <p class="renewal-muted">
-            SmartHub subscription payments are collected through the
-            official central SmartHub M-Pesa Till.
-        </p>
-
-        <div class="renewal-notice">
-            <strong>Security notice</strong><br>
-            Never share your M-Pesa PIN with anyone. SmartHub will never
-            ask you to disclose your PIN. Only approve an STK Push
-            displayed on your own phone after checking the amount.
-            Do not make manual payments to unverified personal numbers.
-        </div>
-
+    <div class="notice">
+      <strong>Security notice</strong>
+      Never share your M-Pesa PIN with anyone. SmartHub will never
+      ask you to disclose your PIN. Only approve an STK Push
+      displayed on your own phone after checking the amount.
+      Do not make manual payments to unverified personal numbers.
     </div>
+  </section>
 
 </div>
 
-
 <script>
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener('DOMContentLoaded', function () {
 
-    const renewalForm = document.getElementById("renewalForm");
-    const renewalButton = document.getElementById("renewalSubmit");
+  // Subscription request form
+  const renewalForm = document.getElementById('renewalForm');
+  const renewalButton = document.getElementById('renewalSubmit');
 
-    if (renewalForm && renewalButton) {
+  if (renewalForm && renewalButton) {
+    renewalForm.addEventListener('submit', function (event) {
+      const selectedPlan = renewalForm.querySelector('input[name="plan_id"]:checked');
 
-        renewalForm.addEventListener("submit", function (event) {
+      if (!selectedPlan) {
+        event.preventDefault();
+        alert('Please select a subscription plan.');
+        return;
+      }
 
-            const selectedPlan = renewalForm.querySelector(
-                'input[name="plan_id"]:checked'
-            );
-
-            if (!selectedPlan) {
-                event.preventDefault();
-                alert("Please select a subscription plan.");
-                return;
-            }
-
-            renewalButton.disabled = true;
-            renewalButton.textContent = "Creating request...";
-
-        });
-
-    }
-
-    document.querySelectorAll(".payment-form").forEach(function(form) {
-
-        form.addEventListener("submit", function(event) {
-
-            const phone = form.querySelector(
-                'input[name="phone_number"]'
-            );
-
-            if (!phone.value.trim()) {
-                event.preventDefault();
-                alert("Please enter your M-Pesa phone number.");
-                return;
-            }
-
-            const button = form.querySelector("button");
-
-            button.disabled = true;
-            button.textContent = "Sending STK Push...";
-
-        });
-
+      renewalButton.disabled = true;
+      renewalButton.textContent = 'Creating request...';
     });
+  }
+
+  // M-Pesa payment forms
+  document.querySelectorAll('.payment-form').forEach(function (form) {
+    form.addEventListener('submit', function (event) {
+      const phone = form.querySelector('input[name="phone_number"]');
+
+      if (!phone || !phone.value.trim()) {
+        event.preventDefault();
+        alert('Please enter your M-Pesa phone number.');
+        return;
+      }
+
+      const button = form.querySelector('button[type="submit"]');
+      if (button) {
+        button.disabled = true;
+        button.textContent = 'Sending STK Push...';
+      }
+    });
+  });
 
 });
 </script>

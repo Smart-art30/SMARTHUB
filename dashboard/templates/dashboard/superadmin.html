@@ -1,574 +1,949 @@
- 
 {% extends "base.html" %}
+{% load humanize %}
 
 {% block title %}Super Admin Dashboard | SmartHub{% endblock %}
 
 {% block content %}
 
-<div class="container-fluid px-3 px-md-4 py-4">
+<style>
+  /* ---------- Design Tokens (scoped to this page) ---------- */
+  .sadmin {
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e6ebf2;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --success: #16a34a;
+    --success-soft: #f0fdf4;
+    --info: #0891b2;
+    --info-soft: #ecfeff;
+    --warning: #d97706;
+    --warning-soft: #fffbeb;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, .05);
+    --shadow-md: 0 4px 14px rgba(15, 23, 42, .06);
+    --shadow-lg: 0 12px 32px rgba(15, 23, 42, .09);
+    --transition: .2s cubic-bezier(.4, 0, .2, 1);
 
-    <!-- PAGE HEADER -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+    color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sadmin *,
+  .sadmin *::before,
+  .sadmin *::after { box-sizing: border-box; }
+
+  /* ---------- Page Header ---------- */
+  .sadmin-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .sadmin-header h1 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    margin: 0 0 4px;
+  }
+
+  .sadmin-header p {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin: 0;
+  }
+
+  .role-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    white-space: nowrap;
+  }
+
+  /* ---------- Section Headings ---------- */
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .section-head h2 {
+    font-size: 16px;
+    font-weight: 750;
+    letter-spacing: -.01em;
+    margin: 0 0 2px;
+  }
+
+  .section-head p {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin: 0;
+  }
+
+  .section-head .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: gap var(--transition);
+  }
+
+  .section-head .link:hover { gap: 9px; }
+
+  /* ---------- Grid ---------- */
+  .grid {
+    display: grid;
+    gap: 18px;
+    margin-bottom: 28px;
+  }
+
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+
+  /* ---------- Stat Card ---------- */
+  .stat {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    overflow: hidden;
+  }
+
+  .stat::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent, var(--primary));
+    opacity: .9;
+  }
+
+  .stat:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--accent, var(--primary));
+  }
+
+  .stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .stat-label {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    margin-bottom: 6px;
+  }
+
+  .stat-value {
+    font-size: 28px;
+    font-weight: 850;
+    letter-spacing: -.02em;
+    line-height: 1.1;
+    color: var(--accent, var(--text));
+  }
+
+  .stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: var(--radius-md);
+    background: var(--accent-soft, var(--primary-soft));
+    color: var(--accent, var(--primary));
+    font-size: 21px;
+    flex-shrink: 0;
+  }
+
+  .stat-foot {
+    margin-top: 10px;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  /* Accent variants */
+  .accent-primary { --accent: var(--primary); --accent-soft: var(--primary-soft); }
+  .accent-success { --accent: var(--success); --accent-soft: var(--success-soft); }
+  .accent-info    { --accent: var(--info);    --accent-soft: var(--info-soft); }
+  .accent-warning { --accent: var(--warning); --accent-soft: var(--warning-soft); }
+  .accent-danger  { --accent: var(--danger);  --accent-soft: var(--danger-soft); }
+  .accent-muted   { --accent: #64748b;        --accent-soft: #f1f5f9; }
+
+  /* ---------- Revenue Highlight Cards ---------- */
+  .revenue-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px 26px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    transition: box-shadow var(--transition);
+  }
+
+  .revenue-card:hover { box-shadow: var(--shadow-md); }
+
+  .revenue-card .label {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    margin-bottom: 6px;
+  }
+
+  .revenue-card .value {
+    font-size: 30px;
+    font-weight: 850;
+    letter-spacing: -.02em;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+
+  .revenue-card .hint {
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  .revenue-card .icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-md);
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  /* ---------- Panel (card container) ---------- */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .panel-head h3 {
+    font-size: 15px;
+    font-weight: 750;
+    letter-spacing: -.01em;
+    margin: 0 0 2px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-head p {
+    color: var(--text-muted);
+    font-size: 12px;
+    margin: 0;
+  }
+
+  .panel-body { padding: 20px 24px; }
+
+  .panel-body.flush { padding: 0; }
+
+  /* ---------- Chart ---------- */
+  .chart-wrap { height: 300px; padding: 8px 4px 0; }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    white-space: nowrap;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  .chip-warning {
+    background: var(--warning-soft);
+    color: var(--warning);
+    border-color: transparent;
+  }
+
+  /* ---------- Tables ---------- */
+  .tbl-wrap { overflow-x: auto; }
+
+  .tbl {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .tbl th,
+  .tbl td {
+    padding: 13px 16px;
+    text-align: left;
+    font-size: 13px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tbl th {
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    background: var(--surface-2);
+    white-space: nowrap;
+  }
+
+  .tbl tbody tr { transition: background var(--transition); }
+  .tbl tbody tr:hover { background: var(--surface-2); }
+  .tbl tbody tr:last-child td { border-bottom: none; }
+
+  .tbl .primary-cell { font-weight: 700; }
+  .tbl .sub-cell { color: var(--text-muted); font-size: 12px; }
+
+  .tbl .empty {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 36px 16px;
+    font-size: 13px;
+  }
+
+  /* ---------- Badges ---------- */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    white-space: nowrap;
+    line-height: 1.4;
+  }
+
+  .tag::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .tag-active    { background: var(--success-soft); color: var(--success); }
+  .tag-pending   { background: var(--warning-soft); color: var(--warning); }
+  .tag-expired   { background: var(--danger-soft);  color: var(--danger); }
+  .tag-inactive  { background: #f1f5f9;             color: #64748b; }
+  .tag-info      { background: var(--info-soft);    color: var(--info); }
+
+  /* ---------- Management Cards ---------- */
+  .mgmt-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 28px;
+  }
+
+  .mgmt {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+  }
+
+  .mgmt:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--accent, var(--primary));
+  }
+
+  .mgmt-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-md);
+    background: var(--accent-soft, var(--primary-soft));
+    color: var(--accent, var(--primary));
+    font-size: 24px;
+    margin-bottom: 16px;
+  }
+
+  .mgmt h3 {
+    font-size: 15px;
+    font-weight: 750;
+    margin: 0 0 6px;
+  }
+
+  .mgmt p {
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.6;
+    flex-grow: 1;
+    margin: 0 0 18px;
+  }
+
+  .mgmt .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    padding: 11px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--accent, var(--primary));
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: filter var(--transition), box-shadow var(--transition);
+    border: none;
+    cursor: pointer;
+  }
+
+  .mgmt .btn:hover {
+    filter: brightness(.92);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, .15);
+    color: #fff;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1200px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .mgmt-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 820px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 640px) {
+    .sadmin { padding: 20px 14px 48px; }
+    .sadmin-header h1 { font-size: 22px; }
+    .grid-4 { grid-template-columns: 1fr; }
+    .mgmt-grid { grid-template-columns: 1fr; }
+    .revenue-card { flex-direction: column; align-items: flex-start; }
+    .panel-head { padding: 16px 18px; }
+    .panel-body { padding: 16px 18px; }
+    .tbl th, .tbl td { padding: 11px 12px; }
+  }
+
+  /* ---------- Dark mode ---------- */
+  @media (prefers-color-scheme: dark) {
+    .sadmin {
+      --surface: #131c31;
+      --surface-2: #1a2540;
+      --border: #27324d;
+      --text: #e6edf7;
+      --text-muted: #8a9bb8;
+      --primary-soft: #1e3a8a;
+      --success-soft: #14532d;
+      --info-soft: #164e63;
+      --warning-soft: #78350f;
+      --danger-soft: #7f1d1d;
+    }
+
+    .tbl th { background: #1a2540; }
+    .tag-inactive { background: #1e293b; color: #94a3b8; }
+  }
+
+  /* ---------- Reduced motion ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    .sadmin *,
+    .sadmin *::before,
+    .sadmin *::after {
+      transition-duration: .01ms !important;
+      animation-duration: .01ms !important;
+    }
+  }
+</style>
+
+
+<div class="sadmin">
+
+  <!-- ===== PAGE HEADER ===== -->
+  <header class="sadmin-header">
+    <div>
+      <h1>Super Admin Dashboard</h1>
+      <p>Monitor SmartHub schools, users, subscriptions and platform revenue.</p>
+    </div>
+    <span class="role-pill">
+      <i class="bi bi-shield-check"></i>
+      Super Administrator
+    </span>
+  </header>
+
+  <!-- ===== PLATFORM OVERVIEW ===== -->
+  <div class="section-head">
+    <div>
+      <h2>Platform Overview</h2>
+      <p>Key metrics across the entire SmartHub platform.</p>
+    </div>
+  </div>
+
+  <div class="grid grid-4">
+
+    <div class="stat accent-primary">
+      <div class="stat-top">
         <div>
-            <h2 class="fw-bold mb-1">Super Admin Dashboard</h2>
-            <p class="text-muted mb-0">
-                Monitor SmartHub schools, users, subscriptions and platform revenue.
-            </p>
+          <div class="stat-label">Total Schools</div>
+          <div class="stat-value">{{ total_schools|default:0 }}</div>
         </div>
-
-        <span class="badge bg-primary rounded-pill px-3 py-2">
-            <i class="bi bi-shield-check me-1"></i>
-            Super Administrator
-        </span>
+        <div class="stat-icon"><i class="bi bi-buildings"></i></div>
+      </div>
+      <div class="stat-foot">Registered institutions</div>
     </div>
 
-    <!-- GENERAL STATISTICS -->
-    <h5 class="fw-bold mb-3">Platform Overview</h5>
-
-    <div class="row g-3 mb-4">
-
-        <!-- TOTAL SCHOOLS -->
-        <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-body p-4">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <p class="text-muted mb-1">Total Schools</p>
-                            <h3 class="fw-bold mb-0">{{ total_schools|default:0 }}</h3>
-                        </div>
-                        <div class="rounded-3 bg-primary bg-opacity-10 p-3">
-                            <i class="bi bi-buildings fs-3 text-primary"></i>
-                        </div>
-                    </div>
-                    <small class="text-muted">Registered institutions</small>
-                </div>
-            </div>
+    <div class="stat accent-success">
+      <div class="stat-top">
+        <div>
+          <div class="stat-label">Total Users</div>
+          <div class="stat-value">{{ total_users|default:0 }}</div>
         </div>
-
-        <!-- TOTAL USERS -->
-        <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-body p-4">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <p class="text-muted mb-1">Total Users</p>
-                            <h3 class="fw-bold mb-0">{{ total_users|default:0 }}</h3>
-                        </div>
-                        <div class="rounded-3 bg-success bg-opacity-10 p-3">
-                            <i class="bi bi-people fs-3 text-success"></i>
-                        </div>
-                    </div>
-                    <small class="text-muted">Registered platform accounts</small>
-                </div>
-            </div>
-        </div>
-
-        <!-- ACTIVE USERS -->
-        <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-body p-4">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <p class="text-muted mb-1">Active Users</p>
-                            <h3 class="fw-bold mb-0">{{ active_users|default:0 }}</h3>
-                        </div>
-                        <div class="rounded-3 bg-info bg-opacity-10 p-3">
-                            <i class="bi bi-person-check fs-3 text-info"></i>
-                        </div>
-                    </div>
-                    <small class="text-muted">Accounts currently enabled</small>
-                </div>
-            </div>
-        </div>
-
-        <!-- INACTIVE USERS -->
-        <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-body p-4">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <p class="text-muted mb-1">Inactive Users</p>
-                            <h3 class="fw-bold mb-0">{{ inactive_users|default:0 }}</h3>
-                        </div>
-                        <div class="rounded-3 bg-secondary bg-opacity-10 p-3">
-                            <i class="bi bi-person-x fs-3 text-secondary"></i>
-                        </div>
-                    </div>
-                    <small class="text-muted">Disabled accounts</small>
-                </div>
-            </div>
-        </div>
-
+        <div class="stat-icon"><i class="bi bi-people"></i></div>
+      </div>
+      <div class="stat-foot">Registered platform accounts</div>
     </div>
 
-    <!-- SUBSCRIPTION STATISTICS -->
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="stat accent-info">
+      <div class="stat-top">
         <div>
-            <h5 class="fw-bold mb-1">Subscription Overview</h5>
-            <p class="text-muted small mb-0">Monitor school subscription activity.</p>
+          <div class="stat-label">Active Users</div>
+          <div class="stat-value">{{ active_users|default:0 }}</div>
         </div>
-        <a href="{% url 'subscriptions:subscription_management' %}"
-           class="btn btn-outline-primary btn-sm rounded-3">
-            View All <i class="bi bi-arrow-right ms-1"></i>
+        <div class="stat-icon"><i class="bi bi-person-check"></i></div>
+      </div>
+      <div class="stat-foot">Accounts currently enabled</div>
+    </div>
+
+    <div class="stat accent-muted">
+      <div class="stat-top">
+        <div>
+          <div class="stat-label">Inactive Users</div>
+          <div class="stat-value">{{ inactive_users|default:0 }}</div>
+        </div>
+        <div class="stat-icon"><i class="bi bi-person-x"></i></div>
+      </div>
+      <div class="stat-foot">Disabled accounts</div>
+    </div>
+
+  </div>
+
+  <!-- ===== SUBSCRIPTION OVERVIEW ===== -->
+  <div class="section-head">
+    <div>
+      <h2>Subscription Overview</h2>
+      <p>Monitor school subscription activity.</p>
+    </div>
+    <a href="{% url 'subscriptions:subscription_management' %}" class="link">
+      View All <i class="bi bi-arrow-right"></i>
+    </a>
+  </div>
+
+  <div class="grid grid-4">
+
+    <div class="stat accent-success">
+      <div class="stat-top">
+        <div>
+          <div class="stat-label">Active Subscriptions</div>
+          <div class="stat-value">{{ total_active_subscriptions|default:0 }}</div>
+        </div>
+        <div class="stat-icon"><i class="bi bi-check-circle-fill"></i></div>
+      </div>
+      <div class="stat-foot">Schools with valid subscriptions</div>
+    </div>
+
+    <div class="stat accent-warning">
+      <div class="stat-top">
+        <div>
+          <div class="stat-label">Pending Subscriptions</div>
+          <div class="stat-value">{{ total_pending_subscriptions|default:0 }}</div>
+        </div>
+        <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
+      </div>
+      <div class="stat-foot">Awaiting activation</div>
+    </div>
+
+    <div class="stat accent-danger">
+      <div class="stat-top">
+        <div>
+          <div class="stat-label">Expired Subscriptions</div>
+          <div class="stat-value">{{ total_expired_subscriptions|default:0 }}</div>
+        </div>
+        <div class="stat-icon"><i class="bi bi-exclamation-circle-fill"></i></div>
+      </div>
+      <div class="stat-foot">Subscriptions requiring renewal</div>
+    </div>
+
+    <div class="stat accent-warning">
+      <div class="stat-top">
+        <div>
+          <div class="stat-label">Expiring Soon</div>
+          <div class="stat-value">{{ total_expiring_soon|default:0 }}</div>
+        </div>
+        <div class="stat-icon"><i class="bi bi-calendar2-week"></i></div>
+      </div>
+      <div class="stat-foot">Expiring within 30 days</div>
+    </div>
+
+  </div>
+
+  <!-- ===== REVENUE HIGHLIGHTS ===== -->
+  <div class="section-head">
+    <div>
+      <h2>Subscription Revenue</h2>
+      <p>Revenue recorded across all school subscriptions.</p>
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+
+    <div class="revenue-card">
+      <div>
+        <div class="label">Total Recorded Subscription Revenue</div>
+        <div class="value" style="color: var(--success);">
+          KSh {{ total_subscription_revenue|default:0|floatformat:2 }}
+        </div>
+        <div class="hint">Recorded amounts across all subscriptions</div>
+      </div>
+      <div class="icon" style="background: var(--success-soft); color: var(--success);">
+        <i class="bi bi-cash-stack"></i>
+      </div>
+    </div>
+
+    <div class="revenue-card">
+      <div>
+        <div class="label">Active Schools</div>
+        <div class="value" style="color: var(--primary);">
+          {{ active_schools|default:0 }}
+        </div>
+        <div class="hint">Schools currently enjoying SmartHub services</div>
+      </div>
+      <div class="icon" style="background: var(--primary-soft); color: var(--primary);">
+        <i class="bi bi-building-check"></i>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== MONTHLY REVENUE CHART ===== -->
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h3>Monthly Subscription Revenue</h3>
+        <p>Recorded subscription amounts over the last six months.</p>
+      </div>
+      <span class="chip">Last 6 months</span>
+    </div>
+    <div class="panel-body">
+      <div class="chart-wrap">
+        <canvas id="subscriptionRevenueChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== EXPIRING SUBSCRIPTIONS ===== -->
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h3>
+          <i class="bi bi-calendar2-exclamation" style="color: var(--warning);"></i>
+          Upcoming Subscription Expiries
+        </h3>
+        <p>Schools whose subscriptions expire within 30 days.</p>
+      </div>
+      <span class="chip chip-warning">
+        {{ total_expiring_soon|default:0 }} expiring
+      </span>
+    </div>
+
+    <div class="panel-body flush">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>School</th>
+              <th>Plan</th>
+              <th>Expiry Date</th>
+              <th>Days Remaining</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for subscription in expiring_subscriptions %}
+              <tr>
+                <td class="primary-cell">{{ subscription.school.name }}</td>
+                <td>{{ subscription.plan.name }}</td>
+                <td>{{ subscription.expires_at|date:"d M Y" }}</td>
+                <td>
+                  <span class="tag tag-pending">{{ subscription.expires_at|timeuntil }}</span>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4" class="empty">
+                  <i class="bi bi-check-circle" style="color: var(--success); font-size: 22px; display: block; margin-bottom: 6px;"></i>
+                  No subscriptions are expiring within 30 days.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RECENT ACTIVITY ===== -->
+  <div class="grid grid-2">
+
+    <!-- RECENT SCHOOLS -->
+    <div class="panel" style="margin-bottom: 0;">
+      <div class="panel-head">
+        <div>
+          <h3>Recently Registered Schools</h3>
+          <p>Latest institutions added to SmartHub.</p>
+        </div>
+        <a href="{% url 'schools:superadmin_school_list' %}" class="link">
+          View all <i class="bi bi-arrow-right"></i>
         </a>
+      </div>
+      <div class="panel-body flush">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>School</th>
+                <th>Date Registered</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for school in recent_schools %}
+                <tr>
+                  <td>
+                    <div class="primary-cell">{{ school.name }}</div>
+                    <div class="sub-cell">{{ school.code }}</div>
+                  </td>
+                  <td>{{ school.created_at|date:"d M Y" }}</td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="2" class="empty">No schools registered yet.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
 
-    <div class="row g-3 mb-4">
-
-        <!-- ACTIVE SUBSCRIPTIONS -->
-        <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-body p-4">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <p class="text-muted mb-1">Active Subscriptions</p>
-                            <h3 class="fw-bold text-success mb-0">
-                                {{ total_active_subscriptions|default:0 }}
-                            </h3>
-                        </div>
-                        <i class="bi bi-check-circle-fill fs-2 text-success"></i>
-                    </div>
-                    <small class="text-muted">
-                        Schools with valid subscriptions
-                    </small>
-                </div>
-            </div>
+    <!-- RECENT USERS -->
+    <div class="panel" style="margin-bottom: 0;">
+      <div class="panel-head">
+        <div>
+          <h3>Recently Registered Users</h3>
+          <p>Latest accounts created on the platform.</p>
         </div>
-
-        <!-- PENDING -->
-        <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-body p-4">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <p class="text-muted mb-1">Pending Subscriptions</p>
-                            <h3 class="fw-bold text-warning mb-0">
-                                {{ total_pending_subscriptions|default:0 }}
-                            </h3>
-                        </div>
-                        <i class="bi bi-hourglass-split fs-2 text-warning"></i>
-                    </div>
-                    <small class="text-muted">Awaiting activation</small>
-                </div>
-            </div>
+        <a href="{% url 'accounts:superadmin_user_list' %}" class="link">
+          View all <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+      <div class="panel-body flush">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Role</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for user in recent_users %}
+                <tr>
+                  <td>
+                    <div class="primary-cell">{{ user.get_full_name|default:user.username }}</div>
+                    <div class="sub-cell">{{ user.email }}</div>
+                  </td>
+                  <td>{{ user.get_role_display|default:user.role|default:"—" }}</td>
+                  <td>
+                    {% if user.is_active %}
+                      <span class="tag tag-active">Active</span>
+                    {% else %}
+                      <span class="tag tag-inactive">Inactive</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="3" class="empty">No users registered yet.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
         </div>
-
-        <!-- EXPIRED -->
-        <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-body p-4">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <p class="text-muted mb-1">Expired Subscriptions</p>
-                            <h3 class="fw-bold text-danger mb-0">
-                                {{ total_expired_subscriptions|default:0 }}
-                            </h3>
-                        </div>
-                        <i class="bi bi-exclamation-circle-fill fs-2 text-danger"></i>
-                    </div>
-                    <small class="text-muted">Subscriptions requiring renewal</small>
-                </div>
-            </div>
-        </div>
-
-        <!-- EXPIRING SOON -->
-        <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-body p-4">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <p class="text-muted mb-1">Expiring Soon</p>
-                            <h3 class="fw-bold text-warning mb-0">
-                                {{ total_expiring_soon|default:0 }}
-                            </h3>
-                        </div>
-                        <i class="bi bi-calendar2-week fs-2 text-warning"></i>
-                    </div>
-                    <small class="text-muted">Expiring within 30 days</small>
-                </div>
-            </div>
-        </div>
-
+      </div>
     </div>
 
-    <!-- REVENUE -->
-    <h5 class="fw-bold mb-3">Subscription Revenue</h5>
+  </div>
 
-    <div class="row g-3 mb-4">
+  <div style="height: 28px;"></div>
 
-        <div class="col-lg-6">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-body p-4">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <p class="text-muted mb-2">Total Recorded Subscription Revenue</p>
-                            <h2 class="fw-bold text-success mb-1">
-                                KSh {{ total_subscription_revenue|default:0|floatformat:2 }}
-                            </h2>
-                            <small class="text-muted">
-                                Recorded amounts across all subscriptions
-                            </small>
-                        </div>
-                        <div class="rounded-3 bg-success bg-opacity-10 p-3">
-                            <i class="bi bi-cash-stack fs-2 text-success"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <!-- ===== RECENT SUBSCRIPTIONS ===== -->
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h3>Recent Subscription Activity</h3>
+        <p>Latest subscription requests and renewals.</p>
+      </div>
+      <a href="{% url 'subscriptions:subscription_management' %}" class="link">
+        Manage subscriptions <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+    <div class="panel-body flush">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>School</th>
+              <th>Plan</th>
+              <th>Amount Paid</th>
+              <th>Status</th>
+              <th>Created</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for subscription in recent_subscriptions %}
+              <tr>
+                <td class="primary-cell">{{ subscription.school.name }}</td>
+                <td>{{ subscription.plan.name }}</td>
+                <td>KSh {{ subscription.amount_paid|floatformat:2 }}</td>
+                <td>
+                  {% if subscription.status == "active" %}
+                    <span class="tag tag-active">Active</span>
+                  {% elif subscription.status == "pending" %}
+                    <span class="tag tag-pending">Pending</span>
+                  {% elif subscription.status == "expired" %}
+                    <span class="tag tag-expired">Expired</span>
+                  {% else %}
+                    <span class="tag tag-inactive">{{ subscription.get_status_display }}</span>
+                  {% endif %}
+                </td>
+                <td>{{ subscription.created_at|date:"d M Y" }}</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="5" class="empty">No subscription records available.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 
-        <div class="col-lg-6">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-body p-4">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <p class="text-muted mb-2">Active Schools</p>
-                            <h2 class="fw-bold text-primary mb-1">
-                                {{ active_schools|default:0 }}
-                            </h2>
-                            <small class="text-muted">
-                                Schools currently enjoying SmartHub services
-                            </small>
-                        </div>
-                        <div class="rounded-3 bg-primary bg-opacity-10 p-3">
-                            <i class="bi bi-building-check fs-2 text-primary"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <!-- ===== MANAGEMENT SECTION ===== -->
+  <div class="section-head">
+    <div>
+      <h2>Administration &amp; Management</h2>
+      <p>Access and manage the main SmartHub administration modules.</p>
+    </div>
+  </div>
 
+  <div class="mgmt-grid">
+
+    <div class="mgmt accent-primary">
+      <div class="mgmt-icon"><i class="bi bi-buildings"></i></div>
+      <h3>School Management</h3>
+      <p>Register schools, update school information, manage administrators and view school records.</p>
+      <a href="{% url 'schools:superadmin_school_list' %}" class="btn">
+        Manage Schools <i class="bi bi-arrow-right"></i>
+      </a>
     </div>
 
-    <!-- MONTHLY REVENUE CHART -->
-    <div class="card border-0 shadow-sm rounded-4 mb-4">
-        <div class="card-body p-4">
-            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
-                <div>
-                    <h5 class="fw-bold mb-1">Monthly Subscription Revenue</h5>
-                    <p class="text-muted small mb-0">
-                        Recorded subscription amounts over the last six months.
-                    </p>
-                </div>
-                <span class="badge bg-light text-dark border">
-                    Last 6 months
-                </span>
-            </div>
-
-            <div style="height: 280px;">
-                <canvas id="subscriptionRevenueChart"></canvas>
-            </div>
-        </div>
+    <div class="mgmt accent-success">
+      <div class="mgmt-icon"><i class="bi bi-people-fill"></i></div>
+      <h3>User Management</h3>
+      <p>Register users, manage account roles, assign schools and activate or deactivate accounts.</p>
+      <a href="{% url 'accounts:superadmin_user_list' %}" class="btn">
+        Manage Users <i class="bi bi-arrow-right"></i>
+      </a>
     </div>
 
-    <!-- EXPIRING SUBSCRIPTIONS -->
-    <div class="card border-0 shadow-sm rounded-4 mb-4">
-        <div class="card-body p-4">
-
-            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
-                <div>
-                    <h5 class="fw-bold mb-1">
-                        <i class="bi bi-calendar2-exclamation text-warning me-2"></i>
-                        Upcoming Subscription Expiries
-                    </h5>
-                    <p class="text-muted small mb-0">
-                        Schools whose subscriptions expire within 30 days.
-                    </p>
-                </div>
-                <span class="badge bg-warning text-dark rounded-pill">
-                    {{ total_expiring_soon|default:0 }} expiring
-                </span>
-            </div>
-
-            <div class="table-responsive">
-                <table class="table align-middle">
-                    <thead class="table-light">
-                        <tr>
-                            <th>School</th>
-                            <th>Plan</th>
-                            <th>Expiry Date</th>
-                            <th>Days Remaining</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for subscription in expiring_subscriptions %}
-                        <tr>
-                            <td class="fw-semibold">
-                                {{ subscription.school.name }}
-                            </td>
-                            <td>{{ subscription.plan.name }}</td>
-                            <td>{{ subscription.expires_at|date:"d M Y" }}</td>
-                            <td>
-                                <span class="badge bg-warning text-dark">
-                                    {{ subscription.expires_at|timeuntil }}
-                                </span>
-                            </td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="4" class="text-center text-muted py-4">
-                                <i class="bi bi-check-circle text-success fs-4 d-block mb-2"></i>
-                                No subscriptions are expiring within 30 days.
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-
-        </div>
+    <div class="mgmt accent-info">
+      <div class="mgmt-icon"><i class="bi bi-person-workspace"></i></div>
+      <h3>Teacher Management</h3>
+      <p>View teacher records, manage teacher profiles and access teacher administration.</p>
+      <a href="{% url 'teachers:teacher_list' %}" class="btn">
+        Manage Teachers <i class="bi bi-arrow-right"></i>
+      </a>
     </div>
 
-    <!-- RECENT ACTIVITY -->
-    <div class="row g-4 mb-4">
-
-        <!-- RECENT SCHOOLS -->
-        <div class="col-lg-6">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-body p-4">
-
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="fw-bold mb-0">Recently Registered Schools</h5>
-                        <a href="{% url 'schools:superadmin_school_list' %}"
-                           class="small text-decoration-none">
-                            View all
-                        </a>
-                    </div>
-
-                    <div class="table-responsive">
-                        <table class="table align-middle">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>School</th>
-                                    <th>Date Registered</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for school in recent_schools %}
-                                <tr>
-                                    <td>
-                                        <div class="fw-semibold">{{ school.name }}</div>
-                                        <small class="text-muted">{{ school.code }}</small>
-                                    </td>
-                                    <td>{{ school.created_at|date:"d M Y" }}</td>
-                                </tr>
-                                {% empty %}
-                                <tr>
-                                    <td colspan="2" class="text-center text-muted py-3">
-                                        No schools registered yet.
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-
-        <!-- RECENT USERS -->
-        <div class="col-lg-6">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-body p-4">
-
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="fw-bold mb-0">Recently Registered Users</h5>
-                        <a href="{% url 'accounts:superadmin_user_list' %}"
-                           class="small text-decoration-none">
-                            View all
-                        </a>
-                    </div>
-
-                    <div class="table-responsive">
-                        <table class="table align-middle">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>User</th>
-                                    <th>Role</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for user in recent_users %}
-                                <tr>
-                                    <td>
-                                        <div class="fw-semibold">
-                                            {{ user.get_full_name|default:user.username }}
-                                        </div>
-                                        <small class="text-muted">{{ user.email }}</small>
-                                    </td>
-                                    <td>
-                                        {{ user.get_role_display|default:user.role|default:"-" }}
-                                    </td>
-                                    <td>
-                                        {% if user.is_active %}
-                                            <span class="badge bg-success">Active</span>
-                                        {% else %}
-                                            <span class="badge bg-secondary">Inactive</span>
-                                        {% endif %}
-                                    </td>
-                                </tr>
-                                {% empty %}
-                                <tr>
-                                    <td colspan="3" class="text-center text-muted py-3">
-                                        No users registered yet.
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-
+    <div class="mgmt accent-warning">
+      <div class="mgmt-icon"><i class="bi bi-credit-card-2-front"></i></div>
+      <h3>Subscription Management</h3>
+      <p>Manage subscription plans, renewals, payments and school subscription history.</p>
+      <a href="{% url 'subscriptions:subscription_management' %}" class="btn">
+        Manage Subscriptions <i class="bi bi-arrow-right"></i>
+      </a>
     </div>
 
-    <!-- RECENT SUBSCRIPTIONS -->
-    <div class="card border-0 shadow-sm rounded-4 mb-4">
-        <div class="card-body p-4">
-
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold mb-0">Recent Subscription Activity</h5>
-                <a href="{% url 'subscriptions:subscription_management' %}"
-                   class="small text-decoration-none">
-                    Manage subscriptions
-                </a>
-            </div>
-
-            <div class="table-responsive">
-                <table class="table align-middle">
-                    <thead class="table-light">
-                        <tr>
-                            <th>School</th>
-                            <th>Plan</th>
-                            <th>Amount Paid</th>
-                            <th>Status</th>
-                            <th>Created</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for subscription in recent_subscriptions %}
-                        <tr>
-                            <td class="fw-semibold">{{ subscription.school.name }}</td>
-                            <td>{{ subscription.plan.name }}</td>
-                            <td>KSh {{ subscription.amount_paid|floatformat:2 }}</td>
-                            <td>
-                                {% if subscription.status == "active" %}
-                                    <span class="badge bg-success">Active</span>
-                                {% elif subscription.status == "pending" %}
-                                    <span class="badge bg-warning text-dark">Pending</span>
-                                {% elif subscription.status == "expired" %}
-                                    <span class="badge bg-danger">Expired</span>
-                                {% else %}
-                                    <span class="badge bg-secondary">{{ subscription.get_status_display }}</span>
-                                {% endif %}
-                            </td>
-                            <td>{{ subscription.created_at|date:"d M Y" }}</td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="5" class="text-center text-muted py-4">
-                                No subscription records available.
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-
-        </div>
-    </div>
-
-    <!-- MANAGEMENT SECTION -->
-    <div class="mb-3">
-        <h4 class="fw-bold mb-1">Administration & Management</h4>
-        <p class="text-muted small mb-0">
-            Access and manage the main SmartHub administration modules.
-        </p>
-    </div>
-
-    <div class="row g-4">
-
-        <!-- SCHOOL MANAGEMENT -->
-        <div class="col-md-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-body p-4 d-flex flex-column">
-                    <div class="rounded-3 bg-primary bg-opacity-10 p-3 d-inline-flex align-self-start mb-3">
-                        <i class="bi bi-buildings fs-3 text-primary"></i>
-                    </div>
-                    <h5 class="fw-bold">School Management</h5>
-                    <p class="text-muted small flex-grow-1">
-                        Register schools, update school information, manage administrators and view school records.
-                    </p>
-                    <a href="{% url 'schools:superadmin_school_list' %}"
-                       class="btn btn-primary rounded-3 w-100">
-                        <i class="bi bi-arrow-right-circle me-2"></i>Manage Schools
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- USER MANAGEMENT -->
-        <div class="col-md-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-body p-4 d-flex flex-column">
-                    <div class="rounded-3 bg-success bg-opacity-10 p-3 d-inline-flex align-self-start mb-3">
-                        <i class="bi bi-people-fill fs-3 text-success"></i>
-                    </div>
-                    <h5 class="fw-bold">User Management</h5>
-                    <p class="text-muted small flex-grow-1">
-                        Register users, manage account roles, assign schools and activate or deactivate accounts.
-                    </p>
-                    <a href="{% url 'accounts:superadmin_user_list' %}"
-                       class="btn btn-success rounded-3 w-100">
-                        <i class="bi bi-arrow-right-circle me-2"></i>Manage Users
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- TEACHER MANAGEMENT -->
-        <div class="col-md-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-body p-4 d-flex flex-column">
-                    <div class="rounded-3 bg-info bg-opacity-10 p-3 d-inline-flex align-self-start mb-3">
-                        <i class="bi bi-person-workspace fs-3 text-info"></i>
-                    </div>
-                    <h5 class="fw-bold">Teacher Management</h5>
-                    <p class="text-muted small flex-grow-1">
-                        View teacher records, manage teacher profiles and access teacher administration.
-                    </p>
-                    <a href="{% url 'teachers:teacher_list' %}"
-                       class="btn btn-info text-white rounded-3 w-100">
-                        <i class="bi bi-arrow-right-circle me-2"></i>Manage Teachers
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- SUBSCRIPTION MANAGEMENT -->
-        <div class="col-md-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-body p-4 d-flex flex-column">
-                    <div class="rounded-3 bg-warning bg-opacity-10 p-3 d-inline-flex align-self-start mb-3">
-                        <i class="bi bi-credit-card-2-front fs-3 text-warning"></i>
-                    </div>
-                    <h5 class="fw-bold">Subscription Management</h5>
-                    <p class="text-muted small flex-grow-1">
-                        Manage subscription plans, renewals, payments and school subscription history.
-                    </p>
-                    <a href="{% url 'subscriptions:subscription_management' %}"
-                       class="btn btn-warning rounded-3 w-100">
-                        <i class="bi bi-arrow-right-circle me-2"></i>Manage Subscriptions
-                    </a>
-                </div>
-            </div>
-        </div>
-
-    </div>
+  </div>
 
 </div>
 
@@ -582,50 +957,74 @@
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
-    const chartElement = document.getElementById("subscriptionRevenueChart");
+  const chartElement = document.getElementById("subscriptionRevenueChart");
+  if (!chartElement) return;
 
-    if (!chartElement) return;
+  const revenueData = JSON.parse(
+    document.getElementById("monthly-revenue-data").textContent
+  );
 
-    const revenueData = JSON.parse(
-        document.getElementById("monthly-revenue-data").textContent
-    );
+  const labels = revenueData.map(item => item.month);
+  const values = revenueData.map(item => item.revenue);
 
-    const labels = revenueData.map(item => item.month);
-    const values = revenueData.map(item => item.revenue);
+  // Detect dark mode for chart colours
+  const isDark = window.matchMedia &&
+                 window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const gridColor = isDark ? 'rgba(148,163,184,.15)' : 'rgba(100,116,139,.1)';
+  const textColor = isDark ? '#8a9bb8' : '#64748b';
 
-    new Chart(chartElement, {
-        type: "bar",
-        data: {
-            labels: labels,
-            datasets: [{
-                label: "Subscription Revenue (KSh)",
-                data: values,
-                backgroundColor: "rgba(13, 110, 253, 0.65)",
-                borderColor: "#0d6efd",
-                borderWidth: 1,
-                borderRadius: 7
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    display: false
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        callback: function(value) {
-                            return "KSh " + Number(value).toLocaleString();
-                        }
-                    }
-                }
+  new Chart(chartElement, {
+    type: "bar",
+    data: {
+      labels: labels,
+      datasets: [{
+        label: "Subscription Revenue (KSh)",
+        data: values,
+        backgroundColor: "rgba(37, 99, 235, .75)",
+        borderColor: "#2563eb",
+        borderWidth: 0,
+        borderRadius: 8,
+        maxBarThickness: 46,
+        hoverBackgroundColor: "#2563eb"
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: isDark ? '#1e293b' : '#0f172a',
+          padding: 12,
+          cornerRadius: 8,
+          displayColors: false,
+          callbacks: {
+            label: function (ctx) {
+              return 'KSh ' + Number(ctx.parsed.y).toLocaleString();
             }
+          }
         }
-    });
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { color: textColor, font: { size: 12 } }
+        },
+        y: {
+          beginAtZero: true,
+          grid: { color: gridColor },
+          border: { display: false },
+          ticks: {
+            color: textColor,
+            font: { size: 12 },
+            callback: function (value) {
+              return "KSh " + Number(value).toLocaleString();
+            }
+          }
+        }
+      }
+    }
+  });
 
 });
 </script>

@@ -6,10 +6,6 @@
 {% block content %}
 
 <style>
-/* =========================================================
-   SMARTHUB SUBSCRIPTION MANAGEMENT
-   ========================================================= */
-
 .subscription-page {
     max-width: 1500px;
     margin: auto;
@@ -125,6 +121,21 @@
 .subscription-filter select:focus {
     border-color: #2563eb;
     box-shadow: 0 0 0 3px rgba(37,99,235,.10);
+}
+
+.plan-preview {
+    margin-top: 14px;
+    padding: 13px 15px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    font-size: 13px;
+    color: #475569;
+    display: none;
+}
+
+.plan-preview strong {
+    color: #0f172a;
 }
 
 .subscription-btn {
@@ -418,10 +429,7 @@
 }
 </style>
 
-
 <div class="subscription-page">
-
-    <!-- HEADER -->
 
     <div class="subscription-header">
         <div>
@@ -433,9 +441,6 @@
         </div>
     </div>
 
-
-    <!-- DJANGO MESSAGES -->
-
     {% if messages %}
         <div class="subscription-messages">
             {% for message in messages %}
@@ -445,7 +450,6 @@
             {% endfor %}
         </div>
     {% endif %}
-
 
     <!-- STATISTICS -->
 
@@ -462,7 +466,7 @@
         </div>
 
         <div class="subscription-stat stat-orange">
-            <span>Pending Payments</span>
+            <span>Pending Subscriptions</span>
             <strong>{{ pending_subscriptions|default:0 }}</strong>
         </div>
 
@@ -473,12 +477,11 @@
 
     </div>
 
-
-    <!-- CREATE SUBSCRIPTION -->
+    <!-- ASSIGN SUBSCRIPTION -->
 
     <div class="subscription-panel">
 
-        <h3>Create a Subscription Request</h3>
+        <h3>Assign a Subscription Plan to a School</h3>
 
         <form
             method="POST"
@@ -498,7 +501,7 @@
                     id="school_id"
                     required
                 >
-                    <option value="">Choose a school</option>
+                    <option value="">-- Choose a school --</option>
 
                     {% for school in schools %}
                         <option value="{{ school.id }}">
@@ -510,22 +513,26 @@
 
             </div>
 
-
             <div class="form-group">
 
-                <label for="plan_id">Subscription Plan</label>
+                <label for="plan_id">Choose Subscription Plan</label>
 
                 <select
                     name="plan_id"
                     id="plan_id"
                     required
                 >
-                    <option value="">Choose a subscription plan</option>
+                    <option value="">-- Choose a plan --</option>
 
                     {% for plan in plans %}
-                        <option value="{{ plan.id }}">
-                            {{ plan.name }} — KSh {{ plan.price_per_month }} /
-                            {{ plan.duration_days }} days
+                        <option
+                            value="{{ plan.id }}"
+                            data-price="{{ plan.price_per_month }}"
+                            data-duration="{{ plan.duration_days }}"
+                        >
+                            {{ plan.name }} —
+                            KSh {{ plan.price_per_month|floatformat:2 }}
+                            ({{ plan.duration_days }} days)
                         </option>
                     {% endfor %}
 
@@ -533,17 +540,27 @@
 
             </div>
 
-
             <button
                 type="submit"
                 class="subscription-btn"
                 id="createSubscriptionBtn"
                 {% if not schools or not plans %}disabled{% endif %}
             >
-                Create Pending Request
+                Create Subscription Request
             </button>
 
         </form>
+
+        <div class="plan-preview" id="planPreview">
+            <strong>Selected plan:</strong>
+            <span id="previewPlanName"></span>
+            <br>
+            <strong>Amount:</strong>
+            KSh <span id="previewPlanPrice"></span>
+            <br>
+            <strong>Duration:</strong>
+            <span id="previewPlanDuration"></span> days
+        </div>
 
         {% if not schools %}
             <p class="subscription-empty-schools">
@@ -561,20 +578,17 @@
         <p class="subscription-note">
             <strong>Important:</strong>
             Creating a subscription request does not activate it.
-            Payment must be verified before the subscription becomes active.
+            The school must complete payment and the M-Pesa transaction
+            must be verified before the subscription becomes active.
         </p>
 
     </div>
-
 
     <!-- SUBSCRIPTION RECORDS -->
 
     <div class="subscription-panel">
 
         <h3>Subscription Records</h3>
-
-
-        <!-- SEARCH AND FILTER -->
 
         <div class="subscription-filters">
 
@@ -599,12 +613,9 @@
                     >
                 {% endif %}
 
-                <button type="submit">
-                    Search
-                </button>
+                <button type="submit">Search</button>
 
             </form>
-
 
             <form
                 method="GET"
@@ -626,23 +637,23 @@
 
                     <option value="">All statuses</option>
 
-                    <option value="ACTIVE"
-                        {% if selected_status == "ACTIVE" %}selected{% endif %}>
+                    <option value="active"
+                        {% if selected_status|lower == "active" %}selected{% endif %}>
                         Active
                     </option>
 
-                    <option value="PENDING"
-                        {% if selected_status == "PENDING" %}selected{% endif %}>
+                    <option value="pending"
+                        {% if selected_status|lower == "pending" %}selected{% endif %}>
                         Pending
                     </option>
 
-                    <option value="EXPIRED"
-                        {% if selected_status == "EXPIRED" %}selected{% endif %}>
+                    <option value="expired"
+                        {% if selected_status|lower == "expired" %}selected{% endif %}>
                         Expired
                     </option>
 
-                    <option value="CANCELLED"
-                        {% if selected_status == "CANCELLED" %}selected{% endif %}>
+                    <option value="cancelled"
+                        {% if selected_status|lower == "cancelled" %}selected{% endif %}>
                         Cancelled
                     </option>
 
@@ -651,7 +662,6 @@
             </form>
 
         </div>
-
 
         <!-- TABLE -->
 
@@ -694,25 +704,25 @@
 
                             <td>
 
-                                {% if subscription.status == "ACTIVE" and subscription.expires_at <= now %}
+                                {% if subscription.status|lower == "active" and subscription.expires_at <= now %}
 
                                     <span class="status-label status-expired">
                                         Expired
                                     </span>
 
-                                {% elif subscription.status == "ACTIVE" %}
+                                {% elif subscription.status|lower == "active" %}
 
                                     <span class="status-label status-active">
                                         Active
                                     </span>
 
-                                {% elif subscription.status == "PENDING" %}
+                                {% elif subscription.status|lower == "pending" %}
 
                                     <span class="status-label status-pending">
                                         Pending
                                     </span>
 
-                                {% elif subscription.status == "EXPIRED" %}
+                                {% elif subscription.status|lower == "expired" %}
 
                                     <span class="status-label status-expired">
                                         Expired
@@ -745,19 +755,19 @@
                             </td>
 
                             <td>
-    {% if subscription.school_id %}
-        <a
-            class="subscription-details-link"
-            href="{% url 'subscriptions:school_subscription_detail' school_id=subscription.school_id %}"
-        >
-            View Details
-        </a>
-    {% else %}
-        <span style="color:#94a3b8;">
-            School unavailable
-        </span>
-    {% endif %}
-</td>
+                                {% if subscription.school_id %}
+                                    <a
+                                        class="subscription-details-link"
+                                        href="{% url 'subscriptions:school_subscription_detail' school_id=subscription.school_id %}"
+                                    >
+                                        View Details
+                                    </a>
+                                {% else %}
+                                    <span style="color:#94a3b8;">
+                                        School unavailable
+                                    </span>
+                                {% endif %}
+                            </td>
 
                         </tr>
 
@@ -776,7 +786,6 @@
             </table>
 
         </div>
-
 
         <!-- PAGINATION -->
 
@@ -803,7 +812,6 @@
 
                     {% endif %}
 
-
                     {% if page_obj.has_next %}
 
                         <a href="?page={{ page_obj.next_page_number }}&q={{ search|urlencode }}&status={{ selected_status|urlencode }}">
@@ -826,21 +834,51 @@
 
 </div>
 
-
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
     const form = document.getElementById("subscriptionCreateForm");
     const button = document.getElementById("createSubscriptionBtn");
 
+    const planSelect = document.getElementById("plan_id");
+    const preview = document.getElementById("planPreview");
+
+    const previewName = document.getElementById("previewPlanName");
+    const previewPrice = document.getElementById("previewPlanPrice");
+    const previewDuration = document.getElementById("previewPlanDuration");
+
+    // Display details of the selected subscription plan.
+    if (planSelect) {
+
+        planSelect.addEventListener("change", function () {
+
+            const selectedOption = this.options[this.selectedIndex];
+
+            if (!this.value) {
+                preview.style.display = "none";
+                return;
+            }
+
+            previewName.textContent = selectedOption.text.split(" — ")[0];
+            previewPrice.textContent = selectedOption.dataset.price || "0.00";
+            previewDuration.textContent = selectedOption.dataset.duration || "0";
+
+            preview.style.display = "block";
+
+        });
+
+    }
+
+    // Prevent accidental duplicate form submissions.
     if (form && button) {
 
-        form.addEventListener("submit", function () {
+        form.addEventListener("submit", function (event) {
 
             const school = document.getElementById("school_id").value;
-            const plan = document.getElementById("plan_id").value;
+            const plan = planSelect.value;
 
             if (!school || !plan) {
+                event.preventDefault();
                 return;
             }
 
